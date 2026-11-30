@@ -1,0 +1,49 @@
+# 🛋️ Canapé Party — la console de soirée
+
+La télé affiche les jeux, les téléphones servent de manettes. Rien à installer : tout se passe dans le navigateur.
+
+> « Canapé Party » est un nom provisoire. Il se change dans les trois pages HTML (`index.html`, `manette.html`, `animateur.html`) et dans `manifest.webmanifest`.
+
+| Écran | Page | Rôle |
+|---|---|---|
+| 📺 **Télé** (PC branché en HDMI) | `https://will3y.github.io/party/` | Le menu des jeux, les jeux, les résultats et le classement de la soirée. |
+| 📱 **Téléphones** | `…/party/manette.html` (via le QR code) | La manette de chaque joueur : elle change selon le jeu. |
+| 🎙️ **Animateur** (facultatif) | `…/party/animateur.html` (bouton « Page animateur ») | Pour le blind test : la réponse en avance et les boutons pour juger. Sert aussi de télécommande. |
+
+## Les jeux
+
+| Jeu | Joueurs | La manette | Étoiles ⭐ |
+|---|---|---|---|
+| 🎵 **Blind test** | équipes ou solo | Un gros buzzer. | 5 / 3 / 2 pour le podium, 1 pour les autres équipes qui ont marqué. |
+| 🪢 **Tir à la corde** | 2+ | Deux boutons 👈 👉 à tapoter en alternance. Deux camps tirés au sort. | 2 par joueur du camp gagnant (1 chacun en cas d'égalité). |
+| 🚦 **Feu vert** | 1+ | L'écran du téléphone passe au vert : on tape le plus vite possible. Attention au faux départ et au piège orange. 5 manches. | 3 / 2 / 1 |
+| 🔮 **La bille** | 2+ | On incline le téléphone (ou joystick tactile) pour pousser les autres hors du plateau qui rétrécit. 3 manches. | 3 / 2 / 1 |
+| 🕵️ **L'imposteur** | 3+ | Le mot secret s'affiche en maintenant le doigt appuyé. Indices à voix haute, puis vote sur le téléphone. | Innocents : 2 chacun. Imposteur : 3 s'il s'en sort, 2 s'il est démasqué mais devine le mot. |
+| 🎨 **Le dessin** | 2+ | Le dessinateur dessine avec le doigt, les autres écrivent leurs propositions. | 3 / 2 / 1 |
+
+Les étoiles s'additionnent toute la soirée (bouton « Nouvelle soirée » pour repartir de zéro).
+
+## Déroulé
+
+1. Sur le PC, ouvre la page (Chrome ou Edge), branche la télé et clique une fois sur la page pour activer le son. `F` = plein écran.
+2. Chaque joueur scanne le QR code et choisit un pseudo, une couleur et une mascotte.
+3. Le premier joueur connecté reçoit la **télécommande** 👑 : il choisit et lance les jeux depuis son téléphone. On peut aussi tout faire à la souris sur le PC (`Entrée` = bouton principal), et donner la couronne à quelqu'un d'autre en cliquant sur son nom.
+4. Chaque jeu commence par ses règles, puis se termine par les résultats et le classement de la soirée.
+5. Pour le blind test : clique sur sa tuile, choisis les playlists sur le PC, puis lance. Les raccourcis de l'animateur sont décrits dans `../blindtest/README.md`.
+
+## Bon à savoir
+
+- Tout le monde a besoin d'Internet (Wi-Fi de la maison conseillé).
+- Un joueur qui arrive pendant un jeu participe au suivant.
+- Si la page de la télé est rechargée, les joueurs et les étoiles sont conservés (le jeu en cours, lui, est arrêté). Les téléphones se reconnectent seuls.
+- **La bille sur iPhone** : il faut appuyer sur « Activer l'inclinaison » et accepter la demande du téléphone. Sinon, le joystick tactile fait l'affaire.
+- **Mode test sans téléphone** : ouvre `index.html?local=1`, puis le lien affiché sous le QR code dans d'autres onglets du même navigateur (un onglet = un joueur).
+
+## Technique
+
+HTML/CSS/JavaScript sans compilation, sur la même base que `../blindtest/` (connexion WebRTC via [PeerJS](https://peerjs.com), extraits Deezer pour le blind test).
+
+- `js/host.js` : la télé (menu, déroulé des mini-jeux, blind test).
+- `js/pad.js` : le téléphone (inscription, buzzer, télécommande, manette du jeu en cours).
+- `js/games/*.js` : un fichier par mini-jeu, avec sa partie télé (`createHost`) et sa partie manette (`createPad`). `index.js` est le catalogue : pour ajouter un jeu, on crée son fichier et on l'ajoute à la liste.
+- `js/games/words.js` : les mots de l'imposteur et du dessin.

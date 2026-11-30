@@ -1,0 +1,30 @@
+{
+  "name": "Manette · Canapé Party",
+  "short_name": "Manette",
+  "description": "La manette de la console de soirée : ton téléphone pilote les jeux affichés sur la télé.",
+  "lang": "fr",
+  "start_url": "./manette.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c0b3a",
+  "theme_color": "#1c0b3a",
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

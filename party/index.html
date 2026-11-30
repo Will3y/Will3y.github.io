@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canapé Party 🛋️ La console de soirée</title>
+  <meta name="description" content="La console de soirée : la télé affiche les jeux, les téléphones servent de manettes. Blind test, tir à la corde, imposteur, dessin…">
+  <meta name="theme-color" content="#1c0b3a">
+  <link rel="icon" href="img/icon-192.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/host.css">
+  <link rel="stylesheet" href="css/console.css">
+  <link rel="stylesheet" href="css/games.css">
+  <script src="vendor/peerjs.min.js"></script>
+  <script type="module" src="js/host.js"></script>
+</head>
+<body class="host">
+  <div class="bg-shapes" aria-hidden="true"></div>
+
+  <!-- ============ ACCUEIL : MENU DES JEUX ============ -->
+  <main id="lobby" class="screen" data-view="home">
+    <header class="hero">
+      <div class="hero-logo" aria-hidden="true">🛋️</div>
+      <div class="hero-text">
+        <p class="eyebrow">🎮 La télé affiche, les téléphones jouent 🎮</p>
+        <h1>Canapé <em>Party</em></h1>
+        <p class="tagline" id="tagline" aria-live="polite"></p>
+      </div>
+      <div class="hero-deco" aria-hidden="true"><span>🎵</span><span>🪢</span><span>🎨</span></div>
+    </header>
+
+    <p class="sound-hint" id="soundHint" hidden>🔇 Clique une fois n'importe où sur cette page pour activer le son.</p>
+
+    <div class="lobby-grid">
+      <section class="card join-card" aria-labelledby="joinTitle">
+        <h2 id="joinTitle">📱 Les manettes</h2>
+        <p class="hint">Chaque joueur scanne le QR code avec son téléphone.</p>
+        <div class="qr" id="qr" role="img" aria-label="QR code pour rejoindre la partie"></div>
+        <p class="join-url" id="joinUrl"></p>
+        <p class="room">Code du salon <strong id="roomCode">····</strong></p>
+        <p class="net-status"><span class="net-dot" id="netDot"></span> <span id="netText">Connexion…</span></p>
+        <div class="admin-entry">
+          <button class="btn ghost" id="adminOpen" type="button">🎙️ Page animateur</button>
+          <p class="hint">Pour le blind test : réponses en avance + télécommande, sur un autre écran.</p>
+          <p class="admin-state" id="adminState"></p>
+        </div>
+      </section>
+
+      <section class="card teams-card" aria-labelledby="teamsTitle">
+        <h2 id="teamsTitle">👯 Joueurs <span class="count" id="teamCount">0</span></h2>
+        <ul class="team-list" id="teamList"></ul>
+        <form id="addTeamForm" class="inline-form bt-only" autocomplete="off">
+          <input id="addTeamInput" maxlength="32" placeholder="Équipe sans téléphone…" aria-label="Nom d'une équipe sans téléphone">
+          <button class="btn ghost" type="submit">Ajouter</button>
+        </form>
+        <p class="hint home-only">👑 = la télécommande : ce joueur peut choisir et lancer les jeux depuis son téléphone. Clique sur un joueur pour la lui donner.</p>
+        <button class="link-btn home-only" id="resetStars" type="button">🧹 Nouvelle soirée (remettre les ⭐ à zéro)</button>
+      </section>
+
+      <section class="games-area" aria-labelledby="gamesTitle">
+        <h2 id="gamesTitle">🎮 Choisis un jeu</h2>
+        <div class="tiles" id="tiles"></div>
+        <p class="hint games-hint">Chaque jeu rapporte des ⭐ au classement de la soirée.</p>
+      </section>
+
+      <section class="card music-card" aria-labelledby="musicTitle">
+        <button class="btn ghost back-btn" id="btBack" type="button">← Retour aux jeux</button>
+        <h2 id="musicTitle">🎵 Blind test : la musique</h2>
+        <p class="hint music-help">Choisis <b>une ou plusieurs playlists</b> : leurs chansons sont mélangées puis tirées au sort.</p>
+        <div class="selection-box" id="selectionBox" aria-live="polite">
+          <p class="selection-title" id="selectionTitle"></p>
+          <ul class="selected" id="selected"></ul>
+        </div>
+        <form id="searchForm" class="inline-form" autocomplete="off">
+          <input id="searchInput" type="search" placeholder="Chercher une playlist Deezer, ou coller son lien…" aria-label="Recherche de playlist Deezer">
+          <button class="btn cyan" type="submit">Chercher</button>
+        </form>
+        <div class="chips" id="themeChips"></div>
+        <div class="results" id="results" aria-live="polite"></div>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="settingsTitle">
+        <h2 id="settingsTitle">⚙️ Réglages du blind test</h2>
+        <label class="field">Nombre de chansons
+          <select id="setRounds">
+            <option>5</option><option>10</option><option>15</option><option selected>20</option><option>25</option>
+            <option>30</option><option>40</option><option>50</option>
+          </select>
+        </label>
+        <label class="field">Décompte avant chaque chanson
+          <select id="setCountdown">
+            <option value="0">Aucun</option><option value="3" selected>3 secondes</option><option value="5">5 secondes</option>
+          </select>
+        </label>
+        <label class="toggle"><input type="checkbox" id="setLock" checked><span></span> Équipe bloquée après une mauvaise réponse</label>
+        <label class="toggle"><input type="checkbox" id="setPenalty"><span></span> −1 point par mauvaise réponse</label>
+        <label class="toggle"><input type="checkbox" id="setVoice" checked><span></span> Annonces vocales</label>
+        <button id="startBtn" class="btn pink btn-big start-btn">🎉 C'est parti !</button>
+        <p class="hint" id="startHint"></p>
+      </section>
+    </div>
+
+    <footer class="lobby-foot">
+      Astuce : branche le PC sur la TV et passe en plein écran (touche <kbd>F</kbd>).
+      · Extraits musicaux du blind test fournis par <a href="https://www.deezer.com" target="_blank" rel="noopener">Deezer</a>.
+    </footer>
+  </main>
+
+  <!-- ============ MINI-JEU ============ -->
+  <main id="mini" class="screen" hidden>
+    <header class="topbar">
+      <div class="brand">🛋️ Canapé <b>Party</b></div>
+      <div class="round-label" id="miniTitle"></div>
+      <div class="top-actions">
+        <span class="mini-code">Code <b id="miniCode2"></b></span>
+        <button class="btn-icon" id="fsBtn2" title="Plein écran (F)" aria-label="Plein écran">⛶</button>
+        <button class="btn-icon" id="miniQuit" title="Retour au menu des jeux" aria-label="Retour au menu des jeux">✕</button>
+      </div>
+    </header>
+    <div class="mini-body">
+      <section class="mini-intro" id="miniIntro" hidden>
+        <div class="mi-emoji" id="miEmoji" aria-hidden="true"></div>
+        <div class="mi-text">
+          <h1 id="miName"></h1>
+          <p class="mi-tag" id="miTag"></p>
+          <ol class="mi-rules" id="miRules"></ol>
+        </div>
+        <div class="mi-players card">
+          <h2>Joueurs prêts <span class="count" id="miCount">0</span></h2>
+          <div class="mi-chips" id="miChips"></div>
+          <p class="hint" id="miHint"></p>
+        </div>
+      </section>
+      <section class="mini-stage" id="miniStage" hidden></section>
+      <section class="mini-results" id="miniResults" hidden>
+        <h1 id="resHeadline"></h1>
+        <div class="res-cols">
+          <div class="card"><h2>🎮 Ce jeu</h2><ul class="res-rows" id="resRows"></ul></div>
+          <div class="card"><h2>⭐ Classement de la soirée</h2><ol class="res-total" id="resTotal"></ol></div>
+        </div>
+      </section>
+      <div class="mini-count" id="miniCount" hidden></div>
+    </div>
+    <footer class="mini-actions" id="miniActions"></footer>
+  </main>
+
+  <!-- ============ BLIND TEST : PARTIE ============ -->
+  <main id="game" class="screen" hidden>
+    <header class="topbar">
+      <div class="brand">🎵 Blind <b>Test</b></div>
+      <div class="round-label" id="roundLabel"></div>
+      <div class="top-actions">
+        <span class="admin-badge" id="adminBadge" hidden title="Une page animateur est connectée">🎙️ Animateur</span>
+        <span class="mini-code">Code <b id="miniCode"></b> <span class="net-dot" id="miniDot"></span></span>
+        <button class="btn-icon" id="fsBtn" title="Plein écran (F)" aria-label="Plein écran">⛶</button>
+        <button class="btn-icon" id="quitBtn" title="Retour au menu" aria-label="Retour au menu">✕</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <section class="center">
+        <div class="cd" id="cd">
+          <svg class="cd-ring" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="ringPath" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
+            <text><textPath href="#ringPath" textLength="498" lengthAdjust="spacing">★ BLIND TEST ★ LE GRAND QUIZ MUSICAL ★ ÉDITION SOIRÉE ★ NE PAS RAYER ★</textPath></text>
+          </svg>
+          <div class="cd-label" id="cdLabel"><span>?</span></div>
+          <div class="cd-hole"></div>
+        </div>
+
+        <div class="timer" id="timer"><div class="timer-bar" id="timerBar"></div><span class="timer-text" id="timerText"></span></div>
+
+        <p class="status" id="status"></p>
+
+        <div class="answer" id="answer" hidden>
+          <p class="answer-title" id="ansTitle"></p>
+          <p class="answer-artist" id="ansArtist"></p>
+          <p class="result" id="result"></p>
+        </div>
+
+        <div class="controls" id="controls"></div>
+      </section>
+
+      <aside class="scoreboard card" aria-labelledby="scoreTitle">
+        <h2 id="scoreTitle">🏆 Scores</h2>
+        <ol class="score-list" id="scoreList"></ol>
+        <p class="hint score-hint">Clic sur une équipe pendant la chanson = buzz manuel. Les boutons − / + corrigent les points.</p>
+      </aside>
+    </div>
+
+    <div class="buzz-overlay" id="buzzOverlay" hidden>
+      <div class="sunburst" aria-hidden="true"></div>
+      <div class="buzz-card">
+        <div class="buzz-emoji" id="buzzEmoji"></div>
+        <div class="buzz-name" id="buzzName"></div>
+        <div class="buzz-sub" id="buzzSub"></div>
+        <div class="judge" id="judge">
+          <button class="btn good btn-big" data-act="plus1">✅ +1 <kbd>1</kbd></button>
+          <button class="btn great btn-big" data-act="plus2">🌟 +2 <kbd>2</kbd></button>
+          <button class="btn bad btn-big" data-act="wrong">❌ Faux <kbd>X</kbd></button>
+          <button class="btn ghost" data-act="cancel">↩︎ Annuler le buzz <kbd>A</kbd></button>
+        </div>
+        <p class="judge-hint">+1 = titre <i>ou</i> artiste · +2 = les deux</p>
+        <p class="admin-wait">🎙️ L'animateur vérifie la réponse…</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ BLIND TEST : FIN ============ -->
+  <main id="end" class="screen" hidden>
+    <div class="end-head">
+      <div class="eq small" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div>
+        <h1>Et les gagnants sont… <em>🏆</em></h1>
+        <p class="end-sub" id="endSub"></p>
+      </div>
+    </div>
+    <div class="podium" id="podium"></div>
+    <ol class="rest-list" id="restList"></ol>
+    <div class="end-actions">
+      <button class="btn pink btn-big" id="menuBtn">🏠 Menu des jeux <kbd>Entrée</kbd></button>
+      <button class="btn ghost" id="replayBtn">🔁 Rejouer un blind test</button>
+      <button class="btn ghost" id="fanfareBtn">🎺 Rejouer la fanfare</button>
+    </div>
+  </main>
+
+  <!-- ============ LIEN ANIMATEUR (secret) ============ -->
+  <dialog class="admin-dialog" id="adminDialog" aria-labelledby="adminDialogTitle">
+    <h2 id="adminDialogTitle">🎙️ Page animateur</h2>
+    <p>Pendant le blind test, elle affiche <b>la réponse dès le début de chaque chanson</b>, les scores en direct et les boutons pour juger.
+      Elle sert aussi de télécommande pour lancer les autres jeux. Ouvre-la sur ton téléphone, une tablette… ou dans une 2ᵉ fenêtre de ce PC.</p>
+    <p class="warn">🤫 Ne montre pas ce QR code aux joueurs : il donne toutes les réponses du blind test !</p>
+    <div class="qr" id="adminQr" role="img" aria-label="QR code de la page animateur"></div>
+    <p class="admin-key">Code animateur <b id="adminKey"></b></p>
+    <p class="join-url" id="adminUrl"></p>
+    <div class="dialog-actions">
+      <button class="btn cyan" id="adminWindow" type="button">🪟 Ouvrir dans une nouvelle fenêtre</button>
+      <button class="btn ghost" id="adminCopy" type="button">📋 Copier le lien</button>
+      <button class="btn ghost" id="adminClose" type="button">Fermer</button>
+    </div>
+    <p class="hint" id="adminDialogStatus"></p>
+  </dialog>
+
+  <div class="toast" id="toast" hidden role="status"></div>
+</body>
+</html>
