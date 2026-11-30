@@ -106,6 +106,10 @@ function startNetwork() {
         startNetwork();
         return;
       }
+      if (st === 'blocked') {
+        toast('📵 Un téléphone a trouvé le salon mais n\'arrive pas à se relier au PC. Mettez-le sur le même Wi-Fi que le PC (pas de 4G ni de VPN).', 9000);
+        return;
+      }
       S.netStatus = st;
       renderNet();
     },

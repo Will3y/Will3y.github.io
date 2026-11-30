@@ -38,6 +38,11 @@ function cleanCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z]/g, 
 /* Connexion                                                            */
 /* ------------------------------------------------------------------ */
 
+// Les deux raisons possibles d'un échec de connexion, expliquées au joueur.
+const SERVER_FAIL = 'Ton téléphone n\'arrive pas à joindre le service de connexion 📡 Vérifie ta connexion Internet, puis réessaie.';
+const LINK_FAIL = 'Le salon est trouvé, mais la liaison avec le PC ne passe pas 🔌 Mets ton téléphone sur le même Wi-Fi que le PC (pas de 4G, de VPN, ni de Wi-Fi invité ou d\'entreprise), puis réessaie.';
+
+let joinStage = '';
 let conn = null;
 let connected = false;
 let everConnected = false;
@@ -64,11 +69,14 @@ const client = createClient({
     if (profile.joined) { showBanner('Connexion perdue… on réessaie 🔄'); scheduleReconnect(1500); }
     renderPlay();
   },
+  onStage(stage) {
+    joinStage = stage;
+    if (joining) $('#joinBtn').textContent = stage === 'server' ? 'Connexion au service… ⏳' : 'Liaison avec la télé… ⏳';
+  },
   onError(type) {
     if (joining && !everConnected) {
-      joinFail(type === 'host-not-found'
-        ? 'Salon introuvable 🤔 Vérifie le code, et que la console est bien ouverte sur le PC.'
-        : 'Connexion impossible 📡 Vérifie la connexion Internet du téléphone.');
+      joinFail(type === 'host-not-found' ? 'Salon introuvable 🤔 Vérifie le code, et que la console est bien ouverte sur le PC.'
+        : type === 'link-failed' ? LINK_FAIL : SERVER_FAIL);
       return;
     }
     if (profile.joined) {
@@ -193,8 +201,9 @@ function buildJoinForm() {
     btn.disabled = true;
     btn.textContent = 'Connexion… ⏳';
     clearTimeout(joinTimer);
+    joinStage = 'server';
     joinTimer = setTimeout(() => {
-      if (joining) { client.disconnect(); joinFail('Le PC ne répond pas 😕 Vérifie le code et réessaie.'); }
+      if (joining) { client.disconnect(); joinFail(joinStage === 'link' ? LINK_FAIL : SERVER_FAIL); }
     }, 15000);
     connectNow();
   });

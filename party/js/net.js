@@ -56,7 +56,10 @@ function peerHost(code, h) {
       dc.on('data', (d) => conn._data(typeof d === 'string' ? safeParse(d) : d));
       dc.on('close', () => conn._closed());
       dc.on('error', () => conn._closed());
-      dc.on('open', () => h.onConnect(conn));
+      // Un téléphone a trouvé le salon mais la liaison directe ne s'établit pas : on le signale sur la télé.
+      let opened = false;
+      const warn = setTimeout(() => { if (!opened && !stopped) h.onStatus('blocked'); }, 10000);
+      dc.on('open', () => { opened = true; clearTimeout(warn); h.onConnect(conn); });
     });
 
     peer.on('disconnected', () => { if (!stopped) h.onStatus('reconnecting'); });
@@ -158,14 +161,22 @@ function peerClient(h) {
     async connect(code) {
       const mine = ++token;
       if (current) { current.close(); current = null; }
+      h.onStage?.('server'); // étape 1 : joindre le service de mise en relation
       const p = await ensurePeer();
       if (mine !== token) return; // une tentative plus récente a pris le relais
+      h.onStage?.('link'); // étape 2 : établir la liaison directe avec le PC
       const dc = p.connect(peerIdFor(code), { serialization: 'json', reliable: true });
       const conn = makeConn(dc.peer, (o) => dc.send(o), () => dc.close());
       current = conn;
-      dc.on('open', () => h.onOpen(conn));
+      let opened = false;
+      dc.on('open', () => { opened = true; h.onOpen(conn); });
       dc.on('data', (d) => conn._data(typeof d === 'string' ? safeParse(d) : d));
-      const closed = () => { const was = conn.open; conn._closed(); if (was && current === conn) h.onClose(); };
+      const closed = () => {
+        const was = conn.open;
+        conn._closed();
+        if (!was || current !== conn) return;
+        if (opened) h.onClose(); else h.onError('link-failed'); // la liaison n'a jamais pu s'établir
+      };
       dc.on('close', closed);
       dc.on('error', closed);
     },
