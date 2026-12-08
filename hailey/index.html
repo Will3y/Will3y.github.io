@@ -289,6 +289,7 @@ mark{background:var(--accent-soft);color:inherit;border-bottom:4px solid var(--a
 .hist .bn{font-family:var(--display);font-weight:700;white-space:nowrap}
 #bOther,#mOther{font:inherit;font-size:18px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;width:100%;background:var(--paper);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body data-track="maths">
@@ -739,13 +740,14 @@ function ensureFields(){
   if(typeof S.lastMove!=='number')S.lastMove=-1;
   if(![5,8,10].includes(S.qCount))S.qCount=5;                              // questions par mission
   if(typeof S.autoRead!=='boolean')S.autoRead=true;
+  if(typeof S.calm!=='boolean')S.calm=false;                              // animations calmes : pas de confettis, rien ne bouge tout seul
   // Carte agrandie : la mission qui était « à faire » avant l'ajout de nouvelles missions reste ouverte.
   if(!Array.isArray(S.bonus))S.bonus=[];                                  // étoiles bonus données par un adulte : {n, why, date}
   if(!Array.isArray(S.bonusNew))S.bonusNew=[];                            // bonus pas encore montrés à l'enfant
   if(!S.open||typeof S.open!=='object')S.open={};
   if(S.mapV!==2){for(const o of OLD_ORDER){let last=-1;o.forEach((id,i)=>{if((S.stars[id]||0)>=1)last=i;});if(o[last+1])S.open[o[last+1]]=true;}S.mapV=2;}                        // lire les questions toute seule
 }
-ensureFields();
+ensureFields();applyCalm();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
 
@@ -783,6 +785,7 @@ function cleanState(d){
   if(d.mapV===2)o.mapV=2;
   o.bonus=Array.isArray(d.bonus)?d.bonus.filter(b=>b&&typeof b==='object').slice(0,100).map(b=>({n:int(b.n,-99,99,1),why:str(b.why,40,'Bonus'),date:isNaN(Date.parse(b.date))?new Date().toISOString():b.date})).filter(b=>b.n!==0):[];
   o.autoRead=d.autoRead!==false;
+  o.calm=d.calm===true;
   return o;
 }
 let track='maths',M=null,sessionCount=0,lastPause=0,resetArmed=false,curView='home';
@@ -803,6 +806,9 @@ function tick(){
 }
 const canSpeak=typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 const reduced=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Mode calme : demandé par l'appareil (« réduire les animations ») ou choisi dans l'espace parent.
+const calm=()=>reduced||S.calm===true;
+function applyCalm(){if(typeof document!=='undefined')document.documentElement.classList.toggle('calm',S.calm===true);}
 
 /* ---------- Icônes ---------- */
 const starSvg=on=>`<svg viewBox="0 0 24 24" class="star ${on?'on':''}" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.5.9-4.7 4.5 1.2 6.4L12 17.2l-5.8 3.1 1.2-6.4-4.7-4.5 6.5-.9z"/></svg>`;
@@ -919,7 +925,7 @@ function key(k){
 function feedback(html,kind,cont){
   const f=$('#fb');f.className=`fb show ${kind}`;f.innerHTML=html+(cont?`<div><button class="btn go" id="cont">Continuer →</button></div>`:'');
   if(cont){const c=$('#cont');c.onclick=next;c.focus();}
-  f.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'});
+  f.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});
 }
 function answer(v,btn){
   if(M.locked)return;const q=M.qs[M.i];const ok=String(v).trim()===String(q.answer);
@@ -966,7 +972,7 @@ function finish(){
   say(`${msg} ${stars?`Tu gagnes ${stars} étoile${stars>1?'s':''}.`:''} ${l.mix?'':`Défi dessin : ${l.crayon}`}`);
   if(stars===3)confetti();
 }
-function confetti(){if(reduced)return;const cols=['#ffc226','#ff7a3d','#4c5ff5','#1c9e61','#d93b45'];for(let i=0;i<40;i++){const c=document.createElement('span');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cols);c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200);}}
+function confetti(){if(calm())return;const cols=['#ffc226','#ff7a3d','#4c5ff5','#1c9e61','#d93b45'];for(let i=0;i<40;i++){const c=document.createElement('span');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cols);c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200);}}
 
 // Tous les mouvements passent une fois avant qu'un même revienne, et jamais deux fois de suite.
 function nextMove(){
@@ -1116,6 +1122,9 @@ function renderParent(){
     <h3>Lecture à voix haute</h3>
     <p class="hint2">Les questions, les encouragements et les défis sont lus tout seuls. Si on n’entend rien, monte le son et vérifie le bouton silencieux de l’iPhone.</p>
     <div class="row"><button class="btn small" id="readT">${S.autoRead?'Lecture automatique : activée ✓':'Lecture automatique : désactivée'}</button></div>
+    <h3>Animations</h3>
+    <p class="hint2">Si les confettis ou les étoiles qui bougent la gênent, choisis les animations calmes : plus de confettis, et plus rien ne bouge tout seul à l’écran. Le jeu n’a ni bruitage ni musique.</p>
+    <div class="row"><button class="btn small" id="calmT">${S.calm?'Animations : calmes ✓':'Animations : normales'}</button></div>
     <h3>Longueur des missions</h3>
     <p class="hint2">Nombre de questions par mission. Si elle finit trop vite, passe à 8 ou 10 questions. Les étoiles se gagnent pareil : il faut la moitié des points pour 1 étoile, 70 % pour 2 et 90 % pour 3.</p>
     <div class="pinrow"><select id="qSel" aria-label="Questions par mission">${[5,8,10].map(n=>`<option value="${n}" ${n===S.qCount?'selected':''}>${n} questions par mission</option>`).join('')}</select></div>
@@ -1162,11 +1171,12 @@ function renderParent(){
   $('#pinSave').onclick=()=>{const v=$('#pinIn').value.trim();if(!/^\d{4}$/.test(v)){$('#pinMsg').textContent='Le code doit faire exactement 4 chiffres.';return;}S.pin=v;save();renderParent();$('#pinMsg').textContent='Code enregistré. Retiens-le bien.';};
   if(S.pin)$('#pinDel').onclick=()=>{S.pin='';save();renderParent();$('#pinMsg').textContent='Code supprimé.';};
   $('#readT').onclick=()=>{S.autoRead=!S.autoRead;save();renderParent();};
+  $('#calmT').onclick=()=>{S.calm=!S.calm;save();applyCalm();renderParent();};
   $('#qSel').onchange=e=>{S.qCount=parseInt(e.target.value,10)||5;save();};
   $('#limSel').onchange=e=>{S.limitMin=parseInt(e.target.value,10)||0;save();renderParent();};
   if(S.limitMin){$('#addT').onclick=()=>{usage().bonus+=10;save();renderParent();};$('#rstT').onclick=()=>{const u=usage();u.sec=0;u.bonus=0;save();renderParent();};}
   $('#unl').onclick=()=>{S.unlockAll=!S.unlockAll;save();renderParent();};
-  $('#rst').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Sûr ? Touche encore pour tout effacer';e.target.style.background='var(--bad-soft)';return;}S={stars:{},crayon:{},crayonN:0,open:{},mapV:2,bonus:[],bonusNew:[],missions:0,unlockAll:false,wallet:0,rewards:S.rewards,claimed:[],pin:S.pin,lastExport:S.lastExport,limitMin:S.limitMin,qCount:S.qCount,autoRead:S.autoRead,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove};save();renderParent();};
+  $('#rst').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Sûr ? Touche encore pour tout effacer';e.target.style.background='var(--bad-soft)';return;}S={stars:{},crayon:{},crayonN:0,open:{},mapV:2,bonus:[],bonusNew:[],missions:0,unlockAll:false,wallet:0,rewards:S.rewards,claimed:[],pin:S.pin,lastExport:S.lastExport,limitMin:S.limitMin,qCount:S.qCount,autoRead:S.autoRead,calm:S.calm,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove};save();renderParent();};
   $('#back').onclick=renderHome;
   bindBackup();
 }
@@ -1198,7 +1208,7 @@ function bindBackup(){
     const st=Object.values(d.stars).reduce((a,b)=>a+b,0);
     msg(`<p style="margin:0 0 8px">Sauvegarde trouvée : <b>${d.missions}</b> missions jouées, <b>${st}</b> étoiles, <b>${d.wallet} ★</b> dans la tirelire.<br>Elle va <b>remplacer</b> la progression de cet appareil.</p><button class="btn small" id="impOk" style="background:var(--bad-soft)">Oui, remplacer</button> <button class="btn small" id="impNo">Annuler</button>`);
     $('#impNo').onclick=()=>msg('');
-    $('#impOk').onclick=()=>{S=Object.assign(d,{lastExport:S.lastExport,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove});ensureFields();save();renderParent();$('#saveMsg').textContent='Sauvegarde importée ✓';};
+    $('#impOk').onclick=()=>{S=Object.assign(d,{lastExport:S.lastExport,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove});ensureFields();applyCalm();save();renderParent();$('#saveMsg').textContent='Sauvegarde importée ✓';};
   };
   $('#impBtn').onclick=()=>{const v=$('#impIn').value;if(!v.trim()){msg('Colle d’abord un code dans la case.');return;}tryImport(v);};
   $('#impFile').onclick=()=>$('#impPick').click();
