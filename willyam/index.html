@@ -170,6 +170,25 @@ mark{background:var(--accent-soft);color:inherit;border-bottom:4px solid var(--a
 .rest{margin-top:16px;padding:14px;border:3px solid var(--ink);border-radius:16px;background:var(--accent-soft);display:grid;gap:8px;justify-items:center;font-size:19px}
 .rest b{font-family:var(--display);font-weight:600;font-size:21px}
 .lastm{display:inline-block;margin:0 2px 10px;font-family:var(--display);font-weight:600;font-size:15px;background:var(--star-soft);border:2px solid var(--ink);border-radius:999px;padding:2px 12px}
+.step{font-family:var(--display);font-weight:600;font-size:23px;text-align:center;line-height:1.3}
+.step b{display:block;font-size:15px;color:var(--muted);margin-bottom:2px}
+.recall{font-size:19px;background:var(--ok-soft);border:2px solid var(--ok);border-radius:12px;padding:6px 12px;max-width:34ch}
+.colop{display:grid;justify-content:center;align-items:center;gap:6px 8px;font-family:var(--display);font-weight:600;font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+.colop>*{width:58px;text-align:center}
+.colop .dg{display:flex;align-items:flex-start;justify-content:center;height:54px;padding:4px 0 0;background:none;border:none;color:var(--ink);font:inherit}
+.colop .dg small{font-size:22px;color:var(--accent);margin-right:1px}
+.colop .tap{border-radius:12px;cursor:pointer}
+.colop .cut>span{text-decoration:line-through;text-decoration-thickness:3px;color:#9aa5af}
+.colop .nt{height:30px;font-size:26px;color:var(--accent)}
+.colop .cy{justify-self:center;width:46px;height:40px;padding:0;border:3px dashed var(--muted);border-radius:10px;background:var(--paper);font:inherit;font-size:24px;color:var(--accent);cursor:pointer}
+.colop .cy.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+.colop .op{color:var(--muted)}
+.colop i{grid-column:1/-1;width:auto;height:4px;background:var(--ink);border-radius:2px}
+.colop .rc{height:62px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:12px;background:var(--paper)}
+.colop .rc.empty{border:3px dashed #b6bec6}
+.colop .rc.cur{border:3px dashed var(--accent);background:var(--accent-soft)}
+#col.good .rc{background:var(--ok-soft);border-color:var(--ok)}
+#col.shown .rc{background:#edf0f2;border-color:#9aa5af;color:#6f7a85}
 .newrule{margin:0 0 10px;font-family:var(--display);font-weight:600;font-size:19px;text-align:center;background:var(--star-soft);border:3px solid var(--ink);border-radius:14px;padding:8px 12px}
 .prompt b{color:var(--ink);font-weight:700}
 .tile.opt{border-style:dashed}
@@ -390,6 +409,28 @@ function rectFig(w,h){const k=Math.min(130/w,80/h),W=w*k,H=h*k,x=(180-W)/2,y=24+
 function cmpQ(a,b){const ans=a<b?'<':a>b?'>':'=';return {p:'Choisis le bon signe',q:`<div class="big">${nf(a)} ${SLOT} ${nf(b)}</div>`,say:`Compare ${a} et ${b}.`,type:'choice',choices:['<','=','>'],keep:true,answer:ans,
   explain:ans==='='?'Les deux nombres sont égaux.':`${nf(Math.min(a,b))} est plus petit que ${nf(Math.max(a,b))}. La pointe du signe montre le plus petit.`};}
 function opQ(a,op,b,ans,explain){const w={'+':'plus','−':'moins','×':'fois'}[op];return {p:'Calcule',q:`<div class="big">${a} ${op} ${b} = ${SLOT}</div>`,say:`${a} ${w} ${b}, ça fait combien ?`,type:'num',answer:String(ans),explain};}
+// Opération posée en colonnes, pour soulager la mémoire de travail : il écrit le résultat chiffre par chiffre en partant
+// des unités. Il peut noter une retenue (addition) ou casser une dizaine (soustraction) en touchant l'écran : ces aides ne sont pas notées.
+const COLN=['Unités','Dizaines','Centaines','Milliers'],COL1=['unité','dizaine','centaine','millier'];
+function colExplain(a,op,b){const n=String(Math.max(a,b)).length,d=(x,j)=>Math.floor(x/10**j)%10,out=[];let c=0;
+  for(let j=0;j<n;j++){const x=d(a,j),y=d(b,j);
+    if(op==='+'){const t=x+y+c;out.push(`${COLN[j]} : ${x} + ${y}${c?' + 1':''} = ${t}${t>9&&j<n-1?` : on écrit ${t%10} et on retient 1`:''}.`);c=t>9?1:0;}
+    else{const t=x-c;
+      if(t<0){out.push(`${COLN[j]} : il reste 9. 9 − ${y} = ${9-y}.`);c=1;}   // un 0 qui a prêté : 10 − 1 = 9
+      else{const pre=c?`il reste ${t}. `:'';
+        if(t<y){out.push(`${COLN[j]} : ${pre}${t} − ${y}, impossible. ${d(a,j+1)===0?`Il y a 0 ${COL1[j+1]} : on casse d’abord une ${COL1[j+2]}, puis une ${COL1[j+1]}`:`On casse une ${COL1[j+1]}`} : ${t+10} − ${y} = ${t+10-y}.`);c=1;}
+        else{out.push(`${COLN[j]} : ${pre}${t} − ${y} = ${t-y}.`);c=0;}}}}
+  return out.join('<br>');}
+function colQ(a,op,b){const add=op==='+',big=Math.max(a,b)>99;
+  return {p:'Calcule en colonnes',q:`<div id="col" data-op="${a}${op}${b}"></div><div class="xhint">Commence par les unités, à droite. ${add?'Touche une petite case pour noter une retenue.':`Touche un chiffre du haut pour casser une dizaine${big?' ou une centaine':''}.`}</div>`,
+    say:`${a} ${add?'plus':'moins'} ${b}. L’opération est posée en colonnes. Commence par les unités, à droite.`,type:'num',col:{a,b,op},answer:String(add?a+b:a-b),
+    hint:`Vérifie chaque colonne, en commençant par les unités. ${add?'As-tu pensé aux retenues ?':'Faut-il casser une dizaine ?'}`,explain:colExplain(a,op,b)};}
+// Problème en 2 étapes : une seule question à la fois. À l'étape 2, l'énoncé et le résultat de l'étape 1 restent à l'écran.
+function twoQ(st,q1,a1,rec,q2,a2,ex2,extra=''){
+  const story=`<div class="story">${st}</div>`,box=(n,t)=>`<div class="step"><b>Étape ${n} sur 2</b>${t}</div>`,p='Trouve la réponse du problème';
+  return {p,q:story+box(1,q1)+extra,say:`${st} Étape 1. ${q1}`,type:'num',answer:String(a1),explain:rec,
+    next:{p,q:story+`<div class="recall">Étape 1 : ${rec}</div>`+box(2,q2)+extra,say:`${st} Étape 1 : ${rec} Étape 2. ${q2}`,type:'num',answer:String(a2),explain:ex2}};
+}
 function tableQ(t,n){const [a,b]=Math.random()<.5?[n,t]:[t,n];const ex=n<=6?`${n} fois ${t}, c’est ${Array(n).fill(t).join(' + ')} = ${n*t}`:`${a} × ${b} = ${n*t}`;return opQ(a,'×',b,n*t,ex);}
 function seqQ(start,step,len){const nums=Array.from({length:len},(_,i)=>start+i*step),ans=start+len*step,d=Math.abs(step);
   return {p:'Continue la suite',q:`<div class="seqn">${nums.map(nf).join(' · ')} · ${SLOT}</div>`,say:`Continue la suite : ${nums.join(', ')}…`,type:'num',answer:String(ans),explain:`On ${step>0?'ajoute':'enlève'} ${d} à chaque fois : ${nf(nums[len-1])} ${step>0?'+':'−'} ${d} = ${nf(ans)}.`};}
@@ -405,7 +446,7 @@ const GM={
     return {p:'Écris le nombre',q:`<div class="mid">${pl(d,'dizaine')} et ${pl(u,'unité')}</div>`,type:'num',answer:String(n),explain:`${pl(d,'dizaine')} = ${d*10}, et ${d*10} + ${u} = ${n}.`};},
   M3(){const at=R(1,7),bt=R(1,9-at),au=R(0,8),bu=R(0,9-au),a=at*10+au,b=bt*10+bu;return opQ(a,'+',b,a+b,`On ajoute les unités (${au} + ${bu}), puis les dizaines (${at} + ${bt}).`);},
   M4(){const at=R(3,9),au=R(1,9),bt=R(1,at-1),bu=R(0,au),a=at*10+au,b=bt*10+bu;return opQ(a,'−',b,a-b,`Unités : ${au} − ${bu} = ${au-bu}. Dizaines : ${at} − ${bt} = ${at-bt}.`);},
-  M5(){const at=R(1,6),bt=R(1,8-at),au=R(2,9),bu=R(10-au,9),a=at*10+au,b=bt*10+bu;return opQ(a,'+',b,a+b,`${au} + ${bu} = ${au+bu} : on écrit ${(au+bu)%10} et on retient 1 dizaine.`);},
+  M5(){const at=R(1,6),bt=R(1,8-at),au=R(2,9),bu=R(10-au,9),a=at*10+au,b=bt*10+bu;return colQ(a,'+',b);},
   M6(){return tableQ(pick([2,5,10]),R(1,10));},
   M7(){return storyQ([
     ()=>{const a=R(12,45),b=R(3,25);return [`Willyam a ${a} billes. Il en gagne ${b} à la récré. Combien de billes a-t-il maintenant ?`,a+b,`${a} + ${b} = ${a+b}`];},
@@ -433,7 +474,7 @@ const GM={
     if(k===1){const n=pick([R(1,9)*100-1,R(10,99)*10-1,R(100,998)]);return {p:'Quel nombre vient juste après ?',q:`<div class="big">${n} → ${SLOT}</div>`,say:`Quel nombre vient juste après ${n} ?`,type:'num',answer:String(n+1),explain:`${n} + 1 = ${n+1}`};}
     if(k===2){const c=R(1,9),d=R(0,9),u=R(0,9);return {p:'Écris le nombre',q:`<div class="mid">${pl(c,'centaine')}, ${pl(d,'dizaine')} et ${pl(u,'unité')}</div>`,type:'num',answer:String(c*100+d*10+u),explain:`${c*100} + ${d*10} + ${u} = ${c*100+d*10+u}`};}
     const n=R(100,999);return {p:'Écris ce nombre en chiffres',q:`<div class="mid">${frNum(n)}</div>`,type:'num',answer:String(n),explain:`${frNum(n)} = ${n}`};},
-  M11(){const at=R(3,9),au=R(0,8),bu=R(au+1,9),bt=R(1,at-1),a=at*10+au,b=bt*10+bu;return opQ(a,'−',b,a-b,`${au} − ${bu}, impossible : on casse une dizaine. ${au+10} − ${bu} = ${au+10-bu}, et il reste ${at-1-bt} dizaine${at-1-bt>1?'s':''}.`);},
+  M11(){const at=R(3,9),au=R(0,8),bu=R(au+1,9),bt=R(1,at-1),a=at*10+au,b=bt*10+bu;return colQ(a,'−',b);},
   M12(){return tableQ(pick([3,4]),R(1,10));},
   M13(){if(Math.random()<.5){const n=R(3,50);return {p:'Calcule le double',q:`<div class="mid">Le double de <b>${n}</b></div>`,say:`Quel est le double de ${n} ?`,type:'num',answer:String(2*n),explain:`Le double, c’est deux fois : ${n} + ${n} = ${2*n}.`};}
     const m=R(2,50)*2;return {p:'Calcule la moitié',q:`<div class="mid">La moitié de <b>${m}</b></div>`,say:`Quelle est la moitié de ${m} ?`,type:'num',answer:String(m/2),explain:`La moitié, c’est partager en deux : ${m/2} + ${m/2} = ${m}.`};},
@@ -457,17 +498,18 @@ const GM={
       return {p:'Choisis la bonne unité',q:`<div class="mid">${t} se mesure en…</div>`,type:'choice',choices:['g','kg'],keep:true,answer:a,explain:`On dit en ${N[a]}. Léger → g, lourd → kg.`};}
     const [n,u1,u2,ans]=pick([[1,'m','cm',100],[2,'m','cm',200],[1,'km','m',1000],[1,'kg','g',1000],[300,'cm','m',3],[5,'m','cm',500],[2,'kg','g',2000],[1,'cm','mm',10],[3,'km','m',3000]]);
     return {p:'Convertis',q:`<div class="big">${n} ${u1} = ${SLOT} ${u2}</div>`,say:`${n} ${N[u1]}, ça fait combien de ${N[u2]} ?`,type:'num',answer:String(ans),explain:'Rappel : 1 m = 100 cm, 1 cm = 10 mm, 1 km = 1 000 m, 1 kg = 1 000 g.'};},
-  M19(){return storyQ([
-    ()=>{const a=R(15,30),b=R(3,8),c=R(2,6);return [`Willyam a ${a} €. Il achète un livre à ${b} € et un stylo à ${c} €. Combien d’euros lui reste-t-il ?`,a-b-c,`${b} + ${c} = ${b+c}, puis ${a} − ${b+c} = ${a-b-c}`];},
-    ()=>{const n=R(2,6),k=pick([2,5,10]),e=R(1,9);return [`Il y a ${n} boîtes de ${k} crayons et encore ${e} crayons tout seuls. Combien de crayons en tout ?`,n*k+e,`${n} × ${k} = ${n*k}, puis ${n*k} + ${e} = ${n*k+e}`];},
-    ()=>{const g=R(10,15),f=R(10,15),a=R(2,5);return [`Dans la classe, il y a ${g} garçons et ${f} filles. Aujourd’hui, ${a} élèves sont absents. Combien d’élèves sont présents ?`,g+f-a,`${g} + ${f} = ${g+f}, puis ${g+f} − ${a} = ${g+f-a}`];},
-    ()=>{const p=R(5,20);return [`Lundi, Willyam lit ${p} pages de son livre. Mardi, il en lit le double. Combien de pages a-t-il lues en tout ?`,3*p,`Mardi : ${p} + ${p} = ${2*p}. En tout : ${p} + ${2*p} = ${3*p}`];},
-    ()=>{const t=R(3,5),e=R(4,8),m=R(2,6);return [`À la fête, il y a ${t} tables de ${e} enfants. Puis ${m} enfants arrivent en retard. Combien d’enfants en tout ?`,t*e+m,`${t} × ${e} = ${t*e}, puis ${t*e} + ${m} = ${t*e+m}`];},
-    ()=>{const n=R(2,6);return [`À la boulangerie, Maman achète ${n} croissants à 2 € et une baguette à 1 €. Combien paie-t-elle ?`,2*n+1,`${n} × 2 = ${2*n}, puis ${2*n} + 1 = ${2*n+1} €`];},
-    ()=>{const a=R(15,30),b=R(4,10),c=R(2,8);return [`Willyam avait ${a} billes. Il en gagne ${b} le matin, puis il en perd ${c} l’après-midi. Combien de billes a-t-il le soir ?`,a+b-c,`${a} + ${b} = ${a+b}, puis ${a+b} − ${c} = ${a+b-c}`];},
-    ()=>{const n=R(2,5),k=pick([5,10]),m=R(2,8);return [`Hailey a ${n} sachets de ${k} bonbons. Elle mange ${m} bonbons. Combien de bonbons lui reste-t-il ?`,n*k-m,`${n} × ${k} = ${n*k}, puis ${n*k} − ${m} = ${n*k-m}`];},
-    ()=>{const a=R(15,30),b=R(3,10),c=R(2,9);return [`Dans le car, il y a ${a} élèves. Au premier arrêt, ${b} élèves montent. Au deuxième arrêt, ${c} élèves descendent. Combien d’élèves reste-t-il dans le car ?`,a+b-c,`${a} + ${b} = ${a+b}, puis ${a+b} − ${c} = ${a+b-c}`];}
-  ]);},
+  M19(){return twoQ(...pick([
+    ()=>{const a=R(15,30),b=R(3,8),c=R(2,6);return [`Willyam a ${a} €. Il achète un livre sur les dinosaures à ${b} € et une affiche de fusée à ${c} €.`,'Combien coûtent le livre et l’affiche ensemble ?',b+c,`Le livre et l’affiche coûtent ${b} + ${c} = ${b+c} €.`,'Combien d’euros reste-t-il à Willyam ?',a-b-c,`Il avait ${a} € et il dépense ${b+c} € : ${a} − ${b+c} = ${a-b-c} €.`];},
+    ()=>{const n=R(2,6),k=pick([2,5,10]),e=R(2,9);return [`Willyam a ${n} boîtes de ${k} blocs. Il a aussi ${e} blocs tout seuls.`,'Combien de blocs y a-t-il dans les boîtes ?',n*k,`Dans les boîtes, il y a ${n} × ${k} = ${n*k} blocs.`,'Combien de blocs a-t-il en tout ?',n*k+e,`On ajoute les blocs tout seuls : ${n*k} + ${e} = ${n*k+e} blocs.`];},
+    ()=>{const g=R(4,9),f=R(3,8),a=R(2,5);return [`Dans la station spatiale, il y a ${g} astronautes au premier étage et ${f} astronautes au deuxième étage. Puis ${a} astronautes sortent dans l’espace.`,'Combien d’astronautes y a-t-il dans la station au début ?',g+f,`Au début, il y a ${g} + ${f} = ${g+f} astronautes.`,'Combien d’astronautes restent dans la station ?',g+f-a,`${a} astronautes sortent : ${g+f} − ${a} = ${g+f-a} astronautes.`];},
+    ()=>{const p=R(5,20);return [`Lundi, Willyam lit ${p} pages de son livre sur les planètes. Mardi, il en lit le double.`,'Combien de pages lit-il mardi ?',2*p,`Mardi, il lit ${p} + ${p} = ${2*p} pages.`,'Combien de pages a-t-il lues en tout ?',3*p,`Lundi et mardi ensemble : ${p} + ${2*p} = ${3*p} pages.`];},
+    ()=>{const t=R(3,5),e=R(2,5),m=R(2,6);return [`Au musée, il y a ${t} salles. Dans chaque salle, il y a ${e} squelettes de dinosaures. Dans le jardin, il y a encore ${m} squelettes.`,'Combien de squelettes y a-t-il dans les salles ?',t*e,`Dans les salles, il y a ${t} × ${e} = ${t*e} squelettes.`,'Combien de squelettes y a-t-il en tout ?',t*e+m,`On ajoute ceux du jardin : ${t*e} + ${m} = ${t*e+m} squelettes.`];},
+    ()=>{const n=R(3,6),k=R(2,5),m=R(2,5);return [`Willyam construit une tour de ${n} étages. Chaque étage a ${k} blocs. Puis ${m} blocs tombent.`,'Combien de blocs y a-t-il dans la tour au début ?',n*k,`Au début, la tour a ${n} × ${k} = ${n*k} blocs.`,'Combien de blocs reste-t-il sur la tour ?',n*k-m,`${m} blocs tombent : ${n*k} − ${m} = ${n*k-m} blocs.`];},
+    ()=>{const a=R(15,30),b=R(4,10),c=R(2,8);return [`Willyam avait ${a} cartes de dinosaures. Il en gagne ${b} le matin. Il en perd ${c} l’après-midi.`,'Combien de cartes a-t-il à midi ?',a+b,`À midi, il a ${a} + ${b} = ${a+b} cartes.`,'Combien de cartes a-t-il le soir ?',a+b-c,`Il en perd ${c} : ${a+b} − ${c} = ${a+b-c} cartes.`];},
+    ()=>{const n=R(2,5),k=pick([5,10]),m=R(2,8);return [`La fusée emporte ${n} caisses. Dans chaque caisse, il y a ${k} repas. Les astronautes mangent ${m} repas.`,'Combien de repas y a-t-il au départ ?',n*k,`Au départ, il y a ${n} × ${k} = ${n*k} repas.`,'Combien de repas reste-t-il ?',n*k-m,`Ils mangent ${m} repas : ${n*k} − ${m} = ${n*k-m} repas.`];},
+    ()=>{const a=R(15,30),b=R(3,10),c=R(2,9);return [`Le car va au planétarium. Il y a ${a} élèves dans le car. Au premier arrêt, ${b} élèves montent. Au deuxième arrêt, ${c} élèves descendent.`,'Combien d’élèves y a-t-il dans le car après le premier arrêt ?',a+b,`Après le premier arrêt, il y a ${a} + ${b} = ${a+b} élèves.`,'Combien d’élèves y a-t-il dans le car après le deuxième arrêt ?',a+b-c,`${c} élèves descendent : ${a+b} − ${c} = ${a+b-c} élèves.`];},
+    ()=>{const n=R(2,6);return [`Au magasin du musée, Maman achète ${n} cartes postales de planètes à 2 € et un porte-clés à 3 €.`,'Combien coûtent les cartes postales ?',2*n,`Les cartes postales coûtent ${n} × 2 = ${2*n} €.`,'Combien paie-t-elle en tout ?',2*n+3,`On ajoute le porte-clés : ${2*n} + 3 = ${2*n+3} €.`];}
+  ])());},
 
   // ----- Missions ajoutées -----
   M20(){const t=Math.random()<.6?10:20,a=R(1,t-1);return {p:`Complète pour faire ${t}`,q:`<div class="big">${a} + ${SLOT} = ${t}</div>`,say:`${a} plus combien, ça fait ${t} ?`,type:'num',answer:String(t-a),explain:`${a} + ${t-a} = ${t}.`};},
@@ -494,7 +536,7 @@ const GM={
       return {p:'Comment s’appelle cette figure ?',q:figure(FORMES[n](c)),say:'Comment s’appelle cette figure ?',type:'choice',choices:['carré','rectangle','triangle','cercle'],keep:true,answer:n,explain:`C’est un ${n}. ${tips[n]}`};}
     const n=pick([3,4,4,5,6]),som=Math.random()<.4,inner=n===4&&Math.random()<.5?FORMES.rectangle(c):poly(n,c);
     return {kind:'compter',p:som?'Combien de <b>sommets</b> (les pointes) ?':'Combien de <b>côtés</b> ?',q:figure(inner),say:som?'Combien de sommets a cette figure ? Les sommets, ce sont les pointes.':'Combien de côtés a cette figure ?',type:'num',answer:String(n),explain:`Cette figure a ${n} côtés et ${n} sommets. Compte-les avec ton doigt.`};},
-  M26(){const a=R(101,799),b=R(101,999-a);return opQ(a,'+',b,a+b,'Pose en colonnes : d’abord les unités, puis les dizaines, puis les centaines. N’oublie pas les retenues.');},
+  M26(){const a=R(101,799),b=R(101,999-a);return colQ(a,'+',b);},
   M27(){if(Math.random()<.65){const n=R(2,99);return {kind:'x10',...opQ(n,'×',10,n*10,`Pour multiplier par 10, on écrit un zéro à droite : ${n} → ${n*10}.`)};}
     const n=R(2,30);return {kind:'x100',...opQ(n,'×',100,n*100,`Pour multiplier par 100, on écrit deux zéros à droite : ${n} → ${nf(n*100)}.`)};},
   M28(){const a=R(13,80),k=R(0,3);
@@ -514,7 +556,7 @@ const GM={
     ()=>{const n=R(2,7);return [`Une voiture a 4 roues. Combien de roues ont ${n} voitures ?`,4*n,`${n} × 4 = ${4*n}`];},
     ()=>{const n=R(2,6),p=pick([2,5,10]);return [`Un ticket de manège coûte ${p} €. Combien coûtent ${n} tickets ?`,n*p,`${n} × ${p} = ${n*p} €`];}
   ]);},
-  M31(){const a=R(250,999),b=R(101,a-20);return opQ(a,'−',b,a-b,'Pose en colonnes : d’abord les unités, puis les dizaines, puis les centaines. Si le chiffre du haut est trop petit, on casse une dizaine ou une centaine.');},
+  M31(){const a=R(250,999),b=R(101,a-20);return colQ(a,'−',b);},
   M32(){const t=R(2,9),n=R(2,10);return {p:'Trouve le nombre qui manque',q:`<div class="big">${Math.random()<.5?`${SLOT} × ${t}`:`${t} × ${SLOT}`} = ${t*n}</div>`,say:`${t} fois combien, ça fait ${t*n} ?`,type:'num',answer:String(n),explain:`${t} × ${n} = ${t*n}.`};},
   M33(){const d=R(1,4),u=R(1,9),c=R(2,5),n=d*10+u;return opQ(n,'×',c,n*c,`On décompose : ${d*10} × ${c} = ${d*10*c}, et ${u} × ${c} = ${u*c}. Puis ${d*10*c} + ${u*c} = ${n*c}.`);},
   M34(){const k=R(0,5);let t,a,ex,kd,p='Réponds avec un nombre';
@@ -531,7 +573,7 @@ const GM={
     return {kind:'peri',p:'Calcule le périmètre du triangle',q:`<div class="story">${t}</div>${tag}`,say:t,type:'num',answer:String(a+b+c),explain:`On ajoute les trois côtés : ${a} + ${b} + ${c} = ${a+b+c} cm.`};},
   M36(){const k=R(0,2);
     if(k===0){const b=pick([20,50]),p=R(3,b-2),t=`Un jeu coûte ${p} €. Tu paies avec un billet de ${b} €. Combien d’euros te rend-on ?`;return {p:'Combien te rend-on ?',q:`<div class="story">${t}</div>${money([b])}`,say:t,type:'num',answer:String(b-p),explain:`${b} − ${p} = ${b-p} €`};}
-    if(k===1){const a=R(3,9),c=R(2,8),t=`Tu achètes un livre à ${a} € et un stylo à ${c} €. Tu paies avec un billet de 20 €. Combien d’euros te rend-on ?`;return {kind:'rendre2',p:'Combien te rend-on ?',q:`<div class="story">${t}</div>${money([20])}`,say:t,type:'num',answer:String(20-a-c),explain:`${a} + ${c} = ${a+c}, puis 20 − ${a+c} = ${20-a-c} €`};}
+    if(k===1){const a=R(3,9),c=R(2,8);return {kind:'rendre2',...twoQ(`Tu achètes un livre à ${a} € et un stylo à ${c} €. Tu paies avec un billet de 20 €.`,'Combien coûtent le livre et le stylo ensemble ?',a+c,`Le livre et le stylo coûtent ${a} + ${c} = ${a+c} €.`,'Combien d’euros te rend-on ?',20-a-c,`Tu donnes 20 € : 20 − ${a+c} = ${20-a-c} €.`,money([20]))};}
     let items,sum;do{items=[];const n=R(3,5);for(let i=0;i<n;i++)items.push(pick([1,2,5,10,20,50]));sum=items.reduce((x,y)=>x+y,0);}while(sum>100);
     items.sort((x,y)=>y-x);return {p:'Combien d’euros en tout ?',q:money(items),say:'Combien d’euros en tout ?',type:'num',answer:String(sum),explain:`${items.join(' + ')} = ${sum} €`};}
 };
@@ -1660,7 +1702,8 @@ function makeMission(srcs,memo,n){
   for(const b of order){if(tot>=n)break;if(plan.includes(b))continue;const x=fill(b,n-tot);if(x.length){blocks.push(x);tot+=x.length;}}
   const qs=blocks.flat();
   for(let g=0;qs.length<n&&g<400;g++){const src=srcs[srcs.length-1],q=src.fn(),k=kd(src,q);if(k!==qs[qs.length-1]._kind)continue;q._kind=k;if(src.from)q._from=src.from;qs.push(q);}   // dernier recours : une question déjà posée
-  qs.forEach(q=>{q._ch=q.type==='choice'?(q.keep?q.choices:shuffle(q.choices)):null;});
+  const prep=q=>{q._ch=q.type==='choice'?(q.keep?q.choices:shuffle(q.choices)):null;};
+  qs.forEach(q=>{prep(q);if(q.next){prep(q.next);q.next._kind=q._kind;q.next._step2=true;if(q._from)q.next._from=q._from;}});
   recent[memo]=new Set(qs.map(keyOf));qs.multi=B.size>1;return qs;
 }
 function startLevel(id){
@@ -1683,7 +1726,8 @@ const speakEn=(t,queue)=>speak(String(t).replace(/’/g,"'"),'en-GB',queue);
 
 const SEQ_MS=260,FAST_MS=2500;   // un choix toutes les 260 ms ; « très vite » = moins de 2,5 s après l'affichage du dernier choix
 function renderQuestion(){
-  curView='mission';const q=M.qs[M.i],prev=M.i>0?M.qs[M.i-1]:null,chg=!!prev&&prev._kind!==q._kind;   // chg : le type de question change, on l'annonce
+  curView='mission';const q=M.qs[M.i],prev=M.i>0?M.qs[M.i-1]:null,chg=!!prev&&prev._kind!==q._kind&&!q._step2;   // chg : le type de question change, on l'annonce
+  M.cells=[];M.aid={};   // opération en colonnes : chiffres du résultat (en partant des unités) et aides touchées
   if(S.limitMin&&timeUp())M.last=true;   // le temps s'est fini pendant la mission : on le dit dès la question suivante
   document.querySelectorAll('.cf').forEach(c=>c.remove());   // pas de confettis qui tombent encore sur une question
   let ans='';
@@ -1695,7 +1739,7 @@ function renderQuestion(){
     const cls=q.cls||(auto+(mxl>7&&(auto==='row2'||auto==='grid2')?' sm':''));
     ans=`<div class="answers ${cls}" id="answers">${ch.map(c=>`<button class="btn choice" data-v="${c.replace(/"/g,'&quot;')}">${c}</button>`).join('')}</div>`;
   }else{
-    ans=`<div class="entry empty" id="entry" aria-live="polite">?</div><div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn" data-k="${n}">${n}</button>`).join('')}<button class="btn" data-k="del" aria-label="Effacer">⌫</button><button class="btn" data-k="0">0</button><button class="btn ok" data-k="ok">OK</button></div>`;
+    ans=`${q.col?'':'<div class="entry empty" id="entry" aria-live="polite">?</div>'}<div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn" data-k="${n}">${n}</button>`).join('')}<button class="btn" data-k="del" aria-label="Effacer">⌫</button><button class="btn" data-k="0">0</button><button class="btn ok" data-k="ok">OK</button></div>`;
   }
   view().innerHTML=`<div class="mtop"><button class="btn small" id="quit">✕ Quitter</button>
     <div class="dots ${M.qs.length>6?'many':''}" aria-label="Question ${M.i+1} sur ${M.qs.length}">${M.qs.map((_,k)=>`<span class="dot ${M.results[k]||''} ${k===M.i?'cur':''}"></span>`).join('')}</div>
@@ -1705,7 +1749,7 @@ function renderQuestion(){
     ${chg?`<div class="newrule" role="status">${/texte:/.test(q._kind)?'Attention, nouveau texte !':'Attention, nouvelle règle !'}</div>`:''}
     <div class="qcard sticker" id="qcard"><div class="prompt">${q.p}</div><div class="qzone">${q.q}</div></div>
     ${ans}<div class="fb" id="fb" aria-live="polite"></div>`;
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);if(q.col)drawCol();
   $('#quit').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}renderHome();};
   if(canSpeak)$('#listen').onclick=()=>{speak(speechText(q));if(q.en)speakEn(q.en,true);};
   view().querySelectorAll('.hear').forEach(b=>b.onclick=()=>speakEn(b.dataset.en));
@@ -1719,8 +1763,30 @@ function renderQuestion(){
   if(seq){box.classList.add('seq');bs.forEach((b,k)=>setTimeout(()=>{if(M&&M.tk===tk)b.classList.add('in');},k*SEQ_MS));
     setTimeout(()=>{if(M&&M.tk===tk){M.ready=true;M.t0=Date.now();box.classList.remove('seq');}},bs.length*SEQ_MS);}
 }
+// Dessine l'opération posée. Colonne 0 = unités. Addition : une petite case par colonne pour noter la retenue.
+// Soustraction : toucher un chiffre du haut le « casse » (il perd 1, son voisin de droite gagne 10).
+function drawCol(){
+  const box=$('#col');if(!box)return;const c=M.qs[M.i].col,sub=c.op!=='+',n=String(Math.max(c.a,c.b)).length,A=String(c.a).padStart(n,' '),B=String(c.b).padStart(n,' ');
+  let top='',ra='',rb='',res='';
+  for(let j=n-1;j>=0;j--){const da=A[n-1-j],on=!!M.aid[j],plus=sub&&!!M.aid[j+1],one=plus?'<small>1</small>':'';
+    if(!sub){top+=j>0?`<button class="cy${on?' on':''}" data-aid="${j}" aria-label="Retenue : colonne des ${COLN[j].toLowerCase()}" aria-pressed="${on}">${on?'1':''}</button>`:'<span></span>';ra+=`<span class="dg">${da}</span>`;}
+    else{top+=`<span class="nt">${on?+da+(plus?10:0)-1:''}</span>`;
+      ra+=j>0&&da!==' '?`<button class="dg tap${on?' cut':''}" data-aid="${j}" aria-label="Casser une ${COL1[j]}" aria-pressed="${on}">${one}<span>${da}</span></button>`:`<span class="dg">${one}<span>${da}</span></span>`;}
+    rb+=`<span class="dg">${B[n-1-j]}</span>`;
+    res+=`<span class="rc${M.cells[j]===undefined?' empty':''}${j===M.cells.length&&!M.locked?' cur':''}">${M.cells[j]===undefined?'':M.cells[j]}</span>`;}
+  box.innerHTML=`<div class="colop" style="grid-template-columns:repeat(${n+1},auto)" role="group" aria-label="${c.a} ${c.op} ${c.b}, posé en colonnes"><span></span>${top}<span></span>${ra}<span class="op">${c.op}</span>${rb}<i></i><span></span>${res}</div>`;
+  box.querySelectorAll('[data-aid]').forEach(b=>b.onclick=()=>{if(M.locked)return;const j=+b.dataset.aid;
+    if(M.aid[j]){delete M.aid[j];if(sub&&M.aid[j-1]&&A[n-j]==='0')delete M.aid[j-1];}   // le cassage d'à côté en dépendait : on l'annule aussi
+    else if(!sub||+A[n-1-j]+(M.aid[j+1]?10:0)>=1)M.aid[j]=true;
+    drawCol();});
+}
 function key(k){
-  if(!M||M.locked)return;
+  if(!M||M.locked)return;const col=M.qs[M.i].col;
+  if(col){   // en colonnes : chaque chiffre va dans la case suivante, de droite à gauche
+    if(k==='del')M.cells.pop();
+    else if(k==='ok'){if(M.cells.length)answer(String(parseInt(M.cells.slice().reverse().join(''),10)),null);return;}
+    else if(k!==''&&M.cells.length<String(Math.max(col.a,col.b)).length)M.cells.push(k);
+    drawCol();return;}
   if(k==='del')M.entry=M.entry.slice(0,-1);
   else if(k==='ok'){if(M.entry!=='')answer(M.entry,null);return;}
   else if(M.entry.length<5)M.entry+=k;
@@ -1733,22 +1799,30 @@ function feedback(html,kind,cont){
 }
 function answer(v,btn){
   if(M.locked||!M.ready)return;const q=M.qs[M.i];const ok=String(v).trim()===String(q.answer),fast=q.type==='choice'&&!q.chips&&Date.now()-M.t0<FAST_MS;
+  // Un problème en 2 étapes compte pour une seule question : il est noté à la fin de l'étape 2.
+  // Une erreur à l'étape 1 donne au mieux la moitié des points.
+  const mark=r=>{if(q.next){q.next._r1=r;return;}const f=q._r1&&q._r1!=='ok'&&r==='ok'?'half':r;M.points+=f==='ok'?2:f==='half'?1:0;M.results[M.i]=f;};
   if(ok){
-    M.locked=true;M.points+=M.attempt===1?2:1;M.results[M.i]=M.attempt===1?'ok':'half';
-    if(btn)btn.classList.add('right');else $('#entry').style.background='var(--ok-soft)';
+    M.locked=true;mark(M.attempt===1?'ok':'half');
+    if(btn)btn.classList.add('right');else if(q.col){drawCol();$('#col').classList.add('good');}else $('#entry').style.background='var(--ok-soft)';
     feedback(`<b>${pick(PRAISE)}</b>`,'ok',false);if(q.enAfter)speakEn(q.enAfter);setTimeout(next,q.enAfter?1000+Math.min(2600,q.enAfter.length*70):1000);
   }else if(M.attempt===1){
     M.attempt=2;if(btn){btn.classList.add('wrong');btn.disabled=true;}
-    else{M.entry='';key('');}
+    else{M.entry='';M.cells=[];key('');}
     feedback(`<b>Pas encore.</b> ${fast?'Regarde toutes les réponses avant de choisir.':q.hint||'Regarde bien, puis essaie encore une fois.'}`,'try',false);   // hint : un coup de pouce propre à la question
   }else{
-    M.locked=true;M.results[M.i]='ko';
+    M.locked=true;mark('ko');
+    if(q.col){M.cells=String(q.answer).split('').reverse();drawCol();$('#col').classList.add('shown');}   // la bonne réponse s'écrit dans les cases
     if(btn){btn.classList.add('wrong');view().querySelectorAll('.choice').forEach(b=>{if(b.dataset.v===q.answer)b.classList.add('reveal');b.disabled=true;});}
     const shown=q.type==='num'?nf(q.answer):q.answer;
     feedback(`<b>Tu as essayé deux fois.</b> Voici la réponse : <b>${shown}</b>${q.explain?`<br>${q.explain}`:''}`,'ko',true);if(q.enAfter)speakEn(q.enAfter);
   }
 }
-function next(){M.i++;M.attempt=1;M.locked=false;M.entry='';if(M.i>=M.qs.length)finish();else renderQuestion();}
+function next(){
+  const q=M.qs[M.i];M.attempt=1;M.locked=false;M.entry='';
+  if(q.next){M.qs[M.i]=q.next;renderQuestion();return;}   // étape 2 du même problème : même numéro de question
+  M.i++;if(M.i>=M.qs.length)finish();else renderQuestion();
+}
 
 function finish(){
   curView='result';
@@ -1966,6 +2040,7 @@ function renderParent(){
     <li>Le bouton haut-parleur lit la question à voix haute s’il bloque sur la lecture.</li>
     <li>Une bonne réponse au premier essai vaut 2 points, au deuxième essai 1 point. Avec 5 questions : 9-10 points = 3 étoiles, 7-8 = 2, 5-6 = 1.</li>
     <li>Dans une mission, les questions sont du même type. S’il y a deux types, ils se suivent et le changement est annoncé : « Attention, nouvelle règle ! ». En lecture, il garde le même texte pendant plusieurs questions. Quand il rejoue une mission réussie, il découvre d’autres types de questions.</li>
+    <li>Pour soulager sa mémoire, tout reste à l’écran. Les problèmes en 2 étapes posent une question à la fois, et le résultat de l’étape 1 reste affiché. Les additions et les soustractions à retenue sont posées en colonnes : il écrit le résultat chiffre par chiffre en partant des unités. Il peut toucher une petite case pour noter une retenue, ou toucher un chiffre du haut pour casser une dizaine (soustraction « par cassage »). Ces aides ne sont pas notées.</li>
     <li>Les missions marquées « Bonus » sont facultatives : il faut y deviner ce qui n’est pas écrit (le sens caché d’un texte, les expressions imagées). Elles ne bloquent jamais la suite.</li>
     <li>La mission surprise 🎲 est cachée par défaut. Tu peux l’afficher plus haut, dans « Mission surprise ». Elle apparaît alors dès que 3 missions sont réussies dans une matière.</li>
     <li>Les réponses à choisir apparaissent une par une, pour l’aider à toutes les regarder. S’il se trompe en répondant très vite, le jeu le lui rappelle. Il n’y a aucun chrono et la vitesse ne change pas le score.</li>
