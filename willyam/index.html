@@ -170,6 +170,10 @@ mark{background:var(--accent-soft);color:inherit;border-bottom:4px solid var(--a
 .rest{margin-top:16px;padding:14px;border:3px solid var(--ink);border-radius:16px;background:var(--accent-soft);display:grid;gap:8px;justify-items:center;font-size:19px}
 .rest b{font-family:var(--display);font-weight:600;font-size:21px}
 .lastm{display:inline-block;margin:0 2px 10px;font-family:var(--display);font-weight:600;font-size:15px;background:var(--star-soft);border:2px solid var(--ink);border-radius:999px;padding:2px 12px}
+.newrule{margin:0 0 10px;font-family:var(--display);font-weight:600;font-size:19px;text-align:center;background:var(--star-soft);border:3px solid var(--ink);border-radius:14px;padding:8px 12px}
+.prompt b{color:var(--ink);font-weight:700}
+.tile.opt{border-style:dashed}
+.tile .badge.opt{background:var(--paper)}
 .unlock{display:inline-block;margin-top:12px;font-family:var(--display);font-weight:600;background:var(--star-soft);border:3px solid var(--ink);border-radius:999px;padding:4px 14px}
 .crayon{margin-top:20px;padding:18px;border:3px dashed var(--ink);border-radius:18px;background:var(--paper);text-align:left;display:grid;gap:10px}
 .crayon h3{display:flex;align-items:center;gap:10px;font-size:22px}
@@ -391,7 +395,7 @@ function seqQ(start,step,len){const nums=Array.from({length:len},(_,i)=>start+i*
   return {p:'Continue la suite',q:`<div class="seqn">${nums.map(nf).join(' · ')} · ${SLOT}</div>`,say:`Continue la suite : ${nums.join(', ')}…`,type:'num',answer:String(ans),explain:`On ${step>0?'ajoute':'enlève'} ${d} à chaque fois : ${nf(nums[len-1])} ${step>0?'+':'−'} ${d} = ${nf(ans)}.`};}
 const JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-function storyQ(T){const [t,ans,ex]=pick(T)();return {p:'Lis le problème et trouve la réponse',q:`<div class="story">${t}</div>`,say:t,type:'num',answer:String(ans),explain:ex};}
+function storyQ(T){const [t,ans,ex,kind]=pick(T)(),o={p:'Trouve la réponse du problème',q:`<div class="story">${t}</div>`,say:t,type:'num',answer:String(ans),explain:ex};if(kind)o.kind=kind;return o;}
 
 const GM={
   M1(){const a=R(10,99);let b;const r=Math.random();if(r<.12)b=a;else if(r<.6)b=clamp(a+pick([-1,1])*R(1,9),10,99);else b=R(10,99);return cmpQ(a,b);},
@@ -477,27 +481,27 @@ const GM={
   M23(){const n=Math.random()<.5?R(1,99):R(100,999),e=n%2===0;return {p:'Pair ou impair ?',q:`<div class="big">${n}</div>`,say:`${n} : pair ou impair ?`,type:'choice',choices:['pair','impair'],keep:true,answer:e?'pair':'impair',explain:`On regarde le chiffre des unités : ${n%10}. Les nombres pairs finissent par 0, 2, 4, 6 ou 8.`};},
   M24(){const k=R(0,4);
     if(k===0){const [t,a,ex]=pick([['Combien de jours y a-t-il dans une semaine ?',7,`Une semaine a 7 jours : ${JOURS.join(', ')}.`],['Combien de mois y a-t-il dans une année ?',12,'Une année a 12 mois, de janvier à décembre.'],['Combien de saisons y a-t-il dans une année ?',4,'Les 4 saisons : le printemps, l’été, l’automne et l’hiver.'],['Combien de jours dure un week-end ?',2,'Le week-end, c’est le samedi et le dimanche : 2 jours.']]);
-      return {p:'Le calendrier',q:`<div class="mid">${t}</div>`,say:t,type:'num',answer:String(a),explain:ex};}
+      return {p:'Réponds avec un nombre',q:`<div class="mid">${t}</div>`,say:t,type:'num',answer:String(a),explain:ex};}
     if(k===3){const i=R(0,11),af=Math.random()<.6,a=MOIS[(i+(af?1:11))%12],t=`Quel mois vient juste ${af?'après':'avant'} ${MOIS[i]} ?`;
-      return {p:'Les mois de l’année',q:`<div class="mid">${t}</div>`,say:t,type:'choice',cls:'list',choices:uniqChoices(a,MOIS.filter(x=>x!==a&&x!==MOIS[i])),answer:a,explain:`Les mois dans l’ordre : ${MOIS.join(', ')}.`};}
+      return {p:'Choisis le bon mois',q:`<div class="mid">${t}</div>`,say:t,type:'choice',cls:'list',choices:uniqChoices(a,MOIS.filter(x=>x!==a&&x!==MOIS[i])),answer:a,explain:`Les mois dans l’ordre : ${MOIS.join(', ')}.`};}
     const i=R(0,6);let a,t;
     if(k===4){const [d,w]=pick([[1,'Quel jour serons-nous demain ?'],[2,'Quel jour serons-nous après-demain ?'],[6,'Quel jour étions-nous hier ?']]);a=JOURS[(i+d)%7];t=`Aujourd’hui, nous sommes ${JOURS[i]}. ${w}`;}
     else{const af=Math.random()<.6;a=JOURS[(i+(af?1:6))%7];t=`Quel jour vient juste ${af?'après':'avant'} ${JOURS[i]} ?`;}
-    return {p:'Les jours de la semaine',q:`<div class="mid">${t}</div>`,say:t,type:'choice',cls:'list',choices:uniqChoices(a,JOURS.filter(x=>x!==a&&x!==JOURS[i])),answer:a,explain:`Les jours dans l’ordre : ${JOURS.join(', ')}.`};},
+    return {kind:k===4?'demain':'suite',p:'Choisis le bon jour',q:`<div class="mid">${t}</div>`,say:t,type:'choice',cls:'list',choices:uniqChoices(a,JOURS.filter(x=>x!==a&&x!==JOURS[i])),answer:a,explain:`Les jours dans l’ordre : ${JOURS.join(', ')}.`};},
   M25(){const c=pick(['#ffd9c7','#d6dcff','#fff1c7','#d5f2e3']);
     if(Math.random()<.45){const n=pick(['carré','rectangle','triangle','cercle']);
       const tips={carré:'Le carré a 4 côtés de la même longueur.',rectangle:'Le rectangle a 4 côtés : 2 longs et 2 courts.',triangle:'Le triangle a 3 côtés.',cercle:'Le cercle est tout rond : il n’a pas de côté.'};
       return {p:'Comment s’appelle cette figure ?',q:figure(FORMES[n](c)),say:'Comment s’appelle cette figure ?',type:'choice',choices:['carré','rectangle','triangle','cercle'],keep:true,answer:n,explain:`C’est un ${n}. ${tips[n]}`};}
     const n=pick([3,4,4,5,6]),som=Math.random()<.4,inner=n===4&&Math.random()<.5?FORMES.rectangle(c):poly(n,c);
-    return {p:som?'Combien de sommets (les pointes) ?':'Combien de côtés ?',q:figure(inner),say:som?'Combien de sommets a cette figure ? Les sommets, ce sont les pointes.':'Combien de côtés a cette figure ?',type:'num',answer:String(n),explain:`Cette figure a ${n} côtés et ${n} sommets. Compte-les avec ton doigt.`};},
+    return {kind:'compter',p:som?'Combien de <b>sommets</b> (les pointes) ?':'Combien de <b>côtés</b> ?',q:figure(inner),say:som?'Combien de sommets a cette figure ? Les sommets, ce sont les pointes.':'Combien de côtés a cette figure ?',type:'num',answer:String(n),explain:`Cette figure a ${n} côtés et ${n} sommets. Compte-les avec ton doigt.`};},
   M26(){const a=R(101,799),b=R(101,999-a);return opQ(a,'+',b,a+b,'Pose en colonnes : d’abord les unités, puis les dizaines, puis les centaines. N’oublie pas les retenues.');},
-  M27(){if(Math.random()<.65){const n=R(2,99);return opQ(n,'×',10,n*10,`Pour multiplier par 10, on écrit un zéro à droite : ${n} → ${n*10}.`);}
-    const n=R(2,30);return opQ(n,'×',100,n*100,`Pour multiplier par 100, on écrit deux zéros à droite : ${n} → ${nf(n*100)}.`);},
+  M27(){if(Math.random()<.65){const n=R(2,99);return {kind:'x10',...opQ(n,'×',10,n*10,`Pour multiplier par 10, on écrit un zéro à droite : ${n} → ${n*10}.`)};}
+    const n=R(2,30);return {kind:'x100',...opQ(n,'×',100,n*100,`Pour multiplier par 100, on écrit deux zéros à droite : ${n} → ${nf(n*100)}.`)};},
   M28(){const a=R(13,80),k=R(0,3);
-    if(k===0)return opQ(a,'+',9,a+9,`Ajouter 9, c’est ajouter 10 puis enlever 1 : ${a} + 10 = ${a+10}, et ${a+10} − 1 = ${a+9}.`);
-    if(k===1)return opQ(a,'+',11,a+11,`Ajouter 11, c’est ajouter 10 puis encore 1 : ${a} + 10 = ${a+10}, et ${a+10} + 1 = ${a+11}.`);
-    if(k===2)return opQ(a,'−',9,a-9,`Enlever 9, c’est enlever 10 puis rajouter 1 : ${a} − 10 = ${a-10}, et ${a-10} + 1 = ${a-9}.`);
-    return opQ(a,'−',11,a-11,`Enlever 11, c’est enlever 10 puis encore 1 : ${a} − 10 = ${a-10}, et ${a-10} − 1 = ${a-11}.`);},
+    if(k===0)return {kind:'+9',...opQ(a,'+',9,a+9,`Ajouter 9, c’est ajouter 10 puis enlever 1 : ${a} + 10 = ${a+10}, et ${a+10} − 1 = ${a+9}.`)};
+    if(k===1)return {kind:'+11',...opQ(a,'+',11,a+11,`Ajouter 11, c’est ajouter 10 puis encore 1 : ${a} + 10 = ${a+10}, et ${a+10} + 1 = ${a+11}.`)};
+    if(k===2)return {kind:'−9',...opQ(a,'−',9,a-9,`Enlever 9, c’est enlever 10 puis rajouter 1 : ${a} − 10 = ${a-10}, et ${a-10} + 1 = ${a-9}.`)};
+    return {kind:'−11',...opQ(a,'−',11,a-11,`Enlever 11, c’est enlever 10 puis encore 1 : ${a} − 10 = ${a-10}, et ${a-10} − 1 = ${a-11}.`)};},
   M29(){const st=pick([10,100,50,25]);
     if(Math.random()<.7)return seqQ(st===10?R(100,940):st===100?R(1,5)*100+R(0,99):st===50?R(0,12)*50:R(0,8)*25,st,3);
     return seqQ(st===10?R(140,990):st===100?R(5,9)*100+R(0,99):st===50?R(6,19)*50:R(8,20)*25,-st,3);},
@@ -513,21 +517,21 @@ const GM={
   M31(){const a=R(250,999),b=R(101,a-20);return opQ(a,'−',b,a-b,'Pose en colonnes : d’abord les unités, puis les dizaines, puis les centaines. Si le chiffre du haut est trop petit, on casse une dizaine ou une centaine.');},
   M32(){const t=R(2,9),n=R(2,10);return {p:'Trouve le nombre qui manque',q:`<div class="big">${Math.random()<.5?`${SLOT} × ${t}`:`${t} × ${SLOT}`} = ${t*n}</div>`,say:`${t} fois combien, ça fait ${t*n} ?`,type:'num',answer:String(n),explain:`${t} × ${n} = ${t*n}.`};},
   M33(){const d=R(1,4),u=R(1,9),c=R(2,5),n=d*10+u;return opQ(n,'×',c,n*c,`On décompose : ${d*10} × ${c} = ${d*10*c}, et ${u} × ${c} = ${u*c}. Puis ${d*10*c} + ${u*c} = ${n*c}.`);},
-  M34(){const k=R(0,5);let t,a,ex,p='Les durées';
+  M34(){const k=R(0,5);let t,a,ex,kd,p='Réponds avec un nombre';
     if(k<=1)[t,a,ex]=pick([['Combien de minutes y a-t-il dans 1 heure ?',60,'1 heure = 60 minutes.'],['Combien de minutes y a-t-il dans une demi-heure ?',30,'Une demi-heure, c’est la moitié de 60 minutes : 30 minutes.'],['Combien de minutes y a-t-il dans un quart d’heure ?',15,'Un quart d’heure = 15 minutes. Il en faut 4 pour faire 1 heure.'],['Combien de minutes y a-t-il dans 2 heures ?',120,'60 + 60 = 120 minutes.'],['Combien de secondes y a-t-il dans 1 minute ?',60,'1 minute = 60 secondes.'],['Combien d’heures y a-t-il dans une journée entière, le jour et la nuit ?',24,'1 jour = 24 heures.'],['Combien de jours y a-t-il dans 2 semaines ?',14,'7 + 7 = 14 jours.']]);
     else if(k===2){const h=R(8,17),d=R(1,4);p='Écris seulement l’heure';t=`Le film commence à ${h} h et dure ${pl(d,'heure')}. À quelle heure finit-il ?`;a=h+d;ex=`${h} + ${d} = ${h+d} : le film finit à ${h+d} h.`;}
     else if(k===3){const h=R(7,14),d=R(2,6);p='Réponds en heures';t=`Willyam part à ${h} h et arrive à ${h+d} h. Combien d’heures a duré le voyage ?`;a=d;ex=`De ${h} h à ${h+d} h : ${h+d} − ${h} = ${d} heures.`;}
-    else if(k===4){const x=pick([10,15,20,30,45]),y=pick([10,15,20,30]);p='Réponds en minutes';t=`Willyam lit pendant ${x} minutes, puis il dessine pendant ${y} minutes. Combien de minutes en tout ?`;a=x+y;ex=`${x} + ${y} = ${x+y} minutes${x+y===60?' : c’est 1 heure':''}.`;}
-    else{const h=R(8,18),m1=pick([0,5,10,15,20,25]),d=pick([10,15,20,25,30]);p='Réponds en minutes';t=`Le cours de judo commence à ${hm(h,m1)} et finit à ${hm(h,m1+d)}. Combien de minutes dure-t-il ?`;a=d;ex=`De ${hm(h,m1)} à ${hm(h,m1+d)} : ${m1+d} − ${m1} = ${d} minutes.`;}
-    return {p,q:`<div class="story">${t}</div>`,say:t,type:'num',answer:String(a),explain:ex};},
+    else if(k===4){const x=pick([10,15,20,30,45]),y=pick([10,15,20,30]);p='Réponds en minutes';kd='min+';t=`Willyam lit pendant ${x} minutes, puis il dessine pendant ${y} minutes. Combien de minutes en tout ?`;a=x+y;ex=`${x} + ${y} = ${x+y} minutes${x+y===60?' : c’est 1 heure':''}.`;}
+    else{const h=R(8,18),m1=pick([0,5,10,15,20,25]),d=pick([10,15,20,25,30]);p='Réponds en minutes';kd='min-';t=`Le cours de judo commence à ${hm(h,m1)} et finit à ${hm(h,m1+d)}. Combien de minutes dure-t-il ?`;a=d;ex=`De ${hm(h,m1)} à ${hm(h,m1+d)} : ${m1+d} − ${m1} = ${d} minutes.`;}
+    const o={p,q:`<div class="story">${t}</div>`,say:t,type:'num',answer:String(a),explain:ex};if(kd)o.kind=kd;return o;},
   M35(){const k=R(0,2),tag='<div class="tag">Le périmètre, c’est le tour de la figure.</div>';
-    if(k===0){const c=R(2,12);return {p:'Calcule le périmètre du carré',q:rectFig(c,c)+tag,say:`Calcule le périmètre d’un carré de ${c} centimètres de côté. Le périmètre, c’est le tour de la figure.`,type:'num',answer:String(4*c),explain:`Le carré a 4 côtés égaux : ${c} + ${c} + ${c} + ${c} = ${4*c} cm.`};}
-    if(k===1){const h=R(2,8),w=R(h+1,14);return {p:'Calcule le périmètre du rectangle',q:rectFig(w,h)+tag,say:`Calcule le périmètre d’un rectangle de ${w} centimètres de long et ${h} centimètres de large. Le périmètre, c’est le tour de la figure.`,type:'num',answer:String(2*(w+h)),explain:`On fait le tour : ${w} + ${h} + ${w} + ${h} = ${2*(w+h)} cm.`};}
+    if(k===0){const c=R(2,12);return {kind:'peri',p:'Calcule le périmètre du carré',q:rectFig(c,c)+tag,say:`Calcule le périmètre d’un carré de ${c} centimètres de côté. Le périmètre, c’est le tour de la figure.`,type:'num',answer:String(4*c),explain:`Le carré a 4 côtés égaux : ${c} + ${c} + ${c} + ${c} = ${4*c} cm.`};}
+    if(k===1){const h=R(2,8),w=R(h+1,14);return {kind:'peri',p:'Calcule le périmètre du rectangle',q:rectFig(w,h)+tag,say:`Calcule le périmètre d’un rectangle de ${w} centimètres de long et ${h} centimètres de large. Le périmètre, c’est le tour de la figure.`,type:'num',answer:String(2*(w+h)),explain:`On fait le tour : ${w} + ${h} + ${w} + ${h} = ${2*(w+h)} cm.`};}
     const a=R(3,9),b=R(3,9),c=R(Math.abs(a-b)+1,Math.min(a+b-1,12)),t=`Un triangle a des côtés de ${a} cm, ${b} cm et ${c} cm. Quel est son périmètre ?`;
-    return {p:'Calcule le périmètre du triangle',q:`<div class="story">${t}</div>${tag}`,say:t,type:'num',answer:String(a+b+c),explain:`On ajoute les trois côtés : ${a} + ${b} + ${c} = ${a+b+c} cm.`};},
+    return {kind:'peri',p:'Calcule le périmètre du triangle',q:`<div class="story">${t}</div>${tag}`,say:t,type:'num',answer:String(a+b+c),explain:`On ajoute les trois côtés : ${a} + ${b} + ${c} = ${a+b+c} cm.`};},
   M36(){const k=R(0,2);
     if(k===0){const b=pick([20,50]),p=R(3,b-2),t=`Un jeu coûte ${p} €. Tu paies avec un billet de ${b} €. Combien d’euros te rend-on ?`;return {p:'Combien te rend-on ?',q:`<div class="story">${t}</div>${money([b])}`,say:t,type:'num',answer:String(b-p),explain:`${b} − ${p} = ${b-p} €`};}
-    if(k===1){const a=R(3,9),c=R(2,8),t=`Tu achètes un livre à ${a} € et un stylo à ${c} €. Tu paies avec un billet de 20 €. Combien d’euros te rend-on ?`;return {p:'Combien te rend-on ?',q:`<div class="story">${t}</div>${money([20])}`,say:t,type:'num',answer:String(20-a-c),explain:`${a} + ${c} = ${a+c}, puis 20 − ${a+c} = ${20-a-c} €`};}
+    if(k===1){const a=R(3,9),c=R(2,8),t=`Tu achètes un livre à ${a} € et un stylo à ${c} €. Tu paies avec un billet de 20 €. Combien d’euros te rend-on ?`;return {kind:'rendre2',p:'Combien te rend-on ?',q:`<div class="story">${t}</div>${money([20])}`,say:t,type:'num',answer:String(20-a-c),explain:`${a} + ${c} = ${a+c}, puis 20 − ${a+c} = ${20-a-c} €`};}
     let items,sum;do{items=[];const n=R(3,5);for(let i=0;i<n;i++)items.push(pick([1,2,5,10,20,50]));sum=items.reduce((x,y)=>x+y,0);}while(sum>100);
     items.sort((x,y)=>y-x);return {p:'Combien d’euros en tout ?',q:money(items),say:'Combien d’euros en tout ?',type:'num',answer:String(sum),explain:`${items.join(' + ')} = ${sum} €`};}
 };
@@ -543,9 +547,9 @@ function conjQ(tense,marker){
   const ans=form(i);const others=[0,1,2,3,4,5].map(form).filter(f=>f!==ans);
   if(tense==='imp')others.push(s+END.pres[i]);
   const subj=marker?`${marker}, ${p}`:P;
-  const names={pres:'présent',fut:'futur',imp:'imparfait'};
-  return {p:`Conjugue au ${names[tense]}`,q:`<div class="mid">${subj} ${SLOT}</div><div class="tag">verbe ${v}</div>`,say:`${subj}… verbe ${v}, au ${names[tense]}.`,type:'choice',choices:uniqChoices(ans,others),answer:ans,
-    explain:`${subj} ${ans}. Au ${names[tense]}, avec « ${p} », on écrit -${tense==='fut'?'er'+END.fut[i]:END[tense][i]}.`};
+  const names={pres:'au présent',fut:'au futur',imp:'à l’imparfait'},Names={pres:'Au présent',fut:'Au futur',imp:'À l’imparfait'};
+  return {p:`Conjugue ${names[tense]}`,q:`<div class="mid">${subj} ${SLOT}</div><div class="tag">verbe ${v}</div>`,say:`${subj}… verbe ${v}, ${names[tense]}.`,type:'choice',choices:uniqChoices(ans,others),answer:ans,
+    explain:`${subj} ${ans}. ${Names[tense]}, avec « ${p} », on écrit -${tense==='fut'?'er'+END.fut[i]:END[tense][i]}.`};
 }
 const SONS=[['🐑','un m__ton','ou'],['🐟','un p__sson','oi'],['🦁','un li__','on'],['🐘','un éléph__t','an'],['🍊','une or__ge','an'],['⭐','une ét__le','oi'],['🐻','un __rs','ou'],['🎈','un ball__','on'],['🐦','un __seau','oi'],['🐼','un p__da','an'],['🐭','une s__ris','ou'],['🐷','un coch__','on'],['👑','un r__','oi'],['🐺','un l__p','ou'],['🦉','un hib__','ou'],['🍐','une p__re','oi'],['🚚','un cami__','on'],['🧤','un g__t','an'],['🐔','une p__le','ou'],['🥶','le fr__d','oi'],['🍋','un citr__','on'],['🌳','une br__che','an'],['🎀','un rub__','an'],['🐜','une f__rmi','ou'],['🪵','du b__s','oi'],['🧸','un n__nours','ou']];
 const NOMS=[['maison','f'],['chat','m'],['table','f'],['vélo','m'],['fleur','f'],['livre','m'],['voiture','f'],['ballon','m'],['pomme','f'],['lit','m'],['porte','f'],['soleil','m'],['lune','f'],['crayon','m'],['chaise','f'],['gâteau','m'],['robe','f'],['train','m'],['tortue','f'],['camion','m'],['banane','f'],['cheval','m'],['souris','f'],['bateau','m']];
@@ -627,7 +631,7 @@ const NATURE=[['Le petit chat dort.','petit','adjectif'],['Le petit chat dort.',
 const SUJET=[[['Le chat de Léo','mange','une souris.'],0,'mange'],[['Dans la cour,','les enfants','jouent','au ballon.'],1,'jouent'],[['Hailey et Willyam','regardent','un dessin animé.'],0,'regardent'],[['Ce matin,','Papa','prépare','des crêpes.'],1,'prépare'],[['Les oiseaux','chantent','dans l’arbre.'],0,'chantent'],[['Ma maîtresse','lit','une histoire.'],0,'lit'],[['Sous le lit,','le chat','dort.'],1,'dort'],[['Nous','partons','en vacances.'],0,'partons'],[['Le gros chien noir','aboie','très fort.'],0,'aboie'],[['Demain,','mes cousins','viennent','à la maison.'],1,'viennent'],[['La petite fille','saute','à la corde.'],0,'saute'],[['Le soir,','mon grand frère','lit','dans son lit.'],1,'lit'],[['Les voitures','roulent','vite.'],0,'roulent'],[['Chaque matin,','le boulanger','prépare','le pain.'],1,'prépare'],[['Tu','manges','une glace.'],0,'manges'],[['Dans le ciel,','un avion','passe.'],1,'passe'],[['Mes parents','travaillent','beaucoup.'],0,'travaillent'],[['Le facteur','apporte','le courrier.'],0,'apporte']];
 const ACCORD=[['des fleurs ___',['rouge','rouges'],'rouges'],['une ___ fille',['petit','petite','petits'],'petite'],['les chiens ___',['noir','noirs','noires'],'noirs'],['une robe ___',['vert','verte','verts'],'verte'],['des ballons ___',['bleu','bleus','bleues'],'bleus'],['un ___ château',['grand','grande','grands'],'grand'],['deux ___ souris',['petit','petits','petites'],'petites'],['la ___ maison',['joli','jolie','jolis'],'jolie'],['mes ___ amies',['meilleur','meilleurs','meilleures'],'meilleures'],['un chien ___',['content','contente','contents'],'content'],['des tartes ___',['sucré','sucrés','sucrées'],'sucrées'],['les ___ voitures',['rapide','rapides'],'rapides'],['une pomme ___',['vert','verte','verts'],'verte'],['des yeux ___',['bleu','bleus','bleues'],'bleus'],['les ___ filles',['grand','grands','grandes'],'grandes'],['des chaussures ___',['neuf','neufs','neuves'],'neuves'],['une histoire ___',['amusant','amusante','amusants'],'amusante'],['des chats ___',['gris','grise','grises'],'gris'],['ma ___ sœur',['petit','petite','petits'],'petite']];
 const noAcc=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
-function lectQ(bank){const T=pick(bank),[qq,a,w]=pick(T.qs);return {p:'Lis le texte, puis réponds',q:`<div class="text">${T.t}</div><div class="qq">${qq}</div>`,say:`${T.t} … ${qq}`,type:'choice',choices:shuffle([a,...w]),answer:a,explain:'Relis le texte : la réponse y est écrite, ou on peut la deviner.'};}
+function lectQ(bank){const ti=R(0,bank.length-1),T=bank[ti],[qq,a,w]=pick(T.qs);return {kind:'texte:'+ti,p:'Réponds à la question',q:`<div class="text">${T.t}</div><div class="qq">${qq}</div>`,say:`${T.t} … ${qq}`,type:'choice',choices:shuffle([a,...w]),answer:a,explain:'Relis le texte : la réponse y est écrite, ou on peut la deviner.'};}
 function pickQ(bank,p,explain){const [t,ch,a]=pick(bank);return {p,q:`<div class="mid">${t.replace('___',SLOT)}</div>`,say:t.replace('___','…'),type:'choice',choices:ch,keep:true,answer:a,explain:typeof explain==='function'?explain(t,a):explain};}
 function holeQ(bank,choices,p,explain){const [w,a]=pick(bank),full=w.replace('__',a);return {p,q:`<div class="big">${w.replace('__',SLOT)}</div>`,say:`${p} ${full}.`,type:'choice',choices,keep:true,answer:a,explain:`On écrit « ${full} ». ${explain}`};}
 function contrQ(){const bank=Math.random()<.6?CONTR_A:CONTR_V,pair=pick(bank),[w,a]=Math.random()<.5?pair:[pair[1],pair[0]];
@@ -743,15 +747,15 @@ function vocQ(bank,what,conf){
   const others=bank.filter(x=>!clash(x)),pic=e?`<div class="pic">${e}</div>`:'',frc=x=>(x[2]?x[2]+' ':'')+x[1];
   if(k===1)return {p:'Comment dit-on en anglais ?',q:`${pic}<div class="mid">${fr}</div>`,say:`Comment dit-on en anglais : ${fr} ?`,type:'choice',choices:uniqChoices(en,others.map(x=>x[0])),answer:en,enAfter:en,explain:`« ${fr} » se dit « ${en} » en anglais.`};
   if(k===0)return {p:`Que veut dire ${ce} en français ?`,q:sized(en)+EN_HEAR(en),say:`Que veut dire ${ce} en français ?`,en,type:'choice',choices:uniqChoices(frc(it),others.map(frc)),answer:frc(it),enAfter:en,explain:`« ${en} » veut dire : ${fr}`};
-  return {p:`Écoute ${ce} en anglais, puis trouve ce que ça veut dire`,q:EAR+EN_HEAR(en),say:`Écoute ${ce} en anglais.`,en,auto:true,type:'choice',choices:uniqChoices(frc(it),others.map(frc)),answer:frc(it),enAfter:en,explain:`Tu as entendu « ${en} » : ${fr}`};
+  return {p:`Que veut dire ${what==='phrase'?'la phrase':'le mot'} que tu entends ?`,q:EAR+EN_HEAR(en),say:`Écoute ${ce} en anglais.`,en,auto:true,type:'choice',choices:uniqChoices(frc(it),others.map(frc)),answer:frc(it),enAfter:en,explain:`Tu as entendu « ${en} » : ${fr}`};
 }
 function numEnQ(lo,hi){
   const n=R(lo,hi),w=NUM_EN[n],k=canSpeak?R(0,3):R(0,2),near=[];
   for(let d=1;near.length<6&&d<=hi-lo;d++){if(n-d>=lo)near.push(NUM_EN[n-d]);if(n+d<=hi)near.push(NUM_EN[n+d]);}
   if(k===1)return {p:'Comment dit-on ce nombre en anglais ?',q:`<div class="big">${n}</div>`,say:`Comment dit-on ${n} en anglais ?`,type:'choice',choices:uniqChoices(w,near),answer:w,enAfter:w,explain:`${n} se dit « ${w} ».`};
   if(k===2&&n>=2){const a=R(1,n-1),b=n-a,t=`${NUM_EN[a]} + ${NUM_EN[b]}`,sp=`${NUM_EN[a]} plus ${NUM_EN[b]}`;
-    return {p:'Calcule, puis écris le résultat en chiffres',q:`<div class="mid">${t}</div>${EN_HEAR(sp)}`,say:'Calcule, puis écris le résultat en chiffres.',en:sp,type:'num',answer:String(n),enAfter:`${sp} is ${w}`,explain:`${a} + ${b} = ${n}, qui se dit « ${w} ».`};}
-  if(k===3)return {p:'Écoute le nombre en anglais, puis écris-le en chiffres',q:EAR+EN_HEAR(w),say:'Écoute le nombre en anglais.',en:w,auto:true,type:'num',answer:String(n),enAfter:w,explain:`Tu as entendu « ${w} » : c’est ${n}.`};
+    return {p:'Écris le résultat en chiffres',q:`<div class="mid">${t}</div>${EN_HEAR(sp)}`,say:'Écris le résultat en chiffres.',en:sp,type:'num',answer:String(n),enAfter:`${sp} is ${w}`,explain:`${a} + ${b} = ${n}, qui se dit « ${w} ».`};}
+  if(k===3)return {p:'Écris en chiffres le nombre que tu entends',q:EAR+EN_HEAR(w),say:'Écoute le nombre en anglais.',en:w,auto:true,type:'num',answer:String(n),enAfter:w,explain:`Tu as entendu « ${w} » : c’est ${n}.`};
   return {p:'Écris ce nombre en chiffres',q:`<div class="big">${w}</div>${EN_HEAR(w)}`,say:'Écris ce nombre en chiffres.',en:w,type:'num',answer:String(n),enAfter:w,explain:`« ${w} », c’est ${n}.`};
 }
 const GE={
@@ -760,7 +764,7 @@ const GE={
     if(k===0)return {p:'Comment s’appelle cette couleur en anglais ?',q:`<div class="swatch xl" style="background:${hex}"></div>`,say:'Comment s’appelle cette couleur en anglais ?',type:'choice',choices:uniqChoices(en,others.map(x=>x[0])),answer:en,enAfter:en,explain:`« ${fr} » se dit « ${en} » en anglais.`};
     if(k===1)return {p:'Comment dit-on en anglais ?',q:`<div class="mid">${fr}</div>`,say:`Comment dit-on en anglais : ${fr} ?`,type:'choice',choices:uniqChoices(en,others.map(x=>x[0])),answer:en,enAfter:en,explain:`« ${fr} » se dit « ${en} » en anglais.`};
     if(k===2)return {p:'Trouve la bonne couleur',q:`<div class="big">${en}</div>${EN_HEAR(en)}`,say:'Trouve la bonne couleur.',en,type:'choice',cls:'grid2',choices:uniqChoices(sw(it),others.map(sw)),answer:sw(it),enAfter:en,explain:`« ${en} » veut dire : ${fr}`};
-    return {p:'Écoute la couleur en anglais, puis trouve-la',q:EAR+EN_HEAR(en),say:'Écoute la couleur en anglais.',en,auto:true,type:'choice',cls:'grid2',choices:uniqChoices(sw(it),others.map(sw)),answer:sw(it),enAfter:en,explain:`Tu as entendu « ${en} » : ${fr}`};},
+    return {p:'Trouve la couleur que tu entends',q:EAR+EN_HEAR(en),say:'Écoute la couleur en anglais.',en,auto:true,type:'choice',cls:'grid2',choices:uniqChoices(sw(it),others.map(sw)),answer:sw(it),enAfter:en,explain:`Tu as entendu « ${en} » : ${fr}`};},
   E3(){return numEnQ(1,10);},
   E4(){return vocQ(EN_ANIMALS);},
   E5(){return vocQ(EN_FAMILY,'mot',[['mother','mum'],['father','dad'],['boy','brother'],['girl','sister']]);},
@@ -772,7 +776,7 @@ const GE={
     if(k===0)return {p:'Quel jour est-ce en français ?',q:`<div class="big">${en}</div>${EN_HEAR(en)}`,say:'Quel jour est-ce en français ?',en,type:'choice',choices:uniqChoices(fr,oth(JOURS)),answer:fr,enAfter:en,explain:`« ${en} » veut dire : ${fr}`};
     if(k===1)return {p:'Comment dit-on ce jour en anglais ?',q:`<div class="big">${fr}</div>`,say:`Comment dit-on ${fr} en anglais ?`,type:'choice',choices:uniqChoices(en,oth(DAYS_EN)),answer:en,enAfter:en,explain:`« ${fr} » se dit « ${en} ».`};
     if(k===2){const a=DAYS_EN[(i+1)%7];return {p:'Quel jour vient juste après ?',q:`<div class="big">${en}</div>${EN_HEAR(en)}`,say:'Quel jour vient juste après ?',en,type:'choice',choices:uniqChoices(a,DAYS_EN.filter(x=>x!==a&&x!==en)),answer:a,enAfter:`${en}, ${a}`,explain:`Les jours dans l’ordre : ${DAYS_EN.join(', ')}.`};}
-    return {p:'Écoute le jour en anglais, puis trouve-le',q:EAR+EN_HEAR(en),say:'Écoute le jour en anglais.',en,auto:true,type:'choice',choices:uniqChoices(fr,oth(JOURS)),answer:fr,enAfter:en,explain:`Tu as entendu « ${en} » : ${fr}`};},
+    return {p:'Trouve le jour que tu entends',q:EAR+EN_HEAR(en),say:'Écoute le jour en anglais.',en,auto:true,type:'choice',choices:uniqChoices(fr,oth(JOURS)),answer:fr,enAfter:en,explain:`Tu as entendu « ${en} » : ${fr}`};},
   E11(){return vocQ(EN_FEEL,'phrase');},
   E12(){return vocQ(EN_CLOTHES,'mot',[['hat','cap']]);},
   E13(){return vocQ(EN_WEATHER,'phrase');},
@@ -780,7 +784,7 @@ const GE={
     if(Math.random()<.5)return {p:'Que veut dire cette phrase en français ?',q:`<div class="pic">${it[2]}</div><div class="mid">${E}</div>${EN_HEAR(E)}`,say:'Que veut dire cette phrase en français ?',en:E,type:'choice',cls:'list',choices:[F,fr(it,!pos),fr(o,pos),fr(o,!pos)],answer:F,enAfter:E,explain:tip};
     return {p:'Comment dit-on en anglais ?',q:`<div class="pic">${it[2]}</div><div class="mid">${F}</div>`,say:`Comment dit-on en anglais : ${F}`,type:'choice',cls:'list',choices:[E,en(it,!pos),en(o,pos),en(o,!pos)],answer:E,enAfter:E,explain:tip};},
   E15(){const [a,an,b,bn]=pick(EN_PREP),sc={on:`<span class="sc v"><span>${a}</span><span>${b}</span></span>`,under:`<span class="sc v"><span>${b}</span><span>${a}</span></span>`,'next to':`<span class="sc"><span>${b}</span><span>${a}</span></span>`},ks=Object.keys(sc),t=pick(ks),sen=x=>`The ${an} is ${x} the ${bn}.`,tip='« on » = sur, « under » = sous, « next to » = à côté de.';
-    if(Math.random()<.5)return {p:'Lis la phrase, puis trouve la bonne image',q:`<div class="mid">${sen(t)}</div>${EN_HEAR(sen(t))}`,say:'Lis la phrase, puis trouve la bonne image.',en:sen(t),type:'choice',cls:'row3',choices:ks.map(x=>sc[x]),answer:sc[t],enAfter:sen(t),explain:tip};
+    if(Math.random()<.5)return {p:'Trouve la bonne image',q:`<div class="mid">${sen(t)}</div>${EN_HEAR(sen(t))}`,say:'Trouve la bonne image.',en:sen(t),type:'choice',cls:'row3',choices:ks.map(x=>sc[x]),answer:sc[t],enAfter:sen(t),explain:tip};
     return {p:'Quelle phrase décrit l’image ?',q:`<div class="scene">${sc[t]}</div>`,say:'Quelle phrase décrit l’image ?',type:'choice',cls:'list',choices:ks.map(sen),answer:sen(t),enAfter:sen(t),explain:tip};},
   E16(){const [t,ch,a,fr]=pick(EN_HAVE_BE),full=t.replace('___',a);
     return {p:'Choisis le bon mot',q:`<div class="mid">${t.replace('___',SLOT)}</div><div class="tag">${fr}</div>`,say:`Choisis le bon mot pour dire : ${fr}`,type:'choice',choices:ch,answer:a,enAfter:full,explain:`On dit : « ${full} » (${fr})`};},
@@ -791,8 +795,8 @@ const GE={
   E18(){const it=pick(EN_QA),[qe,ae,qf,g]=it,others=EN_QA.filter(x=>x!==it);
     if(Math.random()<.5)return {p:'Que veut dire cette question en français ?',q:`<div class="mid">${qe}</div>${EN_HEAR(qe)}`,say:'Que veut dire cette question en français ?',en:qe,type:'choice',cls:'list',choices:uniqChoices(qf,others.map(x=>x[2])),answer:qf,enAfter:qe,explain:`« ${qe} » veut dire : ${qf}`};
     return {p:'Trouve la bonne réponse à la question',q:`<div class="mid">${qe}</div><div class="tag">${qf}</div>${EN_HEAR(qe)}`,say:'Trouve la bonne réponse à la question.',en:qe,type:'choice',cls:'list',choices:uniqChoices(ae,others.filter(x=>!g||x[3]!==g).map(x=>x[1]),3),answer:ae,enAfter:`${qe} ${ae}`,explain:`${qf} On répond : « ${ae} »`};},
-  E19(){const T=pick(EN_READ),[qq,a,w]=pick(T.qs);
-    return {p:'Lis le texte en anglais, puis réponds',q:`<div class="text">${T.t}</div>${EN_HEAR(T.t)}<div class="qq">${qq}</div>`,say:qq,en:T.t,type:'choice',cls:'list',choices:[a,...w],answer:a,explain:'Relis le texte et cherche les mots que tu connais.'};}
+  E19(){const ti=R(0,EN_READ.length-1),T=EN_READ[ti],[qq,a,w]=pick(T.qs);
+    return {kind:'texte:'+ti,p:'Réponds à la question sur le texte',q:`<div class="text">${T.t}</div>${EN_HEAR(T.t)}<div class="qq">${qq}</div>`,say:qq,en:T.t,type:'choice',cls:'list',choices:[a,...w],answer:a,explain:'Relis le texte et cherche les mots que tu connais.'};}
 };
 
 /* ---------- Programme officiel de cycle 2 (BO du 31 octobre 2024) : missions ajoutées ---------- */
@@ -893,8 +897,8 @@ Object.assign(GM,{
       const t=up?'Quelle liste va du plus petit au plus grand ?':'Quelle liste va du plus grand au plus petit ?';
       return {p:t,q:'<div class="tag">Regarde d’abord les dizaines</div>',say:t,type:'choice',cls:'list',choices:[J(good),J(sw),J(good.slice().reverse())],answer:J(good),explain:`Dans l’ordre : ${J(good)}.`};}
     const an=shuffle(['🐶','🐱','🐭','🐰','🐻','🦊','🐸','🐷']).slice(0,R(5,6)),r=R(2,an.length),row=`<div class="xrow"><span>🏁</span>${an.map(x=>`<span>${x}</span>`).join('')}</div><div class="tag">Le premier est à côté du drapeau</div>`;
-    if(k===4)return {p:`Qui est arrivé le ${ORD[r]} ?`,q:row,say:`C’est une course. Le premier est à côté du drapeau. Qui est arrivé le ${ORD[r]} ?`,type:'choice',cls:'grid2 emo',choices:uniqChoices(an[r-1],an.filter((_,i)=>i!==r-1)),answer:an[r-1],explain:`On compte à partir du drapeau : le ${ORD[r]}, c’est ${an[r-1]}.`};
-    return {p:`Combien d’animaux sont arrivés avant le ${ORD[r]} ?`,q:row,say:`C’est une course. Le premier est à côté du drapeau. Combien d’animaux sont arrivés avant le ${ORD[r]} ?`,type:'num',answer:String(r-1),explain:`Avant le ${ORD[r]}, il y a ${r-1} ${r-1>1?'animaux':'animal'}.`};},
+    if(k===4)return {kind:'rang',p:`Qui est arrivé le ${ORD[r]} ?`,q:row,say:`C’est une course. Le premier est à côté du drapeau. Qui est arrivé le ${ORD[r]} ?`,type:'choice',cls:'grid2 emo',choices:uniqChoices(an[r-1],an.filter((_,i)=>i!==r-1)),answer:an[r-1],explain:`On compte à partir du drapeau : le ${ORD[r]}, c’est ${an[r-1]}.`};
+    return {kind:'avant',p:`Combien d’animaux sont arrivés avant le ${ORD[r]} ?`,q:row,say:`C’est une course. Le premier est à côté du drapeau. Combien d’animaux sont arrivés avant le ${ORD[r]} ?`,type:'num',answer:String(r-1),explain:`Avant le ${ORD[r]}, il y a ${r-1} ${r-1>1?'animaux':'animal'}.`};},
 
   M38(){const k=R(0,5);
     if(k===3){const h=R(13,18);return {p:'Quelle heure est-ce, l’après-midi ?',q:`<div class="big">${h} h</div><div class="mid">= ${SLOT} h de l’après-midi</div>`,say:`${h} heures, c’est quelle heure de l’après-midi ?`,type:'num',answer:String(h-12),explain:`Après midi, on continue de compter : 13, 14, 15… ${h} − 12 = ${h-12}. ${h} h, c’est ${hw(h-12)} de l’après-midi.`};}
@@ -910,16 +914,16 @@ Object.assign(GM,{
 
   M39(){const k=R(0,9);
     if(k<4){const n=R(2,12);return {p:'Combien mesure le trait orange ?',q:ruler(0,n),say:'Regarde la règle. Combien de centimètres mesure le trait orange ?',type:'num',answer:String(n),explain:`Le trait commence à 0 et finit à ${n} : il mesure ${n} cm.`};}
-    if(k<7){const a=R(1,4),n=R(2,8);return {p:'Attention, le trait ne commence pas à 0 !',q:ruler(a,a+n),say:'Regarde la règle. Attention, le trait ne commence pas à zéro. Combien de centimètres mesure-t-il ?',type:'num',answer:String(n),explain:`Le trait va de ${a} à ${a+n}. On compte les centimètres entre les deux : ${a+n} − ${a} = ${n} cm.`};}
+    if(k<7){const a=R(1,4),n=R(2,8);return {kind:'decale',p:'Combien mesure le trait orange ?',q:ruler(a,a+n)+'<div class="tag">Attention : le trait ne commence pas à 0</div>',say:'Regarde la règle. Attention, le trait ne commence pas à zéro. Combien de centimètres mesure-t-il ?',type:'num',answer:String(n),explain:`Le trait va de ${a} à ${a+n}. On compte les centimètres entre les deux : ${a+n} − ${a} = ${n} cm.`};}
     const [o,n,u]=pick(REF_LEN);return {p:'Choisis la bonne mesure',q:`<div class="mid">${o} mesure environ…</div>`,say:`${o} mesure environ…`,type:'choice',cls:'list',choices:[`${n} cm`,`${n} m`,`${n} km`],keep:true,answer:`${n} ${u}`,explain:`${o} mesure environ ${n} ${u}.`};},
 
   M40(){const k=R(0,3),names=Object.keys(SOL_TIP);
     if(k===0){const t=pick(names);return {p:'Comment s’appelle ce solide ?',q:solid(t),say:'Comment s’appelle ce solide ?',type:'choice',cls:'grid2 sm',choices:uniqChoices(t,names.filter(x=>x!==t)),answer:t,explain:SOL_TIP[t]};}
     if(k===1){const [e,o,t]=pick(SOL_OBJ);return {p:'Quelle est la forme de cet objet ?',q:`<div class="pic">${e}</div><div class="mid">${o}</div>`,say:`${o}. Quelle est sa forme ?`,type:'choice',cls:'grid2 sm',choices:uniqChoices(t,names.filter(x=>x!==t)),answer:t,explain:`${o} a la forme d’${solArt(t)}. ${SOL_TIP[t]}`};}
     if(k===2){const t=pick(Object.keys(SOL_N)),i=R(0,2),what=['faces','sommets','arêtes'][i],[f,s,a]=SOL_N[t],tips=['Une face, c’est un côté plat.','Un sommet, c’est une pointe.','Une arête, c’est un bord entre deux faces.'];
-      return {p:`Combien de ${what} a ${solArt(t)} ?`,q:solid(t)+`<div class="tag">${tips[i]}</div>`,say:`Combien de ${what} a ${solArt(t)} ? ${tips[i]}`,type:'num',answer:String(SOL_N[t][i]),explain:`${cap(solArt(t))} a ${f} faces, ${s} sommets et ${a} arêtes.`};}
+      return {kind:'compter',p:`Combien ${i===2?'d’':'de '}<b>${what}</b> a ${solArt(t)} ?`,q:solid(t)+`<div class="tag">${tips[i]}</div>`,say:`Combien ${i===2?'d’':'de '}${what} a ${solArt(t)} ? ${tips[i]}`,type:'num',answer:String(SOL_N[t][i]),explain:`${cap(solArt(t))} a ${f} faces, ${s} sommets et ${a} arêtes.`};}
     const [t,a,p]=pick([['cube','des carrés','Quelle est la forme des faces d’un cube ?'],['pavé','des rectangles','Quelle est la forme des faces d’un pavé ?'],['pyramide','des triangles','Quelle est la forme des faces qui montent vers la pointe ?']]);
-    return {p,q:solid(t),say:p,type:'choice',cls:'list',choices:['des carrés','des rectangles','des triangles','des ronds'],keep:true,answer:a,explain:SOL_TIP[t]};},
+    return {kind:'faces',p,q:solid(t),say:p,type:'choice',cls:'list',choices:['des carrés','des rectangles','des triangles','des ronds'],keep:true,answer:a,explain:SOL_TIP[t]};},
 
   M41(){const k=R(0,3);
     if(k===0){let c,s;do{c=Array.from({length:R(2,4)},()=>pick([50,20,10,10,5]));s=c.reduce((x,y)=>x+y,0);}while(s>95);c.sort((x,y)=>y-x);
@@ -942,15 +946,15 @@ Object.assign(GM,{
     const wr=[frac(n-a,n),frac(a+1,n),frac(a-1,n),...FD.filter(d=>d!==n&&d>a).map(d=>frac(a,d))];
     const tip=`Le dénominateur (en bas) dit en combien de parts on partage : ${n}. Le numérateur (en haut) dit combien de parts on prend : ${a}.`;
     if(k===0)return {p:'Quelle fraction est coloriée ?',q:ffig(n,kind==='pie'?firstK(a):randK(n,a),kind),say:'Quelle fraction de la figure est coloriée ?',type:'choice',cls:'grid2 fracs',choices:uniqChoices(F,wr),answer:F,explain:`${a} parts coloriées sur ${n} parts égales : ${name}. ${tip}`};
-    if(k===1){const den=Math.random()<.5;return {p:`Quel est le ${den?'dénominateur':'numérateur'} de cette fraction ?`,q:`<div class="big">${F}</div>`,say:`Dans la fraction ${name}, quel est le ${den?'dénominateur':'numérateur'} ?`,type:'num',answer:String(den?n:a),explain:tip};}
+    if(k===1){const den=Math.random()<.5;return {kind:'numden',p:`Quel est le <b>${den?'dénominateur':'numérateur'}</b> de cette fraction ?`,q:`<div class="big">${F}</div>`,say:`Dans la fraction ${name}, quel est le ${den?'dénominateur':'numérateur'} ?`,type:'num',answer:String(den?n:a),explain:tip};}
     if(k===2)return {p:'Combien de parts faut-il colorier ?',q:`<div class="big">${F}</div>${fbar(n,new Set())}`,say:`Combien de parts faut-il colorier pour avoir ${name} ?`,type:'num',answer:String(a),explain:`${cap(name)} : on colorie ${a} parts sur ${n}.`};
     if(k===3)return {p:`Comment écrit-on « ${name} » ?`,q:`<div class="mid">${name}</div>`,say:`Comment écrit-on ${name} ?`,type:'choice',cls:'grid2 fracs',choices:uniqChoices(F,wr),answer:F,explain:tip};
-    const d=pick(FD);return {p:`Combien de ${frPl(d)} faut-il pour faire 1 entier ?`,q:ffig(d,firstK(d),kind)+`<div class="big">${frac(SLOT,d)} = 1</div>`,say:`Combien de ${frPl(d)} faut-il pour faire un entier ?`,type:'num',answer:String(d),explain:`Quand on prend les ${d} parts, on a le tout entier : ${frac(d,d)} = 1.`};},
+    const d=pick(FD);return {kind:'entier',p:`Combien de ${frPl(d)} faut-il pour faire 1 entier ?`,q:ffig(d,firstK(d),kind)+`<div class="big">${frac(SLOT,d)} = 1</div>`,say:`Combien de ${frPl(d)} faut-il pour faire un entier ?`,type:'num',answer:String(d),explain:`Quand on prend les ${d} parts, on a le tout entier : ${frac(d,d)} = 1.`};},
 
   M44(){const k=R(0,3),signs={p:'Choisis le bon signe',type:'choice',choices:['<','=','>'],keep:true};
     if(k===0){const n=pick(FD.filter(d=>d>2)),a=R(1,n-1),b=Math.random()<.12?a:R(1,n),s=a<b?'<':a>b?'>':'=',lo=Math.min(a,b),hi=Math.max(a,b);
-      return {...signs,q:`<div class="cmpf">${fbar(n,firstK(a))}${fbar(n,firstK(b))}</div><div class="big">${frac(a,n)} ${SLOT} ${frac(b,n)}</div>`,say:`Compare ${fracSay(a,n)} et ${fracSay(b,n)}.`,answer:s,explain:s==='='?'Les deux fractions sont égales.':`Les parts ont la même taille. ${lo} part${lo>1?'s':''}, c’est moins que ${hi} parts : ${frac(lo,n)} est plus petit que ${frac(hi,n)}.`};}
-    if(k===1){const [a,b]=shuffle(FD).slice(0,2);return {...signs,q:`<div class="cmpf">${fbar(a,firstK(1))}${fbar(b,firstK(1))}</div><div class="big">${frac(1,a)} ${SLOT} ${frac(1,b)}</div>`,say:`Compare ${fracSay(1,a)} et ${fracSay(1,b)}.`,answer:a>b?'<':'>',explain:`Plus on partage en beaucoup de parts, plus chaque part est petite : ${frac(1,Math.min(a,b))} est plus grand que ${frac(1,Math.max(a,b))}.`};}
+      return {...signs,kind:'cmp-meme',q:`<div class="cmpf">${fbar(n,firstK(a))}${fbar(n,firstK(b))}</div><div class="big">${frac(a,n)} ${SLOT} ${frac(b,n)}</div>`,say:`Compare ${fracSay(a,n)} et ${fracSay(b,n)}.`,answer:s,explain:s==='='?'Les deux fractions sont égales.':`Les parts ont la même taille. ${lo} part${lo>1?'s':''}, c’est moins que ${hi} parts : ${frac(lo,n)} est plus petit que ${frac(hi,n)}.`};}
+    if(k===1){const [a,b]=shuffle(FD).slice(0,2);return {...signs,kind:'cmp-unite',q:`<div class="cmpf">${fbar(a,firstK(1))}${fbar(b,firstK(1))}</div><div class="big">${frac(1,a)} ${SLOT} ${frac(1,b)}</div>`,say:`Compare ${fracSay(1,a)} et ${fracSay(1,b)}.`,answer:a>b?'<':'>',explain:`Plus on partage en beaucoup de parts, plus chaque part est petite : ${frac(1,Math.min(a,b))} est plus grand que ${frac(1,Math.max(a,b))}.`};}
     const n=pick(FD.filter(d=>d>2)),plus=k===2;let a,b;if(plus){a=R(1,n-1);b=R(1,n-a);}else{a=R(2,n);b=R(1,a-1);}
     const res=plus?a+b:a-b,F=frac(res,n),wr=[frac(res,2*n),frac(a,n),frac(b,n)];if(res+1<=n)wr.push(frac(res+1,n));if(res>1)wr.push(frac(res-1,n));
     return {p:'Calcule',q:`<div class="big">${frac(a,n)} ${plus?'+':'−'} ${frac(b,n)} = ${SLOT}</div>`,say:`${fracSay(a,n)} ${plus?'plus':'moins'} ${fracSay(b,n)}, ça fait combien ?`,type:'choice',cls:'grid2 fracs',choices:uniqChoices(F,wr),answer:F,
@@ -966,17 +970,17 @@ Object.assign(GM,{
 
   M46(){const k=R(0,5);
     if(k<3){const [title,items,quel]=pick(CHARTS),vals=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,4),head=`<div class="tag">${title}</div>`+barChart(items.map(x=>x[0]),vals);
-      if(k===0){const i=R(0,3);return {p:`Combien d’enfants préfèrent ${items[i][1]} ${items[i][0]} ?`,q:head,say:`Regarde le graphique. Combien d’enfants préfèrent ${items[i][1]} ?`,type:'num',answer:String(vals[i]),explain:`La barre ${items[i][0]} monte jusqu’à ${vals[i]}.`};}
+      if(k===0){const i=R(0,3);return {kind:'barre',p:`Combien d’enfants préfèrent ${items[i][1]} ${items[i][0]} ?`,q:head,say:`Regarde le graphique. Combien d’enfants préfèrent ${items[i][1]} ?`,type:'num',answer:String(vals[i]),explain:`La barre ${items[i][0]} monte jusqu’à ${vals[i]}.`};}
       if(k===1){const most=Math.random()<.6,v=most?Math.max(...vals):Math.min(...vals),i=vals.indexOf(v),t=`${quel} est le ${most?'plus':'moins'} choisi ?`;
-        return {p:t,q:head,say:`Regarde le graphique. ${t}`,type:'choice',cls:'grid2 emo',choices:items.map(x=>x[0]),keep:true,answer:items[i][0],explain:`La barre la plus ${most?'haute':'basse'} est celle de ${items[i][0]} : ${v}.`};}
+        return {kind:'choisi',p:t,q:head,say:`Regarde le graphique. ${t}`,type:'choice',cls:'grid2 emo',choices:items.map(x=>x[0]),keep:true,answer:items[i][0],explain:`La barre la plus ${most?'haute':'basse'} est celle de ${items[i][0]} : ${v}.`};}
       const [i,j]=shuffle([0,1,2,3]).slice(0,2),hi=vals[i]>vals[j]?i:j,lo=hi===i?j:i;
-      return {p:`Combien de voix de plus pour ${items[hi][0]} que pour ${items[lo][0]} ?`,q:head,say:`Regarde le graphique. Combien de voix de plus pour ${items[hi][1]} que pour ${items[lo][1]} ?`,type:'num',answer:String(vals[hi]-vals[lo]),explain:`${vals[hi]} − ${vals[lo]} = ${vals[hi]-vals[lo]}`};}
+      return {kind:'ecart',p:`Combien de voix de plus pour ${items[hi][0]} que pour ${items[lo][0]} ?`,q:head,say:`Regarde le graphique. Combien de voix de plus pour ${items[hi][1]} que pour ${items[lo][1]} ?`,type:'num',answer:String(vals[hi]-vals[lo]),explain:`${vals[hi]} − ${vals[lo]} = ${vals[hi]-vals[lo]}`};}
     const kids=shuffle(['Willyam','Hailey','Tom','Léa','Nina','Sami']).slice(0,3),cols=[['🔴','rouges'],['🔵','bleues'],['🟢','vertes']],cv=cols.map(()=>shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3)),v=kids.map((_,i)=>cols.map((_,j)=>cv[j][i]));
     const T='<div class="tag">Les billes des enfants</div>'+tableFig(cols.map(c=>c[0]),kids.map((n,i)=>[n,...v[i]])),i=R(0,2),j=R(0,2);
-    if(k===3)return {p:`Combien de billes ${cols[j][1]} ${cols[j][0]} a ${kids[i]} ?`,q:T,say:`Regarde le tableau. Combien de billes ${cols[j][1]} a ${kids[i]} ?`,type:'num',answer:String(v[i][j]),explain:`On suit la ligne de ${kids[i]} et la colonne ${cols[j][0]} : ${v[i][j]}.`};
-    if(k===4){const s=v[i].reduce((x,y)=>x+y,0);return {p:`Combien de billes a ${kids[i]} en tout ?`,q:T,say:`Regarde le tableau. Combien de billes a ${kids[i]} en tout ?`,type:'num',answer:String(s),explain:`On ajoute sa ligne : ${v[i].join(' + ')} = ${s}.`};}
+    if(k===3)return {kind:'case',p:`Combien de billes ${cols[j][1]} ${cols[j][0]} a ${kids[i]} ?`,q:T,say:`Regarde le tableau. Combien de billes ${cols[j][1]} a ${kids[i]} ?`,type:'num',answer:String(v[i][j]),explain:`On suit la ligne de ${kids[i]} et la colonne ${cols[j][0]} : ${v[i][j]}.`};
+    if(k===4){const s=v[i].reduce((x,y)=>x+y,0);return {kind:'ligne',p:`Combien de billes a ${kids[i]} en tout ?`,q:T,say:`Regarde le tableau. Combien de billes a ${kids[i]} en tout ?`,type:'num',answer:String(s),explain:`On ajoute sa ligne : ${v[i].join(' + ')} = ${s}.`};}
     const col=v.map(r=>r[j]),best=kids[col.indexOf(Math.max(...col))];
-    return {p:`Qui a le plus de billes ${cols[j][1]} ${cols[j][0]} ?`,q:T,say:`Regarde le tableau. Qui a le plus de billes ${cols[j][1]} ?`,type:'choice',cls:'list',choices:kids,keep:true,answer:best,explain:`Dans la colonne ${cols[j][0]}, le plus grand nombre est ${Math.max(...col)} : c’est ${best}.`};},
+    return {kind:'colonne',p:`Qui a le plus de billes ${cols[j][1]} ${cols[j][0]} ?`,q:T,say:`Regarde le tableau. Qui a le plus de billes ${cols[j][1]} ?`,type:'choice',cls:'list',choices:kids,keep:true,answer:best,explain:`Dans la colonne ${cols[j][0]}, le plus grand nombre est ${Math.max(...col)} : c’est ${best}.`};},
 
   M47(){const k=R(0,3);
     if(k===0){const [a,b,c,d]=pick(EQF),up=Math.random()<.5,[n1,d1,d2,ans]=up?[a,b,d,c]:[c,d,b,a];
@@ -994,7 +998,7 @@ Object.assign(GM,{
     if(k===1)return {p:'Sers-toi de la multiplication',q:`<div class="mid">${b} × ${a} = ${t}</div><div class="big">${t} ÷ ${b} = ${SLOT}</div>`,say:`${b} fois ${a} égale ${t}. Alors ${t} divisé par ${b}, ça fait combien ?`,...base};
     if(k===2)return {p:'Calcule',q:`<div class="big">${t} ÷ ${a} = ${SLOT}</div><div class="tag">Pense à la table de ${a}</div>`,say:`${t} divisé par ${a}, ça fait combien ?`,type:'num',answer:String(b),explain:`${a} × ${b} = ${t}, donc ${t} ÷ ${a} = ${b}.`};
     const [x,y]=pick([['œufs','boîtes'],['crayons','pots'],['images','enveloppes'],['gâteaux','assiettes']]),s=`On range ${t} ${x} dans des ${y} de ${b}. Combien de ${y} faut-il ?`;
-    return {p:'Lis le problème et trouve la réponse',q:`<div class="story">${s}</div>`,say:s,...base,explain:`${t} ÷ ${b} = ${a}, car ${b} × ${a} = ${t}.`};},
+    return {p:'Trouve la réponse du problème',q:`<div class="story">${s}</div>`,say:s,...base,explain:`${t} ÷ ${b} = ${a}, car ${b} × ${a} = ${t}.`};},
 
   M49(){const k=R(0,4);
     if(k===0){const a=R(11,49),b=R(5,40);return {p:'Calcule la somme',q:`<div class="mid">La <b>somme</b> de ${a} et de ${b}</div>`,say:`Quelle est la somme de ${a} et de ${b} ?`,type:'num',answer:String(a+b),explain:`La somme, c’est le résultat de l’addition : ${a} + ${b} = ${a+b}.`};}
@@ -1007,8 +1011,8 @@ Object.assign(GM,{
 
   M50(){const k=R(0,4),GT={carré:'Un carré a 4 côtés de même longueur et 4 angles droits.',rectangle:'Un rectangle a 4 angles droits, 2 grands côtés et 2 petits côtés.',losange:'Un losange a 4 côtés de même longueur, mais pas d’angle droit.','triangle rectangle':'Un triangle rectangle a 3 côtés et un angle droit : le petit carré dans le coin.'},names=Object.keys(GT);
     if(k===0){const t=pick(names);return {p:'Comment s’appelle cette figure ?',q:geoFig(t)+'<div class="tag">Le petit carré montre un angle droit</div>',say:'Comment s’appelle cette figure ? Le petit carré montre un angle droit.',type:'choice',cls:'list',choices:names,keep:true,answer:t,explain:GT[t]};}
-    if(k===1){const [r,t]=pick([['J’ai 4 côtés de même longueur, mais pas d’angle droit.','losange'],['J’ai 4 côtés de même longueur et 4 angles droits.','carré'],['J’ai 4 angles droits, 2 grands côtés et 2 petits côtés.','rectangle'],['J’ai 3 côtés et un angle droit.','triangle rectangle']]);
-      return {p:'Qui suis-je ?',q:`<div class="mid">${r}</div>`,say:`${r} Qui suis-je ?`,type:'choice',cls:'list',choices:names,keep:true,answer:t,explain:GT[t]};}
+    if(k===1){const [r,t]=pick([['Cette figure a 4 côtés de même longueur, mais pas d’angle droit.','losange'],['Cette figure a 4 côtés de même longueur et 4 angles droits.','carré'],['Cette figure a 4 angles droits, 2 grands côtés et 2 petits côtés.','rectangle'],['Cette figure a 3 côtés et un angle droit.','triangle rectangle']]);
+      return {p:'Quelle figure est décrite ?',q:`<div class="mid">${r}</div>`,say:`${r} Quelle figure est-ce ?`,type:'choice',cls:'list',choices:names,keep:true,answer:t,explain:GT[t]};}
     const L=symPat(),M2=mirror(L);
     if(k===2){const yes=Math.random()<.5,Rt=yes?M2:L;return {p:'La figure est-elle symétrique ?',q:symFig(L,Rt)+'<div class="tag">L’axe de symétrie est la ligne en pointillé</div>',say:'Regarde la ligne en pointillé. La figure est-elle symétrique ?',type:'choice',choices:['oui','non'],keep:true,answer:yes?'oui':'non',explain:yes?'Si on plie sur la ligne en pointillé, les deux moitiés se superposent exactement.':'Si on plie sur la ligne en pointillé, les deux moitiés ne se superposent pas.'};}
     if(k===3){const bad=M2.map(r=>r.slice()),y=R(0,3),x=R(0,2);bad[y][x]=!bad[y][x];const good=halfFig(M2);
@@ -1016,13 +1020,12 @@ Object.assign(GM,{
     const a=pick(['A','H','M','T','U','V','W','Y']);return {p:'Quelle lettre a un axe de symétrie ?',q:'<div class="tag">On peut la plier en deux moitiés pareilles</div>',say:'Quelle lettre a un axe de symétrie ? On peut la plier en deux moitiés pareilles.',type:'choice',choices:uniqChoices(a,['F','G','J','L','N','P','R','S','Z']),answer:a,explain:`Si on plie la lettre ${a} en deux, les deux moitiés se superposent.`};},
 
   M51(){return storyQ([
-    ()=>{const a=R(3,9),k=R(2,4);return [`Hailey a ${a} billes. Willyam en a ${k} fois plus. Combien de billes a Willyam ?`,a*k,`${k} fois plus, c’est ${k} × ${a} = ${a*k}`];},
-    ()=>{const a=R(2,8),k=R(2,4);return [`Tom a ${a*k} images. Léa en a ${k} fois moins. Combien d’images a Léa ?`,a,`${k} fois moins, c’est ${a*k} ÷ ${k} = ${a}`];},
-    ()=>{const a=R(2,5),b=R(2,4);return [`Willyam a ${a} tee-shirts et ${b} pantalons. Combien de tenues différentes peut-il faire avec un tee-shirt et un pantalon ?`,a*b,`Chaque tee-shirt va avec chaque pantalon : ${a} × ${b} = ${a*b}`];},
-    ()=>{const a=R(2,4),b=R(2,4);return [`À la cantine, il y a ${a} plats et ${b} desserts. Combien de repas différents peut-on choisir avec un plat et un dessert ?`,a*b,`Chaque plat va avec chaque dessert : ${a} × ${b} = ${a*b}`];},
-    ()=>{const a=R(4,9),k=R(2,3);return [`Un chat pèse ${a} kilos. Un chien pèse ${k} fois plus lourd. Combien de kilos pèse le chien ?`,a*k,`${k} × ${a} = ${a*k} kilos`];},
-    ()=>{const n=R(2,4),p=R(3,6),r=R(1,5);return [`Maman achète ${n} paquets de ${p} yaourts. On en mange ${r}. Combien de yaourts reste-t-il ?`,n*p-r,`${n} × ${p} = ${n*p}, puis ${n*p} − ${r} = ${n*p-r}`];},
-    ()=>{const a=R(2,3),b=R(2,3);return [`Chez le glacier, il y a ${a} sortes de cornets et ${b+1} parfums. Combien de glaces différentes à une boule peut-on choisir ?`,a*(b+1),`${a} × ${b+1} = ${a*(b+1)}`];}
+    ()=>{const a=R(3,9),k=R(2,4);return [`Hailey a ${a} billes. Willyam en a ${k} fois plus. Combien de billes a Willyam ?`,a*k,`${k} fois plus, c’est ${k} × ${a} = ${a*k}`,'fois'];},
+    ()=>{const a=R(2,8),k=R(2,4);return [`Tom a ${a*k} images. Léa en a ${k} fois moins. Combien d’images a Léa ?`,a,`${k} fois moins, c’est ${a*k} ÷ ${k} = ${a}`,'fois'];},
+    ()=>{const a=R(2,5),b=R(2,4);return [`Willyam a ${a} tee-shirts et ${b} pantalons. Combien de tenues différentes peut-il faire avec un tee-shirt et un pantalon ?`,a*b,`Chaque tee-shirt va avec chaque pantalon : ${a} × ${b} = ${a*b}`,'combi'];},
+    ()=>{const a=R(2,4),b=R(2,4);return [`À la cantine, il y a ${a} plats et ${b} desserts. Combien de repas différents peut-on choisir avec un plat et un dessert ?`,a*b,`Chaque plat va avec chaque dessert : ${a} × ${b} = ${a*b}`,'combi'];},
+    ()=>{const a=R(4,9),k=R(2,3);return [`Un chat pèse ${a} kilos. Un chien pèse ${k} fois plus lourd. Combien de kilos pèse le chien ?`,a*k,`${k} × ${a} = ${a*k} kilos`,'fois'];},
+    ()=>{const a=R(2,3),b=R(2,3);return [`Chez le glacier, il y a ${a} sortes de cornets et ${b+1} parfums. Combien de glaces différentes à une boule peut-on choisir ?`,a*(b+1),`${a} × ${b+1} = ${a*(b+1)}`,'combi'];}
   ]);}
 });
 
@@ -1066,11 +1069,11 @@ Object.assign(GF,{
   F39(){const ts=shuffle(['d','q','i']),t=ts[0];
     if(Math.random()<.55){const s=pick(TYP[t][2]);return {p:'Quel est le type de cette phrase ?',q:`<div class="mid">${s}</div><div class="xhint">déclarative : elle raconte · interrogative : elle pose une question · impérative : elle donne un ordre</div>`,say:`${s} Quel est le type de cette phrase ?`,type:'choice',cls:'list',choices:['déclarative','interrogative','impérative'],keep:true,answer:TYP[t][0],explain:TYP[t][1]};}
     const o={};ts.forEach(x=>o[x]=pick(TYP[x][2]));const p={q:'Quelle phrase pose une question ?',i:'Quelle phrase donne un ordre ?',d:'Quelle phrase raconte quelque chose ?'}[t];
-    return {p,q:'<div class="tag">Lis bien les trois phrases</div>',say:p,type:'choice',cls:'list',choices:[o.d,o.q,o.i],answer:o[t],explain:`C’est une phrase ${TYP[t][0]}. ${TYP[t][1]}`};},
+    return {kind:'laquelle',p,q:'<div class="tag">Lis bien les trois phrases</div>',say:p,type:'choice',cls:'list',choices:[o.d,o.q,o.i],answer:o[t],explain:`C’est une phrase ${TYP[t][0]}. ${TYP[t][1]}`};},
   F40(){const k=R(0,9),tip='« Il » et « elle » remplacent une seule personne ou une seule chose. « Ils » et « elles » en remplacent plusieurs.';
     if(k<5){const [g,r,a]=pick(PRO_GN);return {p:'Remplace les mots en couleur par un pronom',q:`<div class="mid"><mark>${g}</mark> ${r}</div><div class="mid">${SLOT} ${r}</div>`,say:`${g} ${r} Par quel pronom peut-on remplacer : ${g} ?`,type:'choice',choices:['Il','Elle','Ils','Elles'],keep:true,answer:a,explain:`« ${g} » → « ${a} ». ${tip}`};}
-    if(k<8){const [t,qq,a,w]=pick(PRO_TXT);return {p:'Lis, puis réponds',q:`<div class="text">${t}</div><div class="qq">${qq}</div>`,say:`${t} ${qq}`,type:'choice',cls:'list',choices:[a,...w],answer:a,explain:`Le pronom remplace « ${a} » pour ne pas répéter.`};}
-    const [g,r,a]=pick(PRO_NV);return {p:'Remplace les mots en couleur par un pronom',q:`<div class="mid"><mark>${g}</mark> ${r}</div><div class="mid">${SLOT} ${r}</div>`,say:`${g} ${r} Par quel pronom peut-on remplacer : ${g} ?`,type:'choice',choices:['Nous','Vous','Ils','Elles'],keep:true,answer:a,explain:`« ${g} » → « ${a} ». Quand « moi » est dans le groupe, on dit « nous ». Quand « toi » est dans le groupe, on dit « vous ».`};},
+    if(k<8){const [t,qq,a,w]=pick(PRO_TXT);return {p:'Réponds à la question',q:`<div class="text">${t}</div><div class="qq">${qq}</div>`,say:`${t} ${qq}`,type:'choice',cls:'list',choices:[a,...w],answer:a,explain:`Le pronom remplace « ${a} » pour ne pas répéter.`};}
+    const [g,r,a]=pick(PRO_NV);return {kind:'nous-vous',p:'Remplace les mots en couleur par un pronom',q:`<div class="mid"><mark>${g}</mark> ${r}</div><div class="mid">${SLOT} ${r}</div>`,say:`${g} ${r} Par quel pronom peut-on remplacer : ${g} ?`,type:'choice',choices:['Nous','Vous','Ils','Elles'],keep:true,answer:a,explain:`« ${g} » → « ${a} ». Quand « moi » est dans le groupe, on dit « nous ». Quand « toi » est dans le groupe, on dit « vous ».`};},
   F41(){const [w,a,fam]=pick(MUET),full=w.replace('_',a);return {p:'Quelle lettre muette faut-il à la fin ?',q:`<div class="big">${w.replace('_',SLOT)}</div><div class="tag">Cherche un mot de la même famille</div>`,say:`Quelle lettre muette faut-il à la fin du mot : ${full} ?`,type:'choice',choices:uniqChoices(a,['t','d','s','c','g','p','x'].filter(x=>x!==a)),answer:a,explain:`On écrit « ${full} ». On entend la lettre dans « ${fam} ».`};},
   F42(){const k=R(0,2),[lab,mem]=pick(ETIQ),others=ETIQ.filter(e=>e[0]!==lab),art=/^[aeiou]/.test(lab)?'un':['fleur','couleur'].includes(lab)?'une':'un';
     if(k===0){const three=shuffle(mem).slice(0,3);return {p:'Quel mot regroupe tous les autres ?',q:`<div class="mid">${three.join(' · ')}</div>`,say:`${three.join(', ')}. Quel mot regroupe tous ces mots ?`,type:'choice',cls:'list',choices:uniqChoices(lab,others.map(e=>e[0])),answer:lab,explain:`« ${cap(lab)} » est le mot-étiquette : il regroupe ${three.join(', ')}.`};}
@@ -1083,7 +1086,7 @@ Object.assign(GF,{
     const f={fut:fu+END.fut[i],imp:im+END.imp[i],pres:forms[i]};if(pp)f.pc=`${AVOIR[i]} ${pp}`;
     const a=f[t],m=pick(T_MARK[t]),subj=`${m}, ${elide(p,a)}`,same=[0,1,2,3,4,5].filter(x=>x!==i).map(x=>t==='pc'?`${AVOIR[x]} ${pp}`:(t==='fut'?fu+END.fut[x]:im+END.imp[x]));
     const wr=[...Object.keys(f).filter(x=>x!==t).map(x=>f[x]),...shuffle(same).slice(0,2)];if(t==='pc')wr.unshift(`${AVOIR[i]} ${v}`);
-    return {p:`Conjugue le verbe ${v} ${T_AU[t]}`,q:`<div class="mid">${subj}${SLOT} ${comp}.</div><div class="tag">verbe ${v} · ${T_AU[t]}</div>`,say:`${subj}… ${comp}. Verbe ${v}, ${T_AU[t]}.`,type:'choice',cls:'list',choices:uniqChoices(a,wr),answer:a,explain:`${subj}${a} ${comp}.`};},
+    return {kind:'irr:'+t,p:`Conjugue le verbe ${v} ${T_AU[t]}`,q:`<div class="mid">${subj}${SLOT} ${comp}.</div><div class="tag">verbe ${v} · ${T_AU[t]}</div>`,say:`${subj}… ${comp}. Verbe ${v}, ${T_AU[t]}.`,type:'choice',cls:'list',choices:uniqChoices(a,wr),answer:a,explain:`${subj}${a} ${comp}.`};},
   F45(){const k=R(0,2);
     if(k===0){const [s,a]=pick(ADV_S);return {p:'Touche l’adverbe',q:`<div class="mid">${s}</div><div class="xhint">L’adverbe dit comment, quand, où ou combien. Il ne change jamais.</div>`,say:`${s} Touche l’adverbe.`,type:'choice',chips:true,keep:true,choices:s.replace(/[.,]/g,'').split(' '),answer:a,explain:`L’adverbe est « ${a} ». Il précise le verbe et il est invariable.`};}
     if(k===1){const [b,a,w]=pick(ADV_M);return {p:'Trouve l’adverbe',q:`<div class="mid"><b>${b}</b> → ${SLOT}</div><div class="tag">Beaucoup d’adverbes finissent par -ment</div>`,say:`Quel adverbe vient du mot : ${b} ?`,type:'choice',cls:'list',choices:[a,...w],answer:a,explain:`${b} → ${a}. L’adverbe dit comment on fait quelque chose.`};}
@@ -1263,7 +1266,7 @@ const GL={
   L4(){return lcommonQ(L_EASY);},
   L5(){const plan=pick([{s:'row'},{c:'col'},{s:'row',c:'col'},{s:'col',c:'row'},{s:'col',c:'row'},{s:'row',n:'col'}]);return lmatQ(2,plan,Math.random()<.6);},
   L6(){const sh=shuffle(LSN).slice(0,R(2,3)),vs=shuffle([1,2,3,4,5,6,7,8,9]),v={};sh.forEach((s,i)=>v[s]=vs[i]);const ts=Array.from({length:R(2,3)},()=>pick(sh)),sum=ts.reduce((a,t)=>a+v[t],0);
-    return {p:'Chaque forme vaut un nombre. Calcule !',q:`<div class="lleg">${sh.map(s=>leq([s,'=',v[s]])).join('')}</div>${leq([...lsum(ts),'=',SLOT])}`,say:`Chaque forme vaut un nombre. ${sh.map(s=>`${lle(s)} vaut ${v[s]}`).join(', ')}. Calcule : ${ts.map(lle).join(' plus ')}.`,type:'num',answer:String(sum),
+    return {p:'Calcule avec les nombres des formes',q:`<div class="lleg">${sh.map(s=>leq([s,'=',v[s]])).join('')}</div>${leq([...lsum(ts),'=',SLOT])}`,say:`Chaque forme vaut un nombre. ${sh.map(s=>`${lle(s)} vaut ${v[s]}`).join(', ')}. Calcule : ${ts.map(lle).join(' plus ')}.`,type:'num',answer:String(sum),
       hint:'Remplace chaque forme par son nombre.',explain:`${ts.map(t=>v[t]).join(' + ')} = ${sum}.`,_m:{t:'code',vals:v,terms:ts,ans:sum}};},
   // ----- Détective -----
   L7(){const ps=pick([2,3]),pc=ps===2?3:2,ss=shuffle(LSN),cs=shuffle(LCN),len=R(6,8),it=i=>({s:ss[i%ps],c:cs[i%pc]}),seq=Array.from({length:len},(_,i)=>it(i)),ans=it(len),s2=ss[(len+1)%ps],c2=cs[(len+1)%pc];
@@ -1309,23 +1312,23 @@ const GL={
     if(k===0){eqs=[[[a,a],2*x],[[a,b],x+y]];ask=b;ans=y;ex=`Deux ${a}s font ${2*x} : 1 ${a} vaut ${x}. Puis ${x} + ? = ${x+y} : ${lle(b)} vaut ${y}.`;}
     else if(k===1){eqs=[[[a,a],2*x],[[a,b],x+y],[[b,c],y+z]];ask=c;ans=z;ex=`1 ${a} vaut ${x}. Donc ${lle(b)} vaut ${y}. Puis ${y} + ? = ${y+z} : ${lle(c)} vaut ${z}.`;}
     else{eqs=[[[a,a,a],3*x],[[a,b,b],x+2*y]];ask=b;ans=y;ex=`Trois ${a}s font ${3*x} : 1 ${a} vaut ${x}. Il reste ${2*y} pour deux ${b}s : ${lle(b)} vaut ${y}.`;}
-    return {p:'Casse le code : trouve le nombre caché',q:eqs.map(([ts,s])=>leq([...lsum(ts),'=',s])).join('')+leq([ask,'=',SLOT]),say:`Chaque forme cache un nombre. Combien vaut ${lle(ask)} ?`,type:'num',answer:String(ans),hint:'Commence par la ligne où il n’y a qu’une seule sorte de forme.',explain:ex,_m:{t:'solve',eqs,ask,ans}};},
+    return {p:'Trouve le nombre caché',q:eqs.map(([ts,s])=>leq([...lsum(ts),'=',s])).join('')+leq([ask,'=',SLOT]),say:`Chaque forme cache un nombre. Combien vaut ${lle(ask)} ?`,type:'num',answer:String(ans),hint:'Commence par la ligne où il n’y a qu’une seule sorte de forme.',explain:ex,_m:{t:'solve',eqs,ask,ans}};},
   L19(){return lcommonQ(L_ABS);},
   L20(){return Math.random()<.5?lorderQ(4,Math.random()<.5):lassignQ();},
   L21(){return lsudQ(true);}
 };
 
 /* ---------- Niveaux ---------- */
-const STAGES=[{n:'CE1',d:'Les bases de l’année'},{n:'Vers le CE2',d:'On monte d’un cran'},{n:'CE2',d:'Comme les grands'}];
+const STAGES=[{n:'CE1',d:'Les bases de l’année'},{n:'Vers le CE2',d:'Un peu plus difficile'},{n:'CE2',d:'Le programme de CE2'}];
 // L'anglais a ses propres étapes : il ne suit pas les classes.
 // La logique aussi : Apprenti, Détective, Génie. La dernière étape dépasse largement le CE2.
-const STAGES_T={logique:[{n:'Apprenti',d:'Pour s’échauffer'},{n:'Détective',d:'Ça se corse'},{n:'Génie',d:'Pour les très forts'}],en:[{n:'Niveau 1',d:'Les premiers mots'},{n:'Niveau 2',d:'De plus en plus de mots'},{n:'Niveau 3',d:'Les petites phrases'}]};
+const STAGES_T={logique:[{n:'Apprenti',d:'Pour commencer'},{n:'Détective',d:'Plus difficile'},{n:'Génie',d:'Très difficile'}],en:[{n:'Niveau 1',d:'Les premiers mots'},{n:'Niveau 2',d:'De plus en plus de mots'},{n:'Niveau 3',d:'Les petites phrases'}]};
 const LEVELS={
   maths:[
     ['M1',0,'Comparer jusqu’à 100','Sur ta feuille, écris deux nombres et mets le bon signe entre eux : < ou >.'],
     ['M2',0,'Dizaines et unités','Écris sur ta feuille le nombre qui a 7 dizaines et 3 unités.'],
     ['M37',0,'Ranger les nombres','Écris ces nombres du plus petit au plus grand : 52, 25, 87, 48.'],
-    ['M20',0,'Les amis de 10 et de 20','Écris toutes les façons de faire 10 : 1 + 9, 2 + 8…'],
+    ['M20',0,'Compléter à 10 et à 20','Écris toutes les façons de faire 10 : 1 + 9, 2 + 8…'],
     ['M3',0,'Additions','Écris une addition dont le résultat est 50.'],
     ['M4',0,'Soustractions','Écris une soustraction dont le résultat est 12.'],
     ['M21',0,'Compter de 2 en 2, 5 en 5, 10 en 10','Écris les nombres de 5 en 5, de 5 jusqu’à 50.'],
@@ -1343,7 +1346,7 @@ const LEVELS={
     ['M10',1,'Les nombres jusqu’à 1 000','Écris en chiffres : trois cent quarante-deux.'],
     ['M23',1,'Pair ou impair','Écris 3 nombres pairs et 3 nombres impairs.'],
     ['M11',1,'Soustractions avec retenue','Pose 52 − 28 en colonnes, puis calcule.'],
-    ['M28',1,'Calcul malin : 9 et 11','Calcule dans ta tête, puis écris : 34 + 9 et 34 + 11.'],
+    ['M28',1,'Ajouter ou enlever 9 et 11','Calcule dans ta tête, puis écris : 34 + 9 et 34 + 11.'],
     ['M12',1,'Tables de 3 et 4','Écris la table de 3, de 3 × 1 jusqu’à 3 × 10.'],
     ['M30',1,'Problèmes de multiplication','Dessine 3 paquets de 4 bonbons et écris la multiplication.'],
     ['M13',1,'Double et moitié','Écris le double de 25 et la moitié de 30.'],
@@ -1400,7 +1403,7 @@ const LEVELS={
     ['F42',1,'Le mot-étiquette','Écris 4 noms de fruits, puis 4 noms d’animaux.'],
     ['F27',1,'Le verbe s’accorde','Écris : le chat joue, les chats jouent.'],
     ['F40',1,'Les pronoms il, elle, ils, elles','Écris : « Le chat dort. » Puis récris la phrase avec « Il ».'],
-    ['F11',1,'Lire entre les lignes','Écris ce que tu ferais s’il neigeait demain.'],
+    ['F11',1,'Deviner ce que le texte ne dit pas','Écris ce que tu ferais s’il neigeait demain.',1],
     ['F12',2,'Nom, verbe ou adjectif ?','Écris un nom, un verbe et un adjectif.'],
     ['F45',2,'L’adverbe','Écris une phrase avec « souvent » et une phrase avec « doucement ».'],
     ['F13',2,'Le sujet du verbe','Écris une phrase et entoure le sujet.'],
@@ -1419,7 +1422,7 @@ const LEVELS={
     ['F32',2,'Le féminin des noms','Écris le féminin de : un boulanger, un lion, un acteur.'],
     ['F33',2,'Les pluriels difficiles','Écris au pluriel : un cheval, un bijou, un trou.'],
     ['F34',2,'Les familles de mots','Écris 3 mots de la famille de « jardin ».'],
-    ['F46',2,'Expressions et mots familiers','Dessine l’expression « avoir la tête dans les nuages ».'],
+    ['F46',2,'Expressions et mots familiers','Dessine l’expression « avoir la tête dans les nuages ».',1],
     ['F47',2,'Lire pour s’informer','Écris la recette de ton goûter préféré en 3 étapes.'],
     ['F37',2,'Lire un texte plus long','Écris deux phrases pour raconter l’histoire que tu as préférée.']
   ],
@@ -1451,21 +1454,21 @@ const LEVELS={
     ['L4',0,'Le point commun','Écris 2 mots qui ont un point commun, puis écris ce point commun.'],
     ['L5',0,'Les petites grilles','Dessine une grille de 4 cases avec des formes. Laisse une case vide pour Papa ou Maman.'],
     ['L6',0,'Codes secrets','Invente un code : choisis un nombre pour le rond et un pour le carré. Écris 2 calculs.'],
-    ['L7',1,'Suites à deux secrets','Dessine une suite où la forme et la couleur changent.'],
-    ['L8',1,'Suites de nombres malines','Écris une suite où on double à chaque fois, en partant de 3.'],
+    ['L7',1,'Suites : forme et couleur','Dessine une suite où la forme et la couleur changent.'],
+    ['L8',1,'Suites de nombres difficiles','Écris une suite où on double à chaque fois, en partant de 3.'],
     ['L9',1,'Les balances','Dessine une balance : 1 carré d’un côté, 3 ronds de l’autre.'],
     ['L10',1,'Mini-sudoku','Trace une grille de 4 sur 4 et remplis la première ligne avec 4 formes différentes.'],
     ['L11',1,'Qui est le plus grand ?','Écris 3 prénoms de la famille, du plus grand au plus petit.'],
-    ['L12',1,'L’intrus caché','Écris 4 nombres : 3 qui vont ensemble et 1 intrus. Explique pourquoi.'],
+    ['L12',1,'L’intrus difficile','Écris 4 nombres : 3 qui vont ensemble et 1 intrus. Explique pourquoi.'],
     ['L13',1,'Les grandes grilles','Dessine une grille de 9 cases où chaque ligne a sa forme.'],
     ['L14',2,'Suites qui grandissent','Dessine une suite qui grandit : 1 rond, 2 ronds, 3 ronds…'],
-    ['L15',2,'Suites de nombres de génie','Écris la suite 1, 2, 4, 7… jusqu’à dépasser 30.'],
-    ['L16',2,'Grilles de génie','Invente une grille de 9 cases avec une règle secrète. Fais-la deviner.'],
-    ['L17',2,'Balances de génie','Dessine deux balances qui donnent un indice, puis pose une question à Papa ou Maman.'],
-    ['L18',2,'Casser le code','Invente un code secret avec 3 formes et écris 3 indices pour le casser.'],
-    ['L19',2,'Le point commun caché','Trouve le point commun entre « lundi » et « dimanche », puis invente une autre paire.'],
-    ['L20',2,'Les enquêtes','Invente une énigme avec 3 personnes et 2 indices.'],
-    ['L21',2,'Sudoku de génie','Trace une grille de sudoku 4 sur 4 et remplis-la en entier.']
+    ['L15',2,'Suites de nombres très difficiles','Écris la suite 1, 2, 4, 7… jusqu’à dépasser 30.'],
+    ['L16',2,'Grandes grilles difficiles','Invente une grille de 9 cases avec une règle secrète. Fais-la deviner.'],
+    ['L17',2,'Balances difficiles','Dessine deux balances qui donnent un indice, puis pose une question à Papa ou Maman.'],
+    ['L18',2,'Trouver le nombre caché','Invente un code secret avec 3 formes et écris 3 indices pour le casser.'],
+    ['L19',2,'Le point commun difficile','Trouve le point commun entre « lundi » et « dimanche », puis invente une autre paire.'],
+    ['L20',2,'Énigmes à indices','Invente une énigme avec 3 personnes et 2 indices.'],
+    ['L21',2,'Sudoku difficile','Trace une grille de sudoku 4 sur 4 et remplis-la en entier.']
   ]
 };
 const GEN=Object.assign({},GM,GF,GE,GL);
@@ -1495,6 +1498,8 @@ function ensureFields(){
   // Carte agrandie : la mission qui était « à faire » avant l'ajout de nouvelles missions reste ouverte.
   if(!S.done||typeof S.done!=='object')S.done={};                          // missions terminées, même avec 0 étoile : elles ouvrent la suivante
   if(!Number.isInteger(S.effortN)||S.effortN<0)S.effortN=0;               // étoiles d'effort : 1 par mission terminée
+  if(!S.kinds||typeof S.kinds!=='object'||Array.isArray(S.kinds))S.kinds={};   // types de question déjà réussis, par mission : la fois suivante, on en propose d'autres
+  if(typeof S.mix!=='boolean')S.mix=false;                                // mission surprise : cachée par défaut (réglage dans l'espace parent)
   if(!Array.isArray(S.bonus))S.bonus=[];                                  // étoiles bonus données par un adulte : {n, why, date}
   if(!Array.isArray(S.bonusNew))S.bonusNew=[];                            // bonus pas encore montrés à l'enfant
   if(!S.open||typeof S.open!=='object')S.open={};
@@ -1538,6 +1543,8 @@ function cleanState(d){
   if(d.mapV===2)o.mapV=2;
   o.done={};if(d.done&&typeof d.done==='object')for(const k of Object.keys(d.done))if(ids.has(k)&&d.done[k]===true)o.done[k]=true;
   o.effortN=int(d.effortN,0,1e6,0);
+  o.mix=d.mix===true;
+  o.kinds={};if(d.kinds&&typeof d.kinds==='object')for(const k of Object.keys(d.kinds))if(ids.has(k)&&Array.isArray(d.kinds[k]))o.kinds[k]=d.kinds[k].filter(x=>typeof x==='string'&&/^[a-z0-9]{1,8}$/.test(x)).slice(-40);
   o.bonus=Array.isArray(d.bonus)?d.bonus.filter(b=>b&&typeof b==='object').slice(0,100).map(b=>({n:int(b.n,-99,99,1),why:str(b.why,40,'Bonus'),date:isNaN(Date.parse(b.date))?new Date().toISOString():b.date})).filter(b=>b.n!==0):[];
   return o;
 }
@@ -1571,14 +1578,17 @@ const pencilSvg='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="tr
 /* ---------- Rendu ---------- */
 const $=s=>document.querySelector(s);
 const view=()=>document.getElementById('view');
-const lvls=t=>LEVELS[t].map(([id,stage,title,crayon],i)=>({id,stage,title,crayon,i,track:t}));
+const lvls=t=>LEVELS[t].map(([id,stage,title,crayon,opt],i)=>({id,stage,title,crayon,opt:!!opt,i,track:t}));
 const findLvl=id=>Object.keys(LEVELS).flatMap(lvls).find(l=>l.id===id);
 // Une mission s'ouvre quand la précédente a au moins 1 étoile. Tout ce qui se trouve avant la mission réussie
 // la plus avancée reste ouvert : ajouter de nouvelles missions au milieu ne reverrouille donc rien.
 // Une mission compte dès qu'elle est terminée : aller au bout suffit pour ouvrir la suivante.
 const passed=id=>(S.stars[id]||0)>=1||!!S.done[id];
 const lastDone=t=>{let m=-1;lvls(t).forEach(l=>{if(passed(l.id))m=l.i;});return m;};
-const unlocked=l=>S.unlockAll||l.i===0||!!S.open[l.id]||l.i<=lastDone(l.track)||passed(lvls(l.track)[l.i-1].id);
+// Les missions « Bonus » (opt) sont facultatives : elles ne bloquent pas la suite. La mission d'après s'ouvre
+// quand la dernière mission obligatoire d'avant est terminée.
+const prevReq=l=>{const L=lvls(l.track);for(let i=l.i-1;i>=0;i--)if(!L[i].opt)return L[i];return null;};
+const unlocked=l=>{if(S.unlockAll||l.i===0||S.open[l.id]||l.i<=lastDone(l.track))return true;const p=prevReq(l);return !p||passed(p.id);};
 const QN=()=>S.qCount||5;
 // Mission surprise : un mélange de questions tirées des missions déjà réussies de la matière.
 const MIX_MIN=3;
@@ -1588,7 +1598,7 @@ const totalStars=()=>Object.values(S.stars).reduce((a,b)=>a+b,0)+Object.values(S
 function renderHome(){
   if(timeUp()){renderTimeUp();return;}
   document.body.dataset.track=track;M=null;curView='home';
-  const L=lvls(track);const nextId=(L.find(l=>unlocked(l)&&!passed(l.id))||{}).id;
+  const L=lvls(track);const nextId=(L.find(l=>unlocked(l)&&!passed(l.id)&&!l.opt)||{}).id;
   let html=`<header class="top"><h1>Les missions de Willyam<small>Du CE1 vers le CE2, une mission à la fois</small></h1><button class="tirelire sticker" id="rewBtn" aria-label="Mes récompenses : ${S.wallet} étoiles dans la tirelire">${starSvg(true)}<span>${S.wallet}<small>Récompenses</small></span></button></header>
   ${S.limitMin?`<p class="timer" id="timeLeft">${timeLabel()}</p>`:''}
   <div class="tabs" role="tablist">
@@ -1598,14 +1608,14 @@ function renderHome(){
     <button class="tab sticker logique" role="tab" aria-selected="${track==='logique'}" data-track="logique"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="#1b2632"><circle cx="7" cy="7" r="5"/><rect x="13.5" y="2" width="9" height="9" rx="1.5"/><path d="M12 13.5l7.5 8.5h-15z"/></svg></span>Logique</button>
   </div>
   <p class="intro">Choisis une mission : ${QN()} questions, puis un défi crayon. Quand tu as fini une mission, la suivante s’ouvre. Tes étoiles vont dans ta tirelire.</p>`;
-  if(mixPool(track).length>=MIX_MIN)html+=`<button class="mix sticker" id="mixBtn"><span class="mixic" aria-hidden="true">🎲</span><span><b>Mission surprise</b><small>Un mélange de ce que tu sais déjà faire</small></span></button>`;
+  if(S.mix&&mixPool(track).length>=MIX_MIN)html+=`<button class="mix sticker" id="mixBtn"><span class="mixic" aria-hidden="true">🎲</span><span><b>Mission surprise</b><small>Des questions de 2 missions que tu as déjà réussies</small></span></button>`;
   (STAGES_T[track]||STAGES).forEach((st,si)=>{
-    const SL=L.filter(l=>l.stage===si),ok=SL.filter(l=>S.stars[l.id]>=1).length;
-    html+=`<section><div class="stage-h"><span class="pill">${st.n}</span><p>${st.d}</p><span class="cnt2" aria-label="${ok} missions réussies sur ${SL.length}">${ok}/${SL.length}</span></div><div class="grid">`;
+    const SL=L.filter(l=>l.stage===si),RQ=SL.filter(l=>!l.opt),ok=RQ.filter(l=>S.stars[l.id]>=1).length;   // les missions Bonus ne comptent pas dans le total
+    html+=`<section><div class="stage-h"><span class="pill">${st.n}</span><p>${st.d}</p><span class="cnt2" aria-label="${ok} missions réussies sur ${RQ.length}">${ok}/${RQ.length}</span></div><div class="grid">`;
     SL.forEach(l=>{
       const u=unlocked(l),s=S.stars[l.id]||0,isNext=l.id===nextId;
-      html+=`<button class="tile sticker ${u?'':'locked'} ${isNext?'next':''}" data-lvl="${l.id}" ${u?'':'disabled aria-disabled="true"'}>
-        ${isNext?'<span class="badge">À toi !</span>':''}
+      html+=`<button class="tile sticker ${u?'':'locked'} ${isNext?'next':''} ${l.opt?'opt':''}" data-lvl="${l.id}" ${u?'':'disabled aria-disabled="true"'}>
+        ${isNext?'<span class="badge">À toi !</span>':l.opt?'<span class="badge opt">Bonus</span>':''}
         <span class="n">${u?l.i+1:lockSvg}</span><span class="tt">${l.title}</span>
         <span class="st" aria-label="${s} étoile${s>1?'s':''} sur 3">${starSvg(s>=1)}${starSvg(s>=2)}${starSvg(s>=3)}</span></button>`;
     });
@@ -1621,13 +1631,37 @@ function renderHome(){
   showBonus();
 }
 
-// Tire les questions d'une mission, sans doublon. On évite aussi de reposer celles de la mission
-// précédente du même niveau, tant que le générateur a autre chose à proposer.
-const recent={};
-function makeMission(genAt,memo,n){
-  const qs=[],keys=new Set(),old=recent[memo]||new Set();let tries=0;
-  while(qs.length<n&&tries++<400){const q=genAt(qs.length)();const k=q.p+q.q+q.answer;if((keys.has(k)&&tries<140)||(old.has(k)&&tries<50))continue;keys.add(k);q._ch=q.type==='choice'?(q.keep?q.choices:shuffle(q.choices)):null;qs.push(q);}
-  recent[memo]=keys;return qs;
+// Type de question : deux questions qui ont la même consigne sont du même type. Un générateur peut le préciser avec « kind ».
+const kindOf=q=>q.kind||(q._m?'L:'+q._m.t:String(q.p).replace(/<[^>]+>/g,' ').replace(/«[^»]*»/g,'«»').replace(/\d+/g,'N').replace(/\s+/g,' ').trim().toLowerCase());
+const khash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
+// Tire les questions d'une mission, sans doublon. Pour ne pas changer de règle sans arrêt, une mission garde le même
+// type de question : deux types au plus, l'un après l'autre, et le changement est annoncé (« Attention, nouvelle règle ! »).
+// Les types pas encore réussis passent en premier : en rejouant, il finit par tous les voir.
+// Une mission pas encore réussie (0 ou 1 étoile) repose les mêmes types si on la rejoue tout de suite.
+// On évite aussi de reposer les questions de la mission précédente, tant que le générateur a autre chose à proposer.
+// srcs : [{fn, tag, from}]. Une mission normale a une seule source ; la mission surprise en a deux (un type par source).
+const recent={},lastK={};
+function makeMission(srcs,memo,n){
+  const old=recent[memo]||new Set(),retry=lastK[memo]||[],B=new Map(),keyOf=q=>q.p+q.q+q.answer,kd=(src,q)=>(src.tag||'')+kindOf(q);
+  let done=new Set(S.kinds[memo]||[]);
+  const draw=(src,only)=>{const q=src.fn(),k=kd(src,q);if(only&&k!==only)return;
+    let b=B.get(k);if(!b)B.set(k,b={k,src,fresh:[],stale:[],keys:new Set()});
+    const key=keyOf(q);if(b.keys.has(key))return;b.keys.add(key);q._kind=k;if(src.from)q._from=src.from;(old.has(key)?b.stale:b.fresh).push(q);};
+  const fill=(b,m)=>{let t=0;while(b.keys.size<m&&t++<300)draw(b.src,b.k);return b.fresh.concat(b.stale).slice(0,m);};
+  srcs.forEach(src=>{for(let i=0;i<6*n;i++)draw(src);});
+  retry.forEach(k=>{let t=0;while(!B.has(k)&&t++<200)draw(srcs[0],k);});
+  if(B.size>2&&[...B.keys()].every(k=>done.has(khash(k)))){S.kinds[memo]=S.kinds[memo].slice(-2);done=new Set(S.kinds[memo]);}   // tous les types sont réussis : on refait un tour
+  const rank=b=>{const r=retry.indexOf(b.k);return r>=0?r-9:done.has(khash(b.k))?2:1;},order=shuffle([...B.values()]).sort((a,b)=>rank(a)-rank(b));
+  const plan=srcs.length>1?srcs.map(x=>order.find(b=>b.src===x)).filter(Boolean):order.slice(0,2);
+  const blocks=plan.map((b,i)=>fill(b,plan.length===1?n:i===0?Math.ceil(n/2):Math.floor(n/2)));
+  let tot=blocks.reduce((a,x)=>a+x.length,0);
+  // Pas assez de questions différentes de ce type : on allonge un bloc, puis on ajoute un autre type.
+  for(let i=0;i<plan.length&&tot<n;i++){const more=fill(plan[i],blocks[i].length+n-tot);tot+=more.length-blocks[i].length;blocks[i]=more;}
+  for(const b of order){if(tot>=n)break;if(plan.includes(b))continue;const x=fill(b,n-tot);if(x.length){blocks.push(x);tot+=x.length;}}
+  const qs=blocks.flat();
+  for(let g=0;qs.length<n&&g<400;g++){const src=srcs[srcs.length-1],q=src.fn(),k=kd(src,q);if(k!==qs[qs.length-1]._kind)continue;q._kind=k;if(src.from)q._from=src.from;qs.push(q);}   // dernier recours : une question déjà posée
+  qs.forEach(q=>{q._ch=q.type==='choice'?(q.keep?q.choices:shuffle(q.choices)):null;});
+  recent[memo]=new Set(qs.map(keyOf));qs.multi=B.size>1;return qs;
 }
 function startLevel(id){
   if(timeUp()){renderTimeUp();return;}
@@ -1636,8 +1670,8 @@ function startLevel(id){
   if(id==='MIX'){
     const pool=shuffle(mixPool(track));if(pool.length<MIX_MIN){renderHome();return;}
     l={id:'MIX',mix:true,track,title:'Mission surprise'};
-    qs=makeMission(i=>()=>{const src=pool[i%pool.length],q=GEN[src.id]();q._from=src.title;return q;},'MIX-'+track,QN());
-  }else{l=findLvl(id);track=l.track;qs=makeMission(()=>GEN[id],id,QN());}
+    qs=makeMission(pool.slice(0,2).map(x=>({fn:GEN[x.id],tag:x.id+'|',from:x.title})),'MIX-'+track,QN());   // deux missions seulement : une seule nouvelle règle à annoncer
+  }else{l=findLvl(id);track=l.track;qs=makeMission([{fn:GEN[id]}],id,QN());}
   document.body.dataset.track=track;
   M={lvl:l,qs,i:0,attempt:1,points:0,results:[],entry:'',locked:false,last:lastSoon()};
   renderQuestion();
@@ -1649,7 +1683,7 @@ const speakEn=(t,queue)=>speak(String(t).replace(/’/g,"'"),'en-GB',queue);
 
 const SEQ_MS=260,FAST_MS=2500;   // un choix toutes les 260 ms ; « très vite » = moins de 2,5 s après l'affichage du dernier choix
 function renderQuestion(){
-  curView='mission';const q=M.qs[M.i];
+  curView='mission';const q=M.qs[M.i],prev=M.i>0?M.qs[M.i-1]:null,chg=!!prev&&prev._kind!==q._kind;   // chg : le type de question change, on l'annonce
   if(S.limitMin&&timeUp())M.last=true;   // le temps s'est fini pendant la mission : on le dit dès la question suivante
   document.querySelectorAll('.cf').forEach(c=>c.remove());   // pas de confettis qui tombent encore sur une question
   let ans='';
@@ -1668,6 +1702,7 @@ function renderQuestion(){
     ${canSpeak?`<button class="btn small" id="listen" aria-label="Écouter la question">${speakSvg}</button>`:'<span></span>'}</div>
     <div class="level-name"><span>${M.lvl.mix?`🎲 Mission surprise · ${q._from}`:`Mission ${M.lvl.i+1} · ${M.lvl.title}`}</span><span class="qn">Question ${M.i+1}/${M.qs.length}</span></div>
     ${M.last?'<div class="lastm">Dernière mission pour aujourd’hui</div>':''}
+    ${chg?`<div class="newrule" role="status">${/texte:/.test(q._kind)?'Attention, nouveau texte !':'Attention, nouvelle règle !'}</div>`:''}
     <div class="qcard sticker" id="qcard"><div class="prompt">${q.p}</div><div class="qzone">${q.q}</div></div>
     ${ans}<div class="fb" id="fb" aria-live="polite"></div>`;
   window.scrollTo(0,0);
@@ -1718,8 +1753,11 @@ function next(){M.i++;M.attempt=1;M.locked=false;M.entry='';if(M.i>=M.qs.length)
 function finish(){
   curView='result';
   const l=M.lvl,p=M.points,mx=M.qs.length*2,stars=10*p>=9*mx?3:10*p>=7*mx?2:2*p>=mx?1:0;   // 90 %, 70 %, 50 % des points
-  const L=lvls(l.track),nx=l.mix?null:L[l.i+1];const wasLocked=nx&&!unlocked(nx);
+  const L=lvls(l.track),nx=l.mix?null:L.slice(l.i+1).find(x=>!x.opt);const wasLocked=nx&&!unlocked(nx);   // « Mission suivante » saute les missions Bonus
   if(!l.mix){S.stars[l.id]=Math.max(S.stars[l.id]||0,stars);S.done[l.id]=true;}
+  // Types de question : réussis (2 ou 3 étoiles), on en proposera d'autres ; sinon, les mêmes reviennent s'il rejoue.
+  if(!l.mix&&M.qs.multi){const ks=[...new Set(M.qs.map(q=>q._kind))],h=ks.map(khash);
+    if(stars>=2){S.kinds[l.id]=(S.kinds[l.id]||[]).filter(x=>!h.includes(x)).concat(h).slice(-40);delete lastK[l.id];}else lastK[l.id]=ks;}
   S.missions++;S.wallet+=stars+1;S.effortN++;sessionCount++;save();   // + 1 étoile d'effort : il est allé au bout
   if(M.last){const u=usage();u.sec=Math.max(u.sec,limitSec());save();}   // annoncée comme la dernière : elle l'est
   const newly=wasLocked&&nx&&unlocked(nx),over=timeUp();
@@ -1904,6 +1942,9 @@ function renderParent(){
     <h3>Longueur des missions</h3>
     <p class="hint2">Nombre de questions par mission. Si il finit trop vite, passe à 8 ou 10 questions. Les étoiles se gagnent pareil : il faut la moitié des points pour 1 étoile, 70 % pour 2 et 90 % pour 3.</p>
     <div class="pinrow"><select id="qSel" aria-label="Questions par mission">${[5,8,10].map(n=>`<option value="${n}" ${n===S.qCount?'selected':''}>${n} questions par mission</option>`).join('')}</select></div>
+    <h3>Mission surprise</h3>
+    <p class="hint2">La mission surprise 🎲 mélange les questions de deux missions déjà réussies. Elle est cachée par défaut : changer de règle en cours de mission lui demande un gros effort. Si tu l’affiches, le changement est annoncé à l’écran.</p>
+    <div class="pinrow"><select id="mixSel" aria-label="Mission surprise"><option value="0" ${S.mix?'':'selected'}>Cachée</option><option value="1" ${S.mix?'selected':''}>Affichée</option></select></div>
     <h3>Code parent</h3>
     <p class="hint2">${S.pin?'Le code protège cet espace, la validation des récompenses et celle des défis crayon.':'Optionnel : avec un code à 4 chiffres, il ne peut plus valider lui-même les récompenses et les défis crayon, ni ouvrir cet espace.'}</p>
     <div class="pinrow"><input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Nouveau code à 4 chiffres"><button class="btn small" id="pinSave">${S.pin?'Changer le code':'Enregistrer le code'}</button>${S.pin?'<button class="btn small" id="pinDel">Supprimer le code</button>':''}</div>
@@ -1924,7 +1965,9 @@ function renderParent(){
     <li>Une pause bouge apparaît toutes les deux missions. Le bouton « J’ai fini ! » ne s’active qu’à la fin des 20 secondes : elle aide à se reconcentrer.</li>
     <li>Le bouton haut-parleur lit la question à voix haute s’il bloque sur la lecture.</li>
     <li>Une bonne réponse au premier essai vaut 2 points, au deuxième essai 1 point. Avec 5 questions : 9-10 points = 3 étoiles, 7-8 = 2, 5-6 = 1.</li>
-    <li>La mission surprise 🎲 apparaît dès que 3 missions sont réussies dans une matière. Elle mélange des questions déjà vues : c’est la révision.</li>
+    <li>Dans une mission, les questions sont du même type. S’il y a deux types, ils se suivent et le changement est annoncé : « Attention, nouvelle règle ! ». En lecture, il garde le même texte pendant plusieurs questions. Quand il rejoue une mission réussie, il découvre d’autres types de questions.</li>
+    <li>Les missions marquées « Bonus » sont facultatives : il faut y deviner ce qui n’est pas écrit (le sens caché d’un texte, les expressions imagées). Elles ne bloquent jamais la suite.</li>
+    <li>La mission surprise 🎲 est cachée par défaut. Tu peux l’afficher plus haut, dans « Mission surprise ». Elle apparaît alors dès que 3 missions sont réussies dans une matière.</li>
     <li>Les réponses à choisir apparaissent une par une, pour l’aider à toutes les regarder. S’il se trompe en répondant très vite, le jeu le lui rappelle. Il n’y a aucun chrono et la vitesse ne change pas le score.</li>
     <li>Tout est annoncé à l’avance : la pause bouge, et la dernière mission du jour quand le temps de jeu est presque fini. Après 3 missions d’affilée, le jeu propose d’arrêter (« On fait une pause ? »), sans rien bloquer.</li>
     <li>Chaque mission terminée donne 1 étoile d’effort, même avec peu de bonnes réponses, et ouvre la mission suivante. Ce qui compte, c’est d’aller au bout.</li>
@@ -1950,10 +1993,11 @@ function renderParent(){
   $('#pinSave').onclick=()=>{const v=$('#pinIn').value.trim();if(!/^\d{4}$/.test(v)){$('#pinMsg').textContent='Le code doit faire exactement 4 chiffres.';return;}S.pin=v;save();renderParent();$('#pinMsg').textContent='Code enregistré. Retiens-le bien.';};
   if(S.pin)$('#pinDel').onclick=()=>{S.pin='';save();renderParent();$('#pinMsg').textContent='Code supprimé.';};
   $('#qSel').onchange=e=>{S.qCount=parseInt(e.target.value,10)||5;save();};
+  $('#mixSel').onchange=e=>{S.mix=e.target.value==='1';save();};
   $('#limSel').onchange=e=>{S.limitMin=parseInt(e.target.value,10)||0;save();renderParent();};
   if(S.limitMin){$('#addT').onclick=()=>{usage().bonus+=10;save();renderParent();};$('#rstT').onclick=()=>{const u=usage();u.sec=0;u.bonus=0;save();renderParent();};}
   $('#unl').onclick=()=>{S.unlockAll=!S.unlockAll;save();renderParent();};
-  $('#rst').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Sûr ? Touche encore pour tout effacer';e.target.style.background='var(--bad-soft)';return;}S={stars:{},crayon:{},crayonN:0,open:{},mapV:2,done:{},effortN:0,bonus:[],bonusNew:[],missions:0,unlockAll:false,wallet:0,rewards:S.rewards,claimed:[],pin:S.pin,lastExport:S.lastExport,limitMin:S.limitMin,qCount:S.qCount,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove};save();renderParent();};
+  $('#rst').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Sûr ? Touche encore pour tout effacer';e.target.style.background='var(--bad-soft)';return;}S={stars:{},crayon:{},crayonN:0,open:{},mapV:2,done:{},effortN:0,kinds:{},mix:S.mix,bonus:[],bonusNew:[],missions:0,unlockAll:false,wallet:0,rewards:S.rewards,claimed:[],pin:S.pin,lastExport:S.lastExport,limitMin:S.limitMin,qCount:S.qCount,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove};save();renderParent();};
   $('#back').onclick=renderHome;
   bindBackup();
 }
