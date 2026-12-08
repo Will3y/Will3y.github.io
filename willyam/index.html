@@ -167,6 +167,9 @@ mark{background:var(--accent-soft);color:inherit;border-bottom:4px solid var(--a
 .bigstars .on:nth-child(3){animation-delay:.3s}
 @keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
 .score{color:var(--muted);margin:0}
+.rest{margin-top:16px;padding:14px;border:3px solid var(--ink);border-radius:16px;background:var(--accent-soft);display:grid;gap:8px;justify-items:center;font-size:19px}
+.rest b{font-family:var(--display);font-weight:600;font-size:21px}
+.lastm{display:inline-block;margin:0 2px 10px;font-family:var(--display);font-weight:600;font-size:15px;background:var(--star-soft);border:2px solid var(--ink);border-radius:999px;padding:2px 12px}
 .unlock{display:inline-block;margin-top:12px;font-family:var(--display);font-weight:600;background:var(--star-soft);border:3px solid var(--ink);border-radius:999px;padding:4px 14px}
 .crayon{margin-top:20px;padding:18px;border:3px dashed var(--ink);border-radius:18px;background:var(--paper);text-align:left;display:grid;gap:10px}
 .crayon h3{display:flex;align-items:center;gap:10px;font-size:22px}
@@ -1549,7 +1552,9 @@ function usage(){const k=dayKey();if(S.usage.day!==k)S.usage={day:k,sec:0,bonus:
 const limitSec=()=>S.limitMin?(S.limitMin+usage().bonus)*60:Infinity;
 const timeLeft=()=>Math.max(0,limitSec()-usage().sec);
 const timeUp=()=>timeLeft()<=0;
-const timeLabel=()=>S.limitMin?`⏱ Encore ${Math.ceil(timeLeft()/60)} min de jeu aujourd’hui`:'';
+// S'il reste moins de temps qu'il n'en faut pour une mission, la prochaine est annoncée comme la dernière du jour.
+const lastSoon=()=>!!S.limitMin&&timeLeft()<QN()*36;
+const timeLabel=()=>S.limitMin?(lastSoon()?'⏱ Encore une mission pour aujourd’hui':`⏱ Encore ${Math.ceil(timeLeft()/60)} min de jeu aujourd’hui`):'';
 function tick(){
   if(document.visibilityState!=='visible'||curView!=='mission'||document.querySelector('#layer .overlay'))return;
   const u=usage();u.sec++;if(u.sec%10===0)save();
@@ -1634,7 +1639,7 @@ function startLevel(id){
     qs=makeMission(i=>()=>{const src=pool[i%pool.length],q=GEN[src.id]();q._from=src.title;return q;},'MIX-'+track,QN());
   }else{l=findLvl(id);track=l.track;qs=makeMission(()=>GEN[id],id,QN());}
   document.body.dataset.track=track;
-  M={lvl:l,qs,i:0,attempt:1,points:0,results:[],entry:'',locked:false};
+  M={lvl:l,qs,i:0,attempt:1,points:0,results:[],entry:'',locked:false,last:lastSoon()};
   renderQuestion();
 }
 function speechText(q){if(q.say)return q.say;const d=document.createElement('div');d.innerHTML=q.p+'. '+q.q.replace(/<span class="slot">\?<\/span>/g,' … ');return d.textContent;}
@@ -1645,6 +1650,8 @@ const speakEn=(t,queue)=>speak(String(t).replace(/’/g,"'"),'en-GB',queue);
 const SEQ_MS=260,FAST_MS=2500;   // un choix toutes les 260 ms ; « très vite » = moins de 2,5 s après l'affichage du dernier choix
 function renderQuestion(){
   curView='mission';const q=M.qs[M.i];
+  if(S.limitMin&&timeUp())M.last=true;   // le temps s'est fini pendant la mission : on le dit dès la question suivante
+  document.querySelectorAll('.cf').forEach(c=>c.remove());   // pas de confettis qui tombent encore sur une question
   let ans='';
   if(q.type==='choice'){
     // Mise en page selon la longueur des réponses : 3 colonnes seulement pour des réponses très courtes,
@@ -1660,6 +1667,7 @@ function renderQuestion(){
     <div class="dots ${M.qs.length>6?'many':''}" aria-label="Question ${M.i+1} sur ${M.qs.length}">${M.qs.map((_,k)=>`<span class="dot ${M.results[k]||''} ${k===M.i?'cur':''}"></span>`).join('')}</div>
     ${canSpeak?`<button class="btn small" id="listen" aria-label="Écouter la question">${speakSvg}</button>`:'<span></span>'}</div>
     <div class="level-name"><span>${M.lvl.mix?`🎲 Mission surprise · ${q._from}`:`Mission ${M.lvl.i+1} · ${M.lvl.title}`}</span><span class="qn">Question ${M.i+1}/${M.qs.length}</span></div>
+    ${M.last?'<div class="lastm">Dernière mission pour aujourd’hui</div>':''}
     <div class="qcard sticker" id="qcard"><div class="prompt">${q.p}</div><div class="qzone">${q.q}</div></div>
     ${ans}<div class="fb" id="fb" aria-live="polite"></div>`;
   window.scrollTo(0,0);
@@ -1713,7 +1721,9 @@ function finish(){
   const L=lvls(l.track),nx=l.mix?null:L[l.i+1];const wasLocked=nx&&!unlocked(nx);
   if(!l.mix){S.stars[l.id]=Math.max(S.stars[l.id]||0,stars);S.done[l.id]=true;}
   S.missions++;S.wallet+=stars+1;S.effortN++;sessionCount++;save();   // + 1 étoile d'effort : il est allé au bout
+  if(M.last){const u=usage();u.sec=Math.max(u.sec,limitSec());save();}   // annoncée comme la dernière : elle l'est
   const newly=wasLocked&&nx&&unlocked(nx),over=timeUp();
+  const pauseNext=!over&&sessionCount%2===0&&lastPause!==sessionCount,tired=!over&&sessionCount%3===0;
   const msg=stars===3?'Bravo ! 3 étoiles !':stars===2?'Bravo ! 2 étoiles !':stars===1?'Mission réussie !':'Mission terminée !',n1=M.results.filter(r=>r==='ok').length;
   const sub=`Tu as continué jusqu’au bout !${n1?` ${n1} bonne${n1>1?'s':''} réponse${n1>1?'s':''} du premier coup.`:''}${stars===0&&!l.mix?' Tu peux rejouer cette mission quand tu veux.':''}`;
   view().innerHTML=`<div class="result sticker"><h2>${msg}</h2>
@@ -1722,12 +1732,15 @@ function finish(){
     <p class="tirinfo" id="tirinfo"></p>
     ${l.mix?'':`<div class="crayon"><h3>${pencilSvg}Défi crayon</h3><p>${l.crayon}</p><div id="crayonZone"></div></div>`}
     ${over?'<p class="unlock">⏱ Le temps de jeu est fini pour aujourd’hui.</p>':''}
-    <div class="actions">${over?'<button class="btn go" id="endT">Terminer</button>':`${nx?`<button class="btn go" id="nextL">Mission suivante →</button>`:''}<button class="btn" id="again">${l.mix?'Encore une surprise':'Rejouer'}</button>`}<button class="btn" id="rew">Récompenses</button>${over?'':'<button class="btn" id="home">Carte</button>'}</div></div>`;
+    ${tired?`<div class="rest"><b>Super séance ! Tu as fait ${sessionCount} missions.</b><span>On fait une pause ?</span><button class="btn go" id="stopS">J’arrête pour aujourd’hui</button></div>`:''}
+    ${pauseNext?'<p class="unlock">Avant la prochaine mission : une pause bouge de 20 secondes.</p>':''}
+    <div class="actions">${over?'<button class="btn go" id="endT">Terminer</button>':`${nx?`<button class="btn ${tired?'':'go'}" id="nextL">Mission suivante →</button>`:''}<button class="btn" id="again">${l.mix?'Encore une surprise':'Rejouer'}</button>`}<button class="btn" id="rew">Récompenses</button>${over?'':'<button class="btn" id="home">Carte</button>'}</div></div>`;
   window.scrollTo(0,0);
   const updTir=()=>{$('#tirinfo').innerHTML=`${stars?`<b>+${stars} ★</b> pour tes réponses et `:''}<b>+1 ★</b> pour ton effort. `+rewardStatus();};
   let crayonDone=false;
   const cz=()=>{$('#crayonZone').innerHTML=crayonDone?'<span class="done">Défi validé ✓ +1 étoile</span>':'<button class="btn small" id="valid">Un adulte a vérifié ✓ (+1 étoile)</button>';const v=$('#valid');if(v)v.onclick=()=>askPin(()=>{crayonDone=true;S.crayon[l.id]=true;S.crayonN=(S.crayonN||0)+1;S.wallet++;save();cz();updTir();},'Un adulte valide le défi');};
   if(!l.mix)cz();updTir();$('#rew').onclick=renderRewards;
+  if(tired)$('#stopS').onclick=renderRest;
   if(over)$('#endT').onclick=renderTimeUp;
   else{if(nx)$('#nextL').onclick=()=>startLevel(nx.id);$('#again').onclick=()=>startLevel(l.id);$('#home').onclick=renderHome;}
   if(stars===3)confetti();
@@ -1742,12 +1755,21 @@ function nextMove(){
 }
 function showPause(done){
   const layer=document.getElementById('layer'),end=Date.now()+20000;
-  layer.innerHTML=`<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pause sticker"><h2 id="pt">Pause bouge !</h2><p class="mv">${nextMove()}</p><div class="count" id="cnt">20</div><button class="btn go" id="pdone" disabled>⏳ Attends la fin…</button></div></div>`;
+  layer.innerHTML=`<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pause sticker"><h2 id="pt">Pause bouge !</h2><p class="mv">${nextMove()}</p><div class="count" id="cnt">20</div><button class="btn go" id="pdone" disabled>⏳ Attends la fin…</button><p class="hint2">Après la pause, ta mission commence.</p></div></div>`;
   const c=document.getElementById('cnt'),b=document.getElementById('pdone');
   // Calculé sur l'horloge : le compte reste juste même si l'appli passe en arrière-plan.
   const upd=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));c.textContent=n;if(n<=0){clearInterval(t);b.disabled=false;b.textContent='J’ai fini !';b.focus();}};
   const t=setInterval(upd,250);
   b.onclick=()=>{if(b.disabled)return;clearInterval(t);layer.innerHTML='';done();};
+}
+// Fin de séance choisie par l'enfant (proposée après 3 missions d'affilée). Rien n'est bloqué : il peut revenir à la carte.
+function renderRest(){
+  M=null;curView='rest';
+  view().innerHTML=`<div class="result sticker"><div class="pic" aria-hidden="true">🚀</div><h2>Super séance !</h2>
+    <p class="tirinfo">Tu as fait ${sessionCount} mission${sessionCount>1?'s':''}. Tu as bien travaillé. Maintenant, on se repose.</p>
+    <div class="wallet" aria-label="${S.wallet} étoiles dans ta tirelire">${starSvg(true)}${S.wallet}</div><p class="score">étoiles dans ta tirelire</p>
+    <div class="actions"><button class="btn go" id="rew">Mes récompenses</button><button class="btn" id="home">Retour à la carte</button></div></div>`;
+  window.scrollTo(0,0);$('#rew').onclick=renderRewards;$('#home').onclick=renderHome;
 }
 function renderTimeUp(){
   M=null;curView='timeup';document.getElementById('layer').innerHTML='';
@@ -1904,6 +1926,7 @@ function renderParent(){
     <li>Une bonne réponse au premier essai vaut 2 points, au deuxième essai 1 point. Avec 5 questions : 9-10 points = 3 étoiles, 7-8 = 2, 5-6 = 1.</li>
     <li>La mission surprise 🎲 apparaît dès que 3 missions sont réussies dans une matière. Elle mélange des questions déjà vues : c’est la révision.</li>
     <li>Les réponses à choisir apparaissent une par une, pour l’aider à toutes les regarder. S’il se trompe en répondant très vite, le jeu le lui rappelle. Il n’y a aucun chrono et la vitesse ne change pas le score.</li>
+    <li>Tout est annoncé à l’avance : la pause bouge, et la dernière mission du jour quand le temps de jeu est presque fini. Après 3 missions d’affilée, le jeu propose d’arrêter (« On fait une pause ? »), sans rien bloquer.</li>
     <li>Chaque mission terminée donne 1 étoile d’effort, même avec peu de bonnes réponses, et ouvre la mission suivante. Ce qui compte, c’est d’aller au bout.</li>
     <li>Chaque partie remplit la tirelire, même quand il rejoue une mission. S’il gagne trop vite, augmente simplement le prix des récompenses.</li>
     <li>Le parcours Logique ne suit pas les classes : Apprenti, Détective, Génie. Il monte bien plus haut que le CE2. Tout y est dessiné et la question reste à l’écran : il peut prendre son temps. Après une erreur, un petit coup de pouce lui dit où regarder.</li>
