@@ -2,9 +2,10 @@
 
 Petit jeu d'exercices CE1 → CE2 (maths, français, anglais et logique), en un seul fichier : `index.html`.
 
-138 missions (51 en maths, 47 en français, 19 en anglais, 21 en logique), plus une « mission surprise » qui mélange les missions déjà réussies.
+138 missions (51 en maths, 47 en français, 19 en anglais, 21 en logique), dont 2 missions « Bonus » facultatives. Une « mission surprise » mélange deux missions déjà réussies : elle est cachée par défaut et s’affiche depuis l’espace parent.
+Dans une mission, les questions sont du même type (deux types au plus, l’un après l’autre) et le changement est annoncé : « Attention, nouvelle règle ! ».
 En anglais, les mots et les phrases sont prononcés par la voix de l'appareil (synthèse vocale du navigateur, `en-GB`).
-Dans l’espace parent : récompenses, étoiles bonus et retraits (bon comportement, effort, règle non respectée…), temps de jeu par jour, longueur des missions (5, 8 ou 10 questions), code parent, sauvegarde.
+Dans l’espace parent : récompenses, étoiles bonus et retraits (bon comportement, effort, règle non respectée…), temps de jeu par jour, longueur des missions (5, 8 ou 10 questions), mission surprise, code parent, sauvegarde.
 
 - En ligne : https://will3y.github.io/willyam/
 - Hors ligne : `index.html` s'ouvre aussi en double-clic, sans rien d'autre.
