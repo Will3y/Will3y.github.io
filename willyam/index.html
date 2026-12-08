@@ -90,8 +90,9 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
 .dot.cur{background:var(--accent-soft);transform:scale(1.25)}
 .dot.ok{background:var(--ok)}
 .dot.half{background:var(--star)}
-.dot.ko{background:var(--bad)}
-.level-name{margin:14px 2px 8px;font-family:var(--display);font-weight:600;color:var(--muted);font-size:17px}
+.dot.ko{background:#b6bec6}
+.level-name{margin:14px 2px 8px;font-family:var(--display);font-weight:600;color:var(--muted);font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.level-name .qn{white-space:nowrap;color:var(--ink)}
 .qcard{padding:20px 16px 24px}
 .prompt{font-size:19px;color:var(--muted);text-align:center;margin-bottom:12px}
 .qzone{display:flex;flex-direction:column;gap:14px;align-items:center}
@@ -115,7 +116,7 @@ mark{background:var(--accent-soft);color:inherit;border-bottom:4px solid var(--a
 .answers.list .choice{font-size:21px;justify-content:flex-start;text-align:left;font-family:var(--body);font-weight:700;min-height:60px}
 .answers.chips .choice{font-size:24px;min-height:58px;padding:8px 16px}
 .choice.right{background:var(--ok);color:#fff}
-.choice.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through;box-shadow:0 2px 0 var(--bad)}
+.choice.wrong{background:#edf0f2;border-color:#9aa5af;color:#6f7a85;box-shadow:0 2px 0 #9aa5af}
 .choice.reveal{background:var(--ok-soft);border-color:var(--ok)}
 .entry{margin:18px auto 0;width:min(240px,80%);height:76px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:44px;font-variant-numeric:tabular-nums;background:var(--paper);border:3px solid var(--ink);border-radius:16px}
 .entry.empty{color:#b6bec6}
@@ -126,7 +127,7 @@ mark{background:var(--accent-soft);color:inherit;border-bottom:4px solid var(--a
 .fb.show{display:block}
 .fb.ok{background:var(--ok-soft);border-color:var(--ok)}
 .fb.try{background:var(--star-soft);border-color:#e0a800}
-.fb.ko{background:var(--bad-soft);border-color:var(--bad)}
+.fb.ko{background:#eef2f5;border-color:#9aa5af}
 .fb .btn{margin-top:12px}
 .shake{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
@@ -1462,7 +1463,7 @@ const LEVELS={
 };
 const GEN=Object.assign({},GM,GF,GE,GL);
 const MOVES=['Fais 10 sauts de grenouille.','Marche comme un ours jusqu’à la porte et reviens.','Fais 5 grands cercles avec tes bras.','Saute 10 fois sur un pied, puis sur l’autre.','Étire-toi comme un chat, le plus haut possible.','Fais 8 flexions comme un robot.','Tape 10 fois dans tes mains au-dessus de ta tête.','Cours sur place en comptant jusqu’à 20.','Fais l’avion : bras écartés, tiens sur un pied jusqu’à 10.','Touche tes pieds, puis tends les bras vers le ciel. Fais-le 5 fois.','Fais 5 sauts d’étoile : bras et jambes écartés.','Fais 5 pompes contre le mur.','Fais le flamant rose : tiens sur une jambe, puis sur l’autre.','Monte les genoux très haut, 10 fois.','Fais la chaise contre le mur et compte jusqu’à 10.','Boxe dans le vide : 10 coups avec chaque bras.'];
-const PRAISE=['Bravo !','Super !','Génial !','Exact !','Trop fort !','Bien joué !','Oui !'];
+const PRAISE=['Bravo !','Exact !','Bien joué !','C’est juste !','Bonne réponse !','Super !'];   // félicitations littérales, sans expression imagée
 
 /* ---------- État ---------- */
 const STORE='willyam-missions-v1';
@@ -1485,6 +1486,8 @@ function ensureFields(){
   if(typeof S.lastMove!=='number')S.lastMove=-1;
   if(![5,8,10].includes(S.qCount))S.qCount=5;
   // Carte agrandie : la mission qui était « à faire » avant l'ajout de nouvelles missions reste ouverte.
+  if(!S.done||typeof S.done!=='object')S.done={};                          // missions terminées, même avec 0 étoile : elles ouvrent la suivante
+  if(!Number.isInteger(S.effortN)||S.effortN<0)S.effortN=0;               // étoiles d'effort : 1 par mission terminée
   if(!Array.isArray(S.bonus))S.bonus=[];                                  // étoiles bonus données par un adulte : {n, why, date}
   if(!Array.isArray(S.bonusNew))S.bonusNew=[];                            // bonus pas encore montrés à l'enfant
   if(!S.open||typeof S.open!=='object')S.open={};
@@ -1526,6 +1529,8 @@ function cleanState(d){
   o.qCount=[5,8,10].includes(+d.qCount)?+d.qCount:S.qCount;
   o.open={};if(d.open&&typeof d.open==='object')for(const k of Object.keys(d.open))if(ids.has(k)&&d.open[k]===true)o.open[k]=true;
   if(d.mapV===2)o.mapV=2;
+  o.done={};if(d.done&&typeof d.done==='object')for(const k of Object.keys(d.done))if(ids.has(k)&&d.done[k]===true)o.done[k]=true;
+  o.effortN=int(d.effortN,0,1e6,0);
   o.bonus=Array.isArray(d.bonus)?d.bonus.filter(b=>b&&typeof b==='object').slice(0,100).map(b=>({n:int(b.n,-99,99,1),why:str(b.why,40,'Bonus'),date:isNaN(Date.parse(b.date))?new Date().toISOString():b.date})).filter(b=>b.n!==0):[];
   return o;
 }
@@ -1561,8 +1566,10 @@ const lvls=t=>LEVELS[t].map(([id,stage,title,crayon],i)=>({id,stage,title,crayon
 const findLvl=id=>Object.keys(LEVELS).flatMap(lvls).find(l=>l.id===id);
 // Une mission s'ouvre quand la précédente a au moins 1 étoile. Tout ce qui se trouve avant la mission réussie
 // la plus avancée reste ouvert : ajouter de nouvelles missions au milieu ne reverrouille donc rien.
-const lastDone=t=>{let m=-1;lvls(t).forEach(l=>{if((S.stars[l.id]||0)>=1)m=l.i;});return m;};
-const unlocked=l=>S.unlockAll||l.i===0||!!S.open[l.id]||l.i<=lastDone(l.track)||(S.stars[lvls(l.track)[l.i-1].id]||0)>=1;
+// Une mission compte dès qu'elle est terminée : aller au bout suffit pour ouvrir la suivante.
+const passed=id=>(S.stars[id]||0)>=1||!!S.done[id];
+const lastDone=t=>{let m=-1;lvls(t).forEach(l=>{if(passed(l.id))m=l.i;});return m;};
+const unlocked=l=>S.unlockAll||l.i===0||!!S.open[l.id]||l.i<=lastDone(l.track)||passed(lvls(l.track)[l.i-1].id);
 const QN=()=>S.qCount||5;
 // Mission surprise : un mélange de questions tirées des missions déjà réussies de la matière.
 const MIX_MIN=3;
@@ -1572,7 +1579,7 @@ const totalStars=()=>Object.values(S.stars).reduce((a,b)=>a+b,0)+Object.values(S
 function renderHome(){
   if(timeUp()){renderTimeUp();return;}
   document.body.dataset.track=track;M=null;curView='home';
-  const L=lvls(track);const nextId=(L.find(l=>unlocked(l)&&!(S.stars[l.id]>=1))||{}).id;
+  const L=lvls(track);const nextId=(L.find(l=>unlocked(l)&&!passed(l.id))||{}).id;
   let html=`<header class="top"><h1>Les missions de Willyam<small>Du CE1 vers le CE2, une mission à la fois</small></h1><button class="tirelire sticker" id="rewBtn" aria-label="Mes récompenses : ${S.wallet} étoiles dans la tirelire">${starSvg(true)}<span>${S.wallet}<small>Récompenses</small></span></button></header>
   ${S.limitMin?`<p class="timer" id="timeLeft">${timeLabel()}</p>`:''}
   <div class="tabs" role="tablist">
@@ -1581,7 +1588,7 @@ function renderHome(){
     <button class="tab sticker en" role="tab" aria-selected="${track==='en'}" data-track="en"><span class="ic">Hi!</span>Anglais</button>
     <button class="tab sticker logique" role="tab" aria-selected="${track==='logique'}" data-track="logique"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="#1b2632"><circle cx="7" cy="7" r="5"/><rect x="13.5" y="2" width="9" height="9" rx="1.5"/><path d="M12 13.5l7.5 8.5h-15z"/></svg></span>Logique</button>
   </div>
-  <p class="intro">Choisis une mission : ${QN()} questions, puis un défi crayon. Gagne au moins 1 étoile pour ouvrir la suivante. Tes étoiles vont dans ta tirelire pour gagner des récompenses.</p>`;
+  <p class="intro">Choisis une mission : ${QN()} questions, puis un défi crayon. Quand tu as fini une mission, la suivante s’ouvre. Tes étoiles vont dans ta tirelire.</p>`;
   if(mixPool(track).length>=MIX_MIN)html+=`<button class="mix sticker" id="mixBtn"><span class="mixic" aria-hidden="true">🎲</span><span><b>Mission surprise</b><small>Un mélange de ce que tu sais déjà faire</small></span></button>`;
   (STAGES_T[track]||STAGES).forEach((st,si)=>{
     const SL=L.filter(l=>l.stage===si),ok=SL.filter(l=>S.stars[l.id]>=1).length;
@@ -1647,7 +1654,7 @@ function renderQuestion(){
   view().innerHTML=`<div class="mtop"><button class="btn small" id="quit">✕ Quitter</button>
     <div class="dots ${M.qs.length>6?'many':''}" aria-label="Question ${M.i+1} sur ${M.qs.length}">${M.qs.map((_,k)=>`<span class="dot ${M.results[k]||''} ${k===M.i?'cur':''}"></span>`).join('')}</div>
     ${canSpeak?`<button class="btn small" id="listen" aria-label="Écouter la question">${speakSvg}</button>`:'<span></span>'}</div>
-    <div class="level-name">${M.lvl.mix?`🎲 Mission surprise · ${q._from}`:`Mission ${M.lvl.i+1} · ${M.lvl.title}`}</div>
+    <div class="level-name"><span>${M.lvl.mix?`🎲 Mission surprise · ${q._from}`:`Mission ${M.lvl.i+1} · ${M.lvl.title}`}</span><span class="qn">Question ${M.i+1}/${M.qs.length}</span></div>
     <div class="qcard sticker" id="qcard"><div class="prompt">${q.p}</div><div class="qzone">${q.q}</div></div>
     ${ans}<div class="fb" id="fb" aria-live="polite"></div>`;
   window.scrollTo(0,0);
@@ -1679,13 +1686,12 @@ function answer(v,btn){
   }else if(M.attempt===1){
     M.attempt=2;if(btn){btn.classList.add('wrong');btn.disabled=true;}
     else{M.entry='';key('');}
-    const c=$('#qcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
-    feedback(`<b>Presque !</b> ${q.hint||'Essaie encore une fois.'}`,'try',false);   // hint : un coup de pouce propre à la question
+    feedback(`<b>Pas encore.</b> ${q.hint||'Regarde bien, puis essaie encore une fois.'}`,'try',false);   // hint : un coup de pouce propre à la question
   }else{
     M.locked=true;M.results[M.i]='ko';
     if(btn){btn.classList.add('wrong');view().querySelectorAll('.choice').forEach(b=>{if(b.dataset.v===q.answer)b.classList.add('reveal');b.disabled=true;});}
     const shown=q.type==='num'?nf(q.answer):q.answer;
-    feedback(`La bonne réponse : <b>${shown}</b>${q.explain?`<br>${q.explain}`:''}`,'ko',true);if(q.enAfter)speakEn(q.enAfter);
+    feedback(`<b>Tu as essayé deux fois.</b> Voici la réponse : <b>${shown}</b>${q.explain?`<br>${q.explain}`:''}`,'ko',true);if(q.enAfter)speakEn(q.enAfter);
   }
 }
 function next(){M.i++;M.attempt=1;M.locked=false;M.entry='';if(M.i>=M.qs.length)finish();else renderQuestion();}
@@ -1694,24 +1700,25 @@ function finish(){
   curView='result';
   const l=M.lvl,p=M.points,mx=M.qs.length*2,stars=10*p>=9*mx?3:10*p>=7*mx?2:2*p>=mx?1:0;   // 90 %, 70 %, 50 % des points
   const L=lvls(l.track),nx=l.mix?null:L[l.i+1];const wasLocked=nx&&!unlocked(nx);
-  if(!l.mix)S.stars[l.id]=Math.max(S.stars[l.id]||0,stars);S.missions++;S.wallet+=stars;sessionCount++;save();
+  if(!l.mix){S.stars[l.id]=Math.max(S.stars[l.id]||0,stars);S.done[l.id]=true;}
+  S.missions++;S.wallet+=stars+1;S.effortN++;sessionCount++;save();   // + 1 étoile d'effort : il est allé au bout
   const newly=wasLocked&&nx&&unlocked(nx),over=timeUp();
-  const msg=stars===3?'Mission parfaite !':stars===2?'Super travail !':stars===1?'Mission réussie !':'Tu y es presque !';
-  const sub=stars===0?'Encore un essai et tu vas y arriver.':`${M.results.filter(r=>r==='ok').length} bonnes réponses du premier coup.`;
+  const msg=stars===3?'Bravo ! 3 étoiles !':stars===2?'Bravo ! 2 étoiles !':stars===1?'Mission réussie !':'Mission terminée !',n1=M.results.filter(r=>r==='ok').length;
+  const sub=`Tu as continué jusqu’au bout !${n1?` ${n1} bonne${n1>1?'s':''} réponse${n1>1?'s':''} du premier coup.`:''}${stars===0&&!l.mix?' Tu peux rejouer cette mission quand tu veux.':''}`;
   view().innerHTML=`<div class="result sticker"><h2>${msg}</h2>
-    <div class="bigstars" aria-label="${stars} étoile${stars>1?'s':''} sur 3">${starSvg(stars>=1)}${starSvg(stars>=2)}${starSvg(stars>=3)}</div>
+    ${stars?`<div class="bigstars" aria-label="${stars} étoile${stars>1?'s':''} sur 3">${starSvg(stars>=1)}${starSvg(stars>=2)}${starSvg(stars>=3)}</div>`:`<div class="bigstars" aria-label="1 étoile d’effort">${starSvg(true)}</div>`}
     <p class="score">${sub}</p>${newly?`<span class="unlock">Mission ${nx.i+1} débloquée !</span>`:''}
     <p class="tirinfo" id="tirinfo"></p>
     ${l.mix?'':`<div class="crayon"><h3>${pencilSvg}Défi crayon</h3><p>${l.crayon}</p><div id="crayonZone"></div></div>`}
     ${over?'<p class="unlock">⏱ Le temps de jeu est fini pour aujourd’hui.</p>':''}
-    <div class="actions">${over?'<button class="btn go" id="endT">Terminer</button>':`${stars>=1&&nx?`<button class="btn go" id="nextL">Mission suivante →</button>`:''}<button class="btn" id="again">${l.mix?'Encore une surprise':stars===0?'Réessayer':'Rejouer'}</button>`}<button class="btn" id="rew">Récompenses</button>${over?'':'<button class="btn" id="home">Carte</button>'}</div></div>`;
+    <div class="actions">${over?'<button class="btn go" id="endT">Terminer</button>':`${nx?`<button class="btn go" id="nextL">Mission suivante →</button>`:''}<button class="btn" id="again">${l.mix?'Encore une surprise':'Rejouer'}</button>`}<button class="btn" id="rew">Récompenses</button>${over?'':'<button class="btn" id="home">Carte</button>'}</div></div>`;
   window.scrollTo(0,0);
-  const updTir=()=>{$('#tirinfo').innerHTML=(stars?`<b>+${stars} ★</b> dans ta tirelire. `:'')+rewardStatus();};
+  const updTir=()=>{$('#tirinfo').innerHTML=`${stars?`<b>+${stars} ★</b> pour tes réponses et `:''}<b>+1 ★</b> pour ton effort. `+rewardStatus();};
   let crayonDone=false;
   const cz=()=>{$('#crayonZone').innerHTML=crayonDone?'<span class="done">Défi validé ✓ +1 étoile</span>':'<button class="btn small" id="valid">Un adulte a vérifié ✓ (+1 étoile)</button>';const v=$('#valid');if(v)v.onclick=()=>askPin(()=>{crayonDone=true;S.crayon[l.id]=true;S.crayonN=(S.crayonN||0)+1;S.wallet++;save();cz();updTir();},'Un adulte valide le défi');};
   if(!l.mix)cz();updTir();$('#rew').onclick=renderRewards;
   if(over)$('#endT').onclick=renderTimeUp;
-  else{if(nx&&stars>=1)$('#nextL').onclick=()=>startLevel(nx.id);$('#again').onclick=()=>startLevel(l.id);$('#home').onclick=renderHome;}
+  else{if(nx)$('#nextL').onclick=()=>startLevel(nx.id);$('#again').onclick=()=>startLevel(l.id);$('#home').onclick=renderHome;}
   if(stars===3)confetti();
 }
 function confetti(){if(reduced)return;const cols=['#ffc226','#ff7a3d','#4c5ff5','#1c9e61','#d93b45'];for(let i=0;i<40;i++){const c=document.createElement('span');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cols);c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200);}}
@@ -1834,7 +1841,7 @@ function renderParent(){
   const crayons=S.crayonN||Object.values(S.crayon).filter(Boolean).length;
   const opts=sel=>ICONS.map(i=>`<option ${i===sel?'selected':''}>${i}</option>`).join('');
   view().innerHTML=`<div class="parent sticker"><h2>Espace parent</h2>
-    <div class="stats"><div class="stat"><b>${S.missions}</b>missions jouées</div><div class="stat"><b>${count('maths')}/${max('maths')}</b>étoiles en maths</div><div class="stat"><b>${count('fr')}/${max('fr')}</b>étoiles en français</div><div class="stat"><b>${count('en')}/${max('en')}</b>étoiles en anglais</div><div class="stat"><b>${count('logique')}/${max('logique')}</b>étoiles en logique</div><div class="stat"><b>${crayons}</b>défis crayon validés</div><div class="stat"><b id="bTot">${bonusTot()}</b>étoiles bonus données</div></div>
+    <div class="stats"><div class="stat"><b>${S.missions}</b>missions jouées</div><div class="stat"><b>${count('maths')}/${max('maths')}</b>étoiles en maths</div><div class="stat"><b>${count('fr')}/${max('fr')}</b>étoiles en français</div><div class="stat"><b>${count('en')}/${max('en')}</b>étoiles en anglais</div><div class="stat"><b>${count('logique')}/${max('logique')}</b>étoiles en logique</div><div class="stat"><b>${crayons}</b>défis crayon validés</div><div class="stat"><b id="bTot">${bonusTot()}</b>étoiles bonus données</div><div class="stat"><b>${S.effortN}</b>étoiles d’effort</div></div>
     <h3>Récompenses</h3>
     <p class="hint2">Choisis ce qu’il peut gagner et combien d’étoiles ça coûte. Une mission rapporte 0 à 3 étoiles, un défi crayon 1 étoile. Les changements sont enregistrés tout de suite.</p>
     ${S.rewards.length?`<div class="rhead"><span>Image</span><span>Récompense</span><span>Étoiles</span><span></span></div>`:''}
@@ -1885,6 +1892,7 @@ function renderParent(){
     <li>Le bouton haut-parleur lit la question à voix haute s’il bloque sur la lecture.</li>
     <li>Une bonne réponse au premier essai vaut 2 points, au deuxième essai 1 point. Avec 5 questions : 9-10 points = 3 étoiles, 7-8 = 2, 5-6 = 1.</li>
     <li>La mission surprise 🎲 apparaît dès que 3 missions sont réussies dans une matière. Elle mélange des questions déjà vues : c’est la révision.</li>
+    <li>Chaque mission terminée donne 1 étoile d’effort, même avec peu de bonnes réponses, et ouvre la mission suivante. Ce qui compte, c’est d’aller au bout.</li>
     <li>Chaque partie remplit la tirelire, même quand il rejoue une mission. S’il gagne trop vite, augmente simplement le prix des récompenses.</li>
     <li>Le parcours Logique ne suit pas les classes : Apprenti, Détective, Génie. Il monte bien plus haut que le CE2. Tout y est dessiné et la question reste à l’écran : il peut prendre son temps. Après une erreur, un petit coup de pouce lui dit où regarder.</li>
     <li>Les étoiles bonus récompensent ce qui se passe hors du jeu : un bon comportement, un coup de main, un effort. Elles vont dans la même tirelire que les étoiles des missions. On peut aussi en retirer, juste en dessous, avec un motif.</li>
@@ -1910,7 +1918,7 @@ function renderParent(){
   $('#limSel').onchange=e=>{S.limitMin=parseInt(e.target.value,10)||0;save();renderParent();};
   if(S.limitMin){$('#addT').onclick=()=>{usage().bonus+=10;save();renderParent();};$('#rstT').onclick=()=>{const u=usage();u.sec=0;u.bonus=0;save();renderParent();};}
   $('#unl').onclick=()=>{S.unlockAll=!S.unlockAll;save();renderParent();};
-  $('#rst').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Sûr ? Touche encore pour tout effacer';e.target.style.background='var(--bad-soft)';return;}S={stars:{},crayon:{},crayonN:0,open:{},mapV:2,bonus:[],bonusNew:[],missions:0,unlockAll:false,wallet:0,rewards:S.rewards,claimed:[],pin:S.pin,lastExport:S.lastExport,limitMin:S.limitMin,qCount:S.qCount,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove};save();renderParent();};
+  $('#rst').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Sûr ? Touche encore pour tout effacer';e.target.style.background='var(--bad-soft)';return;}S={stars:{},crayon:{},crayonN:0,open:{},mapV:2,done:{},effortN:0,bonus:[],bonusNew:[],missions:0,unlockAll:false,wallet:0,rewards:S.rewards,claimed:[],pin:S.pin,lastExport:S.lastExport,limitMin:S.limitMin,qCount:S.qCount,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove};save();renderParent();};
   $('#back').onclick=renderHome;
   bindBackup();
 }
