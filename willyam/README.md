@@ -9,7 +9,8 @@ Après une première erreur, un coup de pouce rappelle la méthode (sans donner 
 Chaque mission finit par un défi crayon très court, sur une feuille : quelques mots, un calcul ou un petit dessin. Un adulte le valide (+1 étoile).
 Les problèmes, les textes de lecture et les pauses parlent souvent de l’espace, des dinosaures et des blocs de construction (aucun personnage ni marque existante).
 En anglais, les mots et les phrases sont prononcés par la voix de l'appareil (synthèse vocale du navigateur, `en-GB`).
-Dans l’espace parent : récompenses, étoiles bonus et retraits (bon comportement, effort, règle non respectée…), temps de jeu par jour, longueur des missions (5, 8 ou 10 questions), mission surprise, code parent, sauvegarde.
+Dans l’espace parent : récompenses, étoiles bonus et retraits (bon comportement, effort, règle non respectée…), temps de jeu par jour, longueur des missions (5, 8 ou 10 questions), mission surprise, confort (animations calmes sans confettis, voix anglaise automatique ou sur demande), code parent, sauvegarde.
+Le jeu n’a ni bruitage ni musique, et rien ne clignote.
 
 - En ligne : https://will3y.github.io/willyam/
 - Hors ligne : `index.html` s'ouvre aussi en double-clic, sans rien d'autre.

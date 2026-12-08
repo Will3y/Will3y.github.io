@@ -353,6 +353,7 @@ mark{background:var(--accent-soft);color:inherit;border-bottom:4px solid var(--a
 .hist .bn{font-family:var(--display);font-weight:700;white-space:nowrap}
 #bOther,#mOther{font:inherit;font-size:18px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;width:100%;background:var(--paper);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body data-track="maths">
@@ -1710,12 +1711,15 @@ function ensureFields(){
   if(!Number.isInteger(S.effortN)||S.effortN<0)S.effortN=0;               // étoiles d'effort : 1 par mission terminée
   if(!S.kinds||typeof S.kinds!=='object'||Array.isArray(S.kinds))S.kinds={};   // types de question déjà réussis, par mission : la fois suivante, on en propose d'autres
   if(typeof S.mix!=='boolean')S.mix=false;                                // mission surprise : cachée par défaut (réglage dans l'espace parent)
+  if(typeof S.calm!=='boolean')S.calm=false;                              // animations calmes : pas de confettis, rien ne bouge tout seul
+  if(typeof S.enAuto!=='boolean')S.enAuto=true;                           // voix anglaise automatique (sinon : seulement avec le bouton « Écouter »)
   if(!Array.isArray(S.bonus))S.bonus=[];                                  // étoiles bonus données par un adulte : {n, why, date}
   if(!Array.isArray(S.bonusNew))S.bonusNew=[];                            // bonus pas encore montrés à l'enfant
   if(!S.open||typeof S.open!=='object')S.open={};
   if(S.mapV!==2){for(const o of OLD_ORDER){let last=-1;o.forEach((id,i)=>{if((S.stars[id]||0)>=1)last=i;});if(o[last+1])S.open[o[last+1]]=true;}S.mapV=2;}                              // questions par mission
 }
-ensureFields();
+ensureFields();applyCalm();
+const nb=t=>String(t).replace(/« /g,'«\u00a0').replace(/ ([»?!:])/g,'\u00a0$1');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
 
@@ -1754,6 +1758,8 @@ function cleanState(d){
   o.done={};if(d.done&&typeof d.done==='object')for(const k of Object.keys(d.done))if(ids.has(k)&&d.done[k]===true)o.done[k]=true;
   o.effortN=int(d.effortN,0,1e6,0);
   o.mix=d.mix===true;
+  o.calm=d.calm===true;
+  o.enAuto=d.enAuto!==false;
   o.kinds={};if(d.kinds&&typeof d.kinds==='object')for(const k of Object.keys(d.kinds))if(ids.has(k)&&Array.isArray(d.kinds[k]))o.kinds[k]=d.kinds[k].filter(x=>typeof x==='string'&&/^[a-z0-9]{1,8}$/.test(x)).slice(-40);
   o.bonus=Array.isArray(d.bonus)?d.bonus.filter(b=>b&&typeof b==='object').slice(0,100).map(b=>({n:int(b.n,-99,99,1),why:str(b.why,40,'Bonus'),date:isNaN(Date.parse(b.date))?new Date().toISOString():b.date})).filter(b=>b.n!==0):[];
   return o;
@@ -1778,6 +1784,9 @@ function tick(){
 }
 const canSpeak=typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 const reduced=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Mode calme : demandé par l'appareil (« réduire les animations ») ou choisi dans l'espace parent.
+const calm=()=>reduced||S.calm===true;
+function applyCalm(){if(typeof document!=='undefined')document.documentElement.classList.toggle('calm',S.calm===true);}
 
 /* ---------- Icônes ---------- */
 const starSvg=on=>`<svg viewBox="0 0 24 24" class="star ${on?'on':''}" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.5.9-4.7 4.5 1.2 6.4L12 17.2l-5.8 3.1 1.2-6.4-4.7-4.5 6.5-.9z"/></svg>`;
@@ -1915,13 +1924,13 @@ function renderQuestion(){
     <div class="level-name"><span>${M.lvl.mix?`🎲 Mission surprise · ${q._from}`:`Mission ${M.lvl.i+1} · ${M.lvl.title}`}</span><span class="qn">Question ${M.i+1}/${M.qs.length}</span></div>
     ${M.last?'<div class="lastm">Dernière mission pour aujourd’hui</div>':''}
     ${chg?`<div class="newrule" role="status">${/texte:/.test(q._kind)?'Attention, nouveau texte !':'Attention, nouvelle règle !'}</div>`:''}
-    <div class="qcard sticker" id="qcard"><div class="prompt">${q.p}</div><div class="qzone">${q.q}</div></div>
+    <div class="qcard sticker" id="qcard"><div class="prompt">${nb(q.p)}</div><div class="qzone">${q.q}</div></div>
     ${ans}<div class="fb" id="fb" aria-live="polite"></div>`;
   window.scrollTo(0,0);if(q.col)drawCol();
   $('#quit').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}renderHome();};
   if(canSpeak)$('#listen').onclick=()=>{speak(speechText(q));if(q.en)speakEn(q.en,true);};
   view().querySelectorAll('.hear').forEach(b=>b.onclick=()=>speakEn(b.dataset.en));
-  if(q.auto&&q.en)speakEn(q.en);
+  if(q.auto&&q.en){if(S.enAuto)speakEn(q.en);else{const h=view().querySelector('.hear');if(h)h.insertAdjacentHTML('afterend','<div class="tag">Touche «\u00a0Écouter\u00a0» pour entendre</div>');}}
   if(q.type==='choice')view().querySelectorAll('.choice').forEach(b=>b.onclick=()=>answer(b.dataset.v,b));
   else view().querySelectorAll('#pad .btn').forEach(b=>b.onclick=()=>key(b.dataset.k));
   // Contre la précipitation : les choix apparaissent un par un, et on ne peut répondre qu'une fois tout affiché.
@@ -1963,7 +1972,7 @@ function key(k){
 function feedback(html,kind,cont){
   const f=$('#fb');f.className=`fb show ${kind}`;f.innerHTML=html+(cont?`<div><button class="btn go" id="cont">Continuer →</button></div>`:'');
   if(cont){const c=$('#cont');c.onclick=next;c.focus();}
-  f.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'});
+  f.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});
 }
 function answer(v,btn){
   if(M.locked||!M.ready)return;const q=M.qs[M.i];const ok=String(v).trim()===String(q.answer),fast=q.type==='choice'&&!q.chips&&Date.now()-M.t0<FAST_MS;
@@ -1973,7 +1982,7 @@ function answer(v,btn){
   if(ok){
     M.locked=true;mark(M.attempt===1?'ok':'half');
     if(btn)btn.classList.add('right');else if(q.col){drawCol();$('#col').classList.add('good');}else $('#entry').style.background='var(--ok-soft)';
-    feedback(`<b>${pick(PRAISE)}</b>`,'ok',false);if(q.enAfter)speakEn(q.enAfter);setTimeout(next,q.enAfter?1000+Math.min(2600,q.enAfter.length*70):1000);
+    const sayEn=q.enAfter&&S.enAuto;feedback(`<b>${pick(PRAISE)}</b>`,'ok',false);if(sayEn)speakEn(q.enAfter);setTimeout(next,sayEn?1000+Math.min(2600,q.enAfter.length*70):1000);
   }else if(M.attempt===1){
     M.attempt=2;if(btn){btn.classList.add('wrong');btn.disabled=true;}
     else{M.entry='';M.cells=[];key('');}
@@ -1983,7 +1992,7 @@ function answer(v,btn){
     if(q.col){M.cells=String(q.answer).split('').reverse();drawCol();$('#col').classList.add('shown');}   // la bonne réponse s'écrit dans les cases
     if(btn){btn.classList.add('wrong');view().querySelectorAll('.choice').forEach(b=>{if(b.dataset.v===q.answer)b.classList.add('reveal');b.disabled=true;});}
     const shown=q.type==='num'?nf(q.answer):q.answer;
-    feedback(`<b>Tu as essayé deux fois.</b> Voici la réponse : <b>${shown}</b>${q.explain?`<br>${q.explain}`:''}`,'ko',true);if(q.enAfter)speakEn(q.enAfter);
+    feedback(`<b>Tu as essayé deux fois.</b> Voici la réponse : <b>${shown}</b>${q.explain?`<br>${q.explain}`:''}`,'ko',true);if(q.enAfter&&S.enAuto)speakEn(q.enAfter);
   }
 }
 function next(){
@@ -2010,7 +2019,7 @@ function finish(){
     ${stars?`<div class="bigstars" aria-label="${stars} étoile${stars>1?'s':''} sur 3">${starSvg(stars>=1)}${starSvg(stars>=2)}${starSvg(stars>=3)}</div>`:`<div class="bigstars" aria-label="1 étoile d’effort">${starSvg(true)}</div>`}
     <p class="score">${sub}</p>${newly?`<span class="unlock">Mission ${nx.i+1} débloquée !</span>`:''}
     <p class="tirinfo" id="tirinfo"></p>
-    ${l.mix?'':`<div class="crayon"><h3>${pencilSvg}Défi crayon</h3><p>${l.crayon.replace(/« /g,'«\u00a0').replace(/ ([»?!:])/g,'\u00a0$1')}</p><div id="crayonZone"></div></div>`}
+    ${l.mix?'':`<div class="crayon"><h3>${pencilSvg}Défi crayon</h3><p>${nb(l.crayon)}</p><div id="crayonZone"></div></div>`}
     ${over?'<p class="unlock">⏱ Le temps de jeu est fini pour aujourd’hui.</p>':''}
     ${tired?`<div class="rest"><b>Super séance ! Tu as fait ${sessionCount} missions.</b><span>On fait une pause ?</span><button class="btn go" id="stopS">J’arrête pour aujourd’hui</button></div>`:''}
     ${pauseNext?'<p class="unlock">Avant la prochaine mission : une pause bouge de 20 secondes.</p>':''}
@@ -2025,7 +2034,7 @@ function finish(){
   else{if(nx)$('#nextL').onclick=()=>startLevel(nx.id);$('#again').onclick=()=>startLevel(l.id);$('#home').onclick=renderHome;}
   if(stars===3)confetti();
 }
-function confetti(){if(reduced)return;const cols=['#ffc226','#ff7a3d','#4c5ff5','#1c9e61','#d93b45'];for(let i=0;i<40;i++){const c=document.createElement('span');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cols);c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200);}}
+function confetti(){if(calm())return;const cols=['#ffc226','#ff7a3d','#4c5ff5','#1c9e61','#d93b45'];for(let i=0;i<40;i++){const c=document.createElement('span');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cols);c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200);}}
 
 // Tous les mouvements passent une fois avant qu'un même revienne, et jamais deux fois de suite.
 function nextMove(){
@@ -2187,6 +2196,10 @@ function renderParent(){
     <h3>Mission surprise</h3>
     <p class="hint2">La mission surprise 🎲 mélange les questions de deux missions déjà réussies. Elle est cachée par défaut : changer de règle en cours de mission lui demande un gros effort. Si tu l’affiches, le changement est annoncé à l’écran.</p>
     <div class="pinrow"><select id="mixSel" aria-label="Mission surprise"><option value="0" ${S.mix?'':'selected'}>Cachée</option><option value="1" ${S.mix?'selected':''}>Affichée</option></select></div>
+    <h3>Confort : animations et voix</h3>
+    <p class="hint2">Le jeu n’a ni bruitage ni musique. Si les confettis ou les étoiles qui bougent le gênent, choisis les animations calmes : plus de confettis, et plus rien ne bouge tout seul à l’écran.${canSpeak?' En anglais, la voix de l’appareil prononce les mots toute seule. Si cela le surprend, choisis «\u00a0sur demande\u00a0» : il entend la voix seulement quand il touche «\u00a0Écouter\u00a0».':''}</p>
+    <div class="pinrow"><select id="calmSel" aria-label="Animations"><option value="0" ${S.calm?'':'selected'}>Animations : normales</option><option value="1" ${S.calm?'selected':''}>Animations : calmes</option></select></div>
+    ${canSpeak?`<div class="pinrow"><select id="enSel" aria-label="Voix anglaise"><option value="1" ${S.enAuto?'selected':''}>Voix anglaise : automatique</option><option value="0" ${S.enAuto?'':'selected'}>Voix anglaise : sur demande</option></select></div>`:''}
     <h3>Code parent</h3>
     <p class="hint2">${S.pin?'Le code protège cet espace, la validation des récompenses et celle des défis crayon.':'Optionnel : avec un code à 4 chiffres, il ne peut plus valider lui-même les récompenses et les défis crayon, ni ouvrir cet espace.'}</p>
     <div class="pinrow"><input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Nouveau code à 4 chiffres"><button class="btn small" id="pinSave">${S.pin?'Changer le code':'Enregistrer le code'}</button>${S.pin?'<button class="btn small" id="pinDel">Supprimer le code</button>':''}</div>
@@ -2204,6 +2217,7 @@ function renderParent(){
     <li>Laisse-le choisir entre maths, français et anglais : choisir lui donne envie de commencer.</li>
     <li>En anglais, les mots sont prononcés par la voix de l’appareil : monte le son. Le bouton « Écouter » répète le mot autant de fois qu’il veut, et la bonne réponse est redite à chaque fois. Fais-lui répéter à voix haute.</li>
     <li>Le défi crayon est le moment d’écriture, sur une feuille. Il est très court : quelques mots, un calcul ou un petit dessin. Regarde avec lui, puis appuie sur le bouton. L’orthographe n’a pas besoin d’être parfaite : c’est l’effort qui compte.</li>
+    <li>Confort : le jeu n’a ni bruitage ni musique, et rien ne clignote. Dans cet espace, tu peux choisir des animations calmes (sans confettis) et une voix anglaise seulement sur demande.</li>
     <li>Une pause bouge apparaît toutes les deux missions. Le bouton « J’ai fini ! » ne s’active qu’à la fin des 20 secondes : elle aide à se reconcentrer.</li>
     <li>Le bouton haut-parleur lit la question à voix haute s’il bloque sur la lecture.</li>
     <li>Une bonne réponse au premier essai vaut 2 points, au deuxième essai 1 point. Avec 5 questions : 9-10 points = 3 étoiles, 7-8 = 2, 5-6 = 1.</li>
@@ -2239,10 +2253,12 @@ function renderParent(){
   if(S.pin)$('#pinDel').onclick=()=>{S.pin='';save();renderParent();$('#pinMsg').textContent='Code supprimé.';};
   $('#qSel').onchange=e=>{S.qCount=parseInt(e.target.value,10)||5;save();};
   $('#mixSel').onchange=e=>{S.mix=e.target.value==='1';save();};
+  $('#calmSel').onchange=e=>{S.calm=e.target.value==='1';save();applyCalm();};
+  if($('#enSel'))$('#enSel').onchange=e=>{S.enAuto=e.target.value==='1';save();};
   $('#limSel').onchange=e=>{S.limitMin=parseInt(e.target.value,10)||0;save();renderParent();};
   if(S.limitMin){$('#addT').onclick=()=>{usage().bonus+=10;save();renderParent();};$('#rstT').onclick=()=>{const u=usage();u.sec=0;u.bonus=0;save();renderParent();};}
   $('#unl').onclick=()=>{S.unlockAll=!S.unlockAll;save();renderParent();};
-  $('#rst').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Sûr ? Touche encore pour tout effacer';e.target.style.background='var(--bad-soft)';return;}S={stars:{},crayon:{},crayonN:0,open:{},mapV:2,done:{},effortN:0,kinds:{},mix:S.mix,bonus:[],bonusNew:[],missions:0,unlockAll:false,wallet:0,rewards:S.rewards,claimed:[],pin:S.pin,lastExport:S.lastExport,limitMin:S.limitMin,qCount:S.qCount,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove};save();renderParent();};
+  $('#rst').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Sûr ? Touche encore pour tout effacer';e.target.style.background='var(--bad-soft)';return;}S={stars:{},crayon:{},crayonN:0,open:{},mapV:2,done:{},effortN:0,kinds:{},mix:S.mix,calm:S.calm,enAuto:S.enAuto,bonus:[],bonusNew:[],missions:0,unlockAll:false,wallet:0,rewards:S.rewards,claimed:[],pin:S.pin,lastExport:S.lastExport,limitMin:S.limitMin,qCount:S.qCount,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove};save();renderParent();};
   $('#back').onclick=renderHome;
   bindBackup();
 }
@@ -2274,7 +2290,7 @@ function bindBackup(){
     const st=Object.values(d.stars).reduce((a,b)=>a+b,0);
     msg(`<p style="margin:0 0 8px">Sauvegarde trouvée : <b>${d.missions}</b> missions jouées, <b>${st}</b> étoiles, <b>${d.wallet} ★</b> dans la tirelire.<br>Elle va <b>remplacer</b> la progression de cet appareil.</p><button class="btn small" id="impOk" style="background:var(--bad-soft)">Oui, remplacer</button> <button class="btn small" id="impNo">Annuler</button>`);
     $('#impNo').onclick=()=>msg('');
-    $('#impOk').onclick=()=>{S=Object.assign(d,{lastExport:S.lastExport,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove});ensureFields();save();renderParent();$('#saveMsg').textContent='Sauvegarde importée ✓';};
+    $('#impOk').onclick=()=>{S=Object.assign(d,{lastExport:S.lastExport,usage:S.usage,moveBag:S.moveBag,lastMove:S.lastMove});ensureFields();applyCalm();save();renderParent();$('#saveMsg').textContent='Sauvegarde importée ✓';};
   };
   $('#impBtn').onclick=()=>{const v=$('#impIn').value;if(!v.trim()){msg('Colle d’abord un code dans la case.');return;}tryImport(v);};
   $('#impFile').onclick=()=>$('#impPick').click();
