@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les devoirs de Willyam</title>
+<!-- Icône et hors ligne : ne servent que sur la version en ligne, sans effet en double-clic. -->
+<meta name="theme-color" content="#e4f1ec">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Même monde que le jeu « Les missions » : autocollants épais, couleurs calmes. Rien ne bouge tout seul. */
+  --bg:#e4f1ec; --paper:#ffffff; --ink:#1b2632; --muted:#56636f;
+  --fr:#4c5ff5; --fr-soft:#e0e4ff; --teal:#16a6b6; --teal-soft:#d3f2f5;
+  --star:#ffc226; --star-soft:#fff1c7; --ok:#1c9e61; --ok-soft:#d5f2e3; --bad-soft:#fde1e2;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Andika","Comic Sans MS",system-ui,sans-serif;
+  --fs:24px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 56px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:4px solid var(--fr);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+.sticker{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:12px 18px;font-family:var(--display);font-weight:600;font-size:20px}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--star)}
+.btn.small{padding:8px 12px;font-size:17px;border-radius:12px}
+.btn:disabled{cursor:default;opacity:.55}
+.btn[aria-pressed="true"]{background:var(--star-soft)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:space-between}
+.hint2{margin:0;color:var(--muted);font-size:16px}
+
+/* Accueil */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:32px;font-weight:700;line-height:1.1}
+.top h1 small{display:block;font-family:var(--body);font-weight:400;font-size:17px;color:var(--muted);margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:24px}
+.tile{display:grid;gap:6px;justify-items:center;text-align:center;padding:26px 18px;font-size:19px}
+.tile .ic{width:84px;height:84px;border-radius:22px;border:3px solid var(--ink);display:grid;place-items:center;font-size:44px}
+.tile .ic.d{background:var(--fr-soft)}
+.tile .ic.p{background:var(--teal-soft)}
+.tile b{font-family:var(--display);font-size:28px;font-weight:700}
+.tile span:last-child{color:var(--muted)}
+.resume{display:grid;gap:2px;width:100%;text-align:left;padding:16px 18px;margin-top:20px;background:var(--star-soft)}
+.resume b{font-family:var(--display);font-size:22px}
+.h{font-size:28px;margin:18px 2px 14px}
+.list{display:grid;gap:14px}
+.item{display:grid;gap:2px;width:100%;text-align:left;padding:16px 18px;font-size:18px}
+.item b{font-family:var(--display);font-size:23px;font-weight:600}
+.item span{color:var(--muted)}
+.note{padding:16px 18px;margin:0 0 14px;font-size:19px}
+
+/* Dictée */
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);background:var(--paper)}
+.dot.cur{background:var(--fr-soft);box-shadow:0 0 0 3px var(--fr)}
+.dot.ok{background:var(--ok)}
+.dot.half{background:var(--star)}
+.dot.ko{background:#9aa5af}
+.level-name{display:flex;justify-content:space-between;gap:12px;margin:14px 2px 8px;font-family:var(--display);font-weight:600;color:var(--muted)}
+.level-name .qn{color:var(--ink);white-space:nowrap}
+.qcard{padding:22px 20px;display:grid;gap:16px}
+.prompt{font-size:22px;text-align:center;color:var(--muted)}
+.listen{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.listen .btn.main{background:var(--star-soft);font-size:22px;padding:14px 22px}
+.typed{font-family:var(--body);font-size:var(--fs);line-height:1.6;width:100%;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;background:var(--paper);color:var(--ink)}
+textarea.typed{resize:vertical;min-height:120px}
+textarea.typed.big{min-height:46vh}
+.typed[readonly]{background:var(--ok-soft)}
+.accents{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.acc{min-width:44px;font-family:var(--body);font-weight:700;font-size:20px;padding:6px 10px;box-shadow:0 3px 0 var(--ink)}
+.acc.maj{font-family:var(--display);font-size:16px}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px;border:3px solid transparent;font-size:20px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);border-color:var(--ok)}
+.fb.try{background:var(--star-soft);border-color:#e0a800}
+.fb.ko{background:#eef2f5;border-color:#9aa5af}
+.fb .btn{margin-top:12px}
+.mine,.model{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--paper);border:2px dashed var(--muted);font-size:var(--fs);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.model{border:3px solid var(--ok);border-style:solid}
+.model b{background:var(--ok-soft);border-radius:6px;padding:0 3px}
+.lbl{display:block;margin-top:12px;font-size:16px;color:var(--muted)}
+u.rv{text-decoration:underline wavy #e08a00 3px;text-underline-offset:6px;text-decoration-skip-ink:none}
+.gap{display:inline-block;color:#e08a00;font-weight:700}
+
+/* Fin de dictée */
+.result{padding:26px 20px;text-align:center;display:grid;gap:14px;justify-items:center}
+.result h2{font-size:32px}
+.counts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.count{border:3px solid var(--ink);border-radius:14px;padding:8px 14px;font-size:17px;background:var(--bg)}
+.count b{display:block;font-family:var(--display);font-size:28px}
+.count.ok{background:var(--ok-soft)}.count.half{background:var(--star-soft)}.count.ko{background:#eef2f5}
+.words{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.word{border:2px dashed var(--muted);border-radius:999px;padding:4px 14px;font-size:var(--fs)}
+
+/* Feuille blanche */
+.ttl{font-family:var(--display);font-weight:600;font-size:24px;width:100%;border:0;border-bottom:3px dashed var(--muted);padding:4px 2px;background:transparent;color:var(--ink)}
+.saved{color:var(--ok);font-family:var(--display);font-weight:600}
+
+/* Espace parent */
+.parent{padding:20px 18px;display:grid;gap:14px;margin-top:14px}
+.parent h2{font-size:26px}
+.parent h3{font-size:21px;margin-top:10px;padding-top:14px;border-top:2px dashed #c9d3da}
+.parent ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.pl,.res{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:2px solid #c9d3da;border-radius:14px}
+.res{display:grid}
+.plist{display:grid;gap:10px}
+.form{display:grid;gap:8px;padding:14px;border:3px solid var(--ink);border-radius:14px;background:var(--bg)}
+.form label{font-family:var(--display);font-weight:600}
+.form input,.form textarea,.pinrow input,.pinrow select,.savebox{font:inherit;width:100%;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:var(--paper);color:var(--ink)}
+.form textarea{resize:vertical;line-height:1.5}
+.pinrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pinrow input{width:120px;letter-spacing:.3em}
+.pinrow select{width:auto;max-width:100%}
+.savebox{font-size:14px;resize:vertical;word-break:break-all}
+.savebox[readonly]{background:var(--bg);color:var(--muted)}
+table.det{border-collapse:collapse;width:100%;font-size:16px;margin-top:8px}
+table.det th,table.det td{border:2px solid #c9d3da;padding:6px 8px;text-align:left;vertical-align:top}
+.overlay{position:fixed;inset:0;background:rgba(27,38,50,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.pinbox{max-width:420px;width:100%;padding:26px 20px;text-align:center;display:grid;gap:12px;justify-items:center}
+.pindots{display:flex;gap:14px;justify-content:center}
+.pindots span{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink)}
+.pindots span.f{background:var(--ink)}
+.pad{margin:6px auto 0;max-width:360px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad .btn{height:60px;font-size:26px}
+
+/* Impression : seulement la feuille, en noir sur blanc. */
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,#layer{display:none!important}
+  #print{display:block;font-family:var(--body);color:#000;font-size:16pt;line-height:1.7}
+  #print h1{font-size:20pt;margin:0 0 4pt}
+  #print .meta{color:#333;font-size:12pt;margin:0 0 14pt}
+  #print .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+  #print li{margin-bottom:10pt}
+  #print small{display:block;font-size:11pt;color:#444}
+}
+</style>
+</head>
+<body>
+<div class="wrap"><main id="view"></main></div>
+<div id="layer"></div>
+<div id="print"></div>
+<script>
+'use strict';
+/* =====================================================================
+   Les devoirs de Willyam : un espace pour écrire au clavier.
+   - Dictée : la voix de l'ordinateur dicte, morceau par morceau. Pas de soulignement rouge,
+     pas de correction automatique. Deux essais, puis la bonne écriture est montrée.
+   - Feuille blanche : pour les autres devoirs. Tout est enregistré tout seul.
+   Un seul fichier, qui marche hors ligne en double-clic. Aucune boîte de dialogue du navigateur.
+   ===================================================================== */
+const STORE='willyam-devoirs-v1',NAME='Willyam';
+const canSpeak=typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+const PRAISE=['Exact !','Bravo !','Bien joué !','Super !','C’est ça !'];
+const GAP='<span class="gap" title="Il manque quelque chose ici">▢</span>';
+const SIZES=['20px','24px','30px'];
+const EXAMPLE=()=>({id:'exemple',title:'Exemple : les mots de l’espace',lines:['une fusée','la lune','une étoile','un robot','La fusée décolle.'],created:new Date().toISOString()});
+
+/* ---------- Outils sur le texte (sans écran : testés avec node) ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nb=t=>String(t).replace(/« /g,'«\u00a0').replace(/ ([»?!:;])/g,'\u00a0$1');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const uid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36);
+const fdate=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+// Même écriture pour les espaces insécables, les apostrophes et les points de suspension.
+const prep=s=>String(s).replace(/[\u00a0\u202f]/g,' ').replace(/[’‘`´]/g,"'").replace(/\.\.\./g,'…');
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// Une ligne de dictée : « mot » ou « mot (exemple dit par la voix) ».
+function parseLine(line){const t=String(line).replace(/\s+/g,' ').trim(),m=t.match(/^(.*\S)\s*\(([^()]+)\)$/);return m?{text:m[1].trim(),hint:m[2].trim()}:{text:t,hint:''};}
+const validLine=line=>toks(prep(parseLine(line).text)).some(t=>!t.p);
+const kindOf=text=>/[.!?…]$/.test(text.trim())||text.trim().split(/\s+/).length>4?'phrase':'mot';
+// Une phrase est dictée par morceaux de 4 mots au plus : il n'a pas besoin de tout garder en tête.
+function chunks(text){
+  const w=nb(prep(text).replace(/\s+/g,' ').trim()).split(' ').filter(Boolean),back=x=>x.replace(/\u00a0/g,' ');
+  if(w.length<=4)return [back(w.join(' '))];
+  const out=[];let cur=[];
+  w.forEach((x,k)=>{cur.push(x);const rest=w.length-k-1;if(rest>1&&(cur.length>=4||(cur.length>=2&&/[,;:.!?…»]$/.test(x)))){out.push(back(cur.join(' ')));cur=[];}});
+  if(cur.length)out.push(back(cur.join(' ')));
+  return out;
+}
+// Ce que dit la voix : la ponctuation est nommée, comme dans une vraie dictée.
+const SAY={',':', virgule,',';':', point-virgule,',':':', deux points,','?':', point d’interrogation.','!':', point d’exclamation.','.':', point.','…':', points de suspension.','«':' ouvrez les guillemets, ','»':', fermez les guillemets '};
+function spoken(text,punct){const t=prep(text);return (punct?t.replace(/[,;:?!.…«»]/g,m=>SAY[m]):t).replace(/\s+/g,' ').replace(/ ,/g,',').trim();}
+// Mots et signes de ponctuation. « l'école » donne « l' » et « école ».
+const TOK=/[A-Za-zÀ-ÖØ-öø-ÿŒœ0-9]+(?:-[A-Za-zÀ-ÖØ-öø-ÿŒœ0-9]+)*'?|[.,;:!?…«»"()]/g;
+function toks(s){const out=[];let m;TOK.lastIndex=0;while((m=TOK.exec(s)))out.push({t:m[0],i:m.index,p:/^[.,;:!?…«»"()]$/.test(m[0])});return out;}
+// Compare ce qu'il fallait écrire et ce qui est écrit. Rend : juste ou non, les mots à regarder, les mots à revoir.
+function compare(exp,typed,kind,strict){
+  const pe=prep(exp),pt=prep(typed),loose=!strict,first=kind!=='phrase';
+  let E=toks(pe),T=toks(pt);
+  // Sans ponctuation dans le modèle (ou si elle ne compte pas), un point en plus n'est pas une erreur.
+  if(loose||!E.some(x=>x.p)){E=E.filter(x=>!x.p);T=T.filter(x=>!x.p);}
+  // Une majuscule en plus est acceptée : partout pour un mot seul, au début pour une phrase.
+  const capOk=(e,t)=>!e.p&&!t.p&&e.t[0]===e.t[0].toLowerCase()&&e.t===t.t[0].toLowerCase()+t.t.slice(1);
+  const eq=(a,b)=>{const e=E[a],t=T[b];return e.t===t.t||(loose&&e.t.toLowerCase()===t.t.toLowerCase())||((first||(a===0&&b===0))&&capOk(e,t));};
+  const n=E.length,m=T.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=eq(i,j)?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const f={},badT=new Set(),badE=new Set(),gaps=new Map(),noRev=new Set();let ge=[],gt=[],i=0,j=0;
+  const flush=nextJ=>{const k=Math.min(ge.length,gt.length);
+    for(let x=0;x<k;x++){const e=E[ge[x]],t=T[gt[x]];badE.add(ge[x]);badT.add(gt[x]);
+      const kd=e.p||t.p?'punct':e.t.toLowerCase()===t.t.toLowerCase()?'caps':fold(e.t)===fold(t.t)?'acc':'spell';f[kd]=(f[kd]||0)+1;if(kd==='caps'&&ge[x]===0&&!first){f.capStart=1;noRev.add(0);}}
+    for(let x=k;x<ge.length;x++){const e=E[ge[x]];badE.add(ge[x]);gaps.set(nextJ,(gaps.get(nextJ)||0)+1);if(e.p){f.punct=(f.punct||0)+1;if(ge[x]===n-1)f.punctEnd=e.t;}else f.missing=(f.missing||0)+1;}
+    for(let x=k;x<gt.length;x++){badT.add(gt[x]);if(T[gt[x]].p)f.punct=(f.punct||0)+1;else f.extra=(f.extra||0)+1;}
+    ge=[];gt=[];};
+  while(i<n&&j<m){if(eq(i,j)){flush(j);i++;j++;}else if(L[i+1][j]>=L[i][j+1])ge.push(i++);else gt.push(j++);}
+  while(i<n)ge.push(i++);while(j<m)gt.push(j++);flush(m);
+  const mark=(str,arr,bad,tag,gp)=>{let h='',pos=0;arr.forEach((t,k)=>{h+=esc(str.slice(pos,t.i));const g=gp&&gp.get(k);if(g)h+=GAP.repeat(Math.min(g,3))+' ';h+=bad.has(k)?`<${tag}>${esc(t.t)}</${tag.split(' ')[0]}>`:esc(t.t);pos=t.i+t.t.length;});
+    h+=esc(str.slice(pos));const g=gp&&gp.get(arr.length);if(g)h+=' '+GAP.repeat(Math.min(g,3));return h.replace(/'/g,'’');};
+  // Les mots à revoir, avec leur petit mot à apostrophe : « l’école », « aujourd’hui ».
+  const el=x=>x&&!x.p&&x.t.endsWith("'"),miss=[];
+  [...badE].sort((a,b)=>a-b).forEach(k=>{const e=E[k];if(e.p||noRev.has(k))return;const w=(el(e)&&E[k+1]&&!E[k+1].p?e.t+E[k+1].t:el(E[k-1])?E[k-1].t+e.t:e.t).replace(/'/g,'’');if(!miss.includes(w))miss.push(w);});
+  return {ok:badE.size===0&&badT.size===0,flags:f,miss,html:mark(pt,T,badT,'u class="rv"',gaps),model:mark(pe,E,badE,'b')};
+}
+// Le coup de pouce après un premier essai : il dit où regarder, sans donner la réponse.
+const PNAME={'.':'le point','?':'le point d’interrogation','!':'le point d’exclamation','…':'les points de suspension'};
+function hintText(f){const a=[];
+  if(f.missing)a.push(f.missing>1?'Il manque des mots : regarde les cases ▢.':'Il manque un mot : regarde la case ▢.');
+  if(f.spell||f.extra)a.push('Regarde les mots soulignés.');
+  if(f.acc)a.push('Regarde les accents.');
+  if(f.capStart)a.push('La phrase commence par une majuscule.');else if(f.caps)a.push('Regarde les majuscules.');
+  if(f.punctEnd)a.push(`Il manque ${PNAME[f.punctEnd]||'un signe'} à la fin de la phrase.`);else if(f.punct)a.push('Regarde la ponctuation.');
+  return a.slice(0,2).join(' ')||'Regarde bien, puis essaie encore une fois.';}
+
+/* ---------- Sauvegarde sur cet ordinateur ---------- */
+// Rend toujours un état complet et propre : sert au chargement (nouveaux champs) et à l'import.
+function cleanState(d){
+  d=d&&typeof d==='object'&&!Array.isArray(d)?d:{};
+  const str=(v,n,def)=>typeof v==='string'?v.slice(0,n):def;
+  const int=(v,a,b,def)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):def;
+  const date=v=>typeof v==='string'&&!isNaN(Date.parse(v))?v:new Date().toISOString();
+  const used=new Set(),id=(v,p)=>{let x=typeof v==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(v)?v:uid(p);while(used.has(x))x=uid(p);used.add(x);return x;};
+  const arr=v=>Array.isArray(v)?v:[];
+  const row=r=>({exp:str(r.exp,300,''),t1:str(r.t1,300,''),t2:str(r.t2,300,''),r:['ok','half','ko'].includes(r.r)?r.r:'ko',miss:arr(r.miss).filter(x=>typeof x==='string').slice(0,20).map(x=>x.slice(0,60))});
+  const rows=v=>arr(v).filter(r=>r&&typeof r==='object').slice(0,40).map(row);
+  const o={};
+  o.lists=Array.isArray(d.lists)?d.lists.filter(l=>l&&typeof l==='object').slice(0,60).map(l=>({id:id(l.id,'d'),title:str(l.title,60,'').trim()||'Dictée',
+    lines:arr(l.lines).filter(x=>typeof x==='string').map(x=>x.replace(/\s+/g,' ').trim().slice(0,300)).filter(validLine).slice(0,40),created:date(l.created)})).filter(l=>l.lines.length):[EXAMPLE()];
+  o.lists.forEach(l=>used.add(l.id));
+  o.done=arr(d.done).filter(r=>r&&typeof r==='object').slice(0,40).map(r=>({id:id(r.id,'r'),listId:str(r.listId,40,''),title:str(r.title,60,'Dictée'),date:date(r.date),rows:rows(r.rows),
+    review:arr(r.review).filter(x=>typeof x==='string').slice(0,40).map(x=>x.slice(0,60))})).filter(r=>r.rows.length);
+  o.pages=arr(d.pages).filter(p=>p&&typeof p==='object').slice(0,40).map(p=>({id:id(p.id,'p'),title:str(p.title,60,''),text:str(p.text,20000,''),date:date(p.date)}));
+  o.cur=null;
+  if(d.cur&&typeof d.cur==='object'){const l=o.lists.find(x=>x.id===d.cur.listId),i=int(d.cur.i,0,1e3,-1);
+    if(l&&i>=0&&i<l.lines.length){const rs=rows(d.cur.rows);if(rs.length===i)o.cur={listId:l.id,i,attempt:d.cur.attempt===2?2:1,t1:str(d.cur.t1,300,''),miss:arr(d.cur.miss).filter(x=>typeof x==='string').slice(0,20),rows:rs};}}
+  o.pin=typeof d.pin==='string'&&/^\d{4}$/.test(d.pin)?d.pin:'';
+  o.voice=str(d.voice,200,'');
+  o.rate=[0.6,0.8,1].includes(d.rate)?d.rate:0.8;                 // vitesse de la voix
+  o.sayPunct=d.sayPunct!==false;                                   // la voix dit « virgule », « point »…
+  o.strict=d.strict!==false;                                       // dans une phrase, les majuscules et la ponctuation comptent
+  o.size=[0,1,2].includes(d.size)?d.size:1;                        // taille du texte écrit
+  o.spell=d.spell===true;                                          // correcteur du navigateur sur la feuille blanche (désactivé par défaut)
+  o.lastExport=str(d.lastExport,40,'');
+  return o;
+}
+let S={};
+try{const raw=typeof localStorage!=='undefined'&&localStorage.getItem(STORE);if(raw)S=JSON.parse(raw);}catch(e){S={};}
+function ensureFields(){S=cleanState(S);}
+ensureFields();
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+// Code = "DEVOIRS1-" + JSON en base64 (UTF-8). Le fichier .json contient le même JSON en clair.
+const CODE_PREFIX='DEVOIRS1-';
+function exportPayload(){const d=JSON.parse(JSON.stringify(S));delete d.lastExport;return {app:'devoirs-willyam',v:1,date:new Date().toISOString(),data:d};}
+function toB64(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function fromB64(b64){const s=atob(b64),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder().decode(b);}
+const exportCode=()=>CODE_PREFIX+toB64(JSON.stringify(exportPayload()));
+function parseBackup(text){
+  let t=String(text||'').trim(),obj;
+  if(t.startsWith('{'))obj=JSON.parse(t);
+  else{t=t.replace(/\s+/g,'').replace(/^DEVOIRS\d+-/i,'');obj=JSON.parse(fromB64(t));}
+  if(obj&&obj.app==='devoirs-willyam'&&obj.data)obj=obj.data;
+  if(!obj||typeof obj!=='object'||!Array.isArray(obj.lists))throw new Error('format');
+  return cleanState(obj);
+}
+const countsOf=rows=>({ok:rows.filter(r=>r.r==='ok').length,half:rows.filter(r=>r.r==='half').length,ko:rows.filter(r=>r.r==='ko').length});
+
+/* ---------- Voix ---------- */
+function frVoices(){try{return speechSynthesis.getVoices().filter(v=>/^fr([-_]|$)/i.test(v.lang));}catch(e){return [];}}
+function theVoice(){const vs=frVoices();return vs.find(v=>v.voiceURI===S.voice)||vs.find(v=>/^fr[-_]FR/i.test(v.lang)&&/natural|neural|google/i.test(v.name))||vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs[0]||null;}
+function pieces(t){const out=[];String(t).split(/\n+/).forEach(par=>(par.match(/[^.!?…]+[.!?…»]*\s*/g)||[]).forEach(x=>{x=x.trim();while(x.length>200){let k=x.lastIndexOf(' ',200);if(k<1)k=200;out.push(x.slice(0,k));x=x.slice(k).trim();}if(x)out.push(x);}));return out;}
+function speak(t,rate,onend){if(!canSpeak)return;try{speechSynthesis.cancel();const v=theVoice(),ps=onend?pieces(t):[t];if(!ps.length){if(onend)onend();return;}
+  ps.forEach((x,k)=>{const u=new SpeechSynthesisUtterance(x);if(v)u.voice=v;u.lang=v?v.lang:'fr-FR';u.rate=rate||S.rate;if(onend&&k===ps.length-1){u.onend=onend;u.onerror=onend;}speechSynthesis.speak(u);});}catch(e){}}
+function hush(){if(canSpeak)try{speechSynthesis.cancel();}catch(e){}}
+
+/* ---------- Écrans ---------- */
+const $=s=>document.querySelector(s);
+const view=()=>document.getElementById('view');
+let M=null,curView='home',lastField=null,capsOn=false,editId=null,detailId=null,saveT=0;
+function applySize(){document.documentElement.style.setProperty('--fs',SIZES[S.size]);}
+const ACC=['é','è','ê','ë','à','â','ç','ù','û','î','ï','ô','œ'];
+function accentBar(){return `<div class="accents" role="group" aria-label="Lettres avec accent"><button class="btn small acc maj" id="majT" aria-pressed="${capsOn}">MAJ</button>${ACC.map(c=>`<button class="btn small acc" data-c="${c}" aria-label="Écrire ${c}">${capsOn?c.toUpperCase():c}</button>`).join('')}</div>`;}
+function wireAccents(){const bar=$('.accents');if(!bar)return;
+  bar.onmousedown=e=>e.preventDefault();   // le curseur reste dans le texte
+  bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='majT'){capsOn=!capsOn;b.setAttribute('aria-pressed',capsOn);bar.querySelectorAll('[data-c]').forEach(x=>x.textContent=capsOn?x.dataset.c.toUpperCase():x.dataset.c);return;}
+    const fd=lastField&&document.contains(lastField)?lastField:$('#entry');if(!fd||fd.readOnly)return;
+    const ch=capsOn?b.dataset.c.toUpperCase():b.dataset.c,s=fd.selectionStart==null?fd.value.length:fd.selectionStart,e2=fd.selectionEnd==null?s:fd.selectionEnd;
+    fd.value=fd.value.slice(0,s)+ch+fd.value.slice(e2);fd.focus();fd.setSelectionRange(s+ch.length,s+ch.length);fd.dispatchEvent(new Event('input',{bubbles:true}));};}
+function printDoc(html){$('#print').innerHTML=html;window.print();}
+
+function renderHome(){
+  curView='home';hush();M=null;window.scrollTo(0,0);
+  const cur=S.cur&&S.lists.find(l=>l.id===S.cur.listId);
+  view().innerHTML=`<header class="top"><h1>Les devoirs de ${NAME}<small>Ici, tu écris avec le clavier de l’ordinateur.</small></h1><button class="btn small" id="parentBtn">Espace parent</button></header>
+    ${cur?`<button class="resume sticker" id="resume"><b>Reprendre la dictée →</b><span>${esc(cur.title)} · numéro ${S.cur.i+1} sur ${cur.lines.length}</span></button>`:''}
+    <div class="tiles">
+      <button class="tile sticker" id="tDict"><span class="ic d" aria-hidden="true">👂</span><b>Dictée</b><span>L’ordinateur dicte. Tu écris.</span></button>
+      <button class="tile sticker" id="tPage"><span class="ic p" aria-hidden="true">📄</span><b>Feuille blanche</b><span>Tu écris tes devoirs.</span></button>
+    </div>`;
+  $('#parentBtn').onclick=()=>askPin(()=>{editId=null;detailId=null;renderParent();});
+  $('#tDict').onclick=renderDictees;$('#tPage').onclick=renderPages;
+  if(cur)$('#resume').onclick=()=>startDictee(cur.id,true);
+}
+
+/* ---------- Dictée ---------- */
+function renderDictees(){
+  curView='dictees';hush();M=null;window.scrollTo(0,0);
+  const last=id=>S.done.find(r=>r.listId===id),ls=S.lists.slice().sort((a,b)=>(last(a.id)?1:0)-(last(b.id)?1:0));
+  view().innerHTML=`<div class="mtop"><button class="btn small" id="back">← Retour</button></div><h2 class="h">Choisis une dictée</h2>
+    ${canSpeak?'':'<p class="note sticker">Cet ordinateur n’a pas de voix pour dicter. Demande à un adulte de te dicter le texte, et écris sur une feuille blanche.</p>'}
+    ${ls.length?`<div class="list">${ls.map(l=>{const r=last(l.id),c=S.cur&&S.cur.listId===l.id;return `<button class="item sticker" data-id="${esc(l.id)}" ${canSpeak?'':'disabled'}><b>${esc(l.title)}</b><span>${l.lines.length} à écrire${c?` · commencée : tu es au numéro ${S.cur.i+1}`:r?` · faite le ${fdate(r.date)} ✓`:''}</span></button>`;}).join('')}</div>`
+      :'<p class="note sticker">Il n’y a pas encore de dictée. Demande à un adulte d’en préparer une dans l’espace parent.</p>'}`;
+  $('#back').onclick=renderHome;
+  view().querySelectorAll('.item').forEach(b=>b.onclick=()=>startDictee(b.dataset.id,!!(S.cur&&S.cur.listId===b.dataset.id)));
+}
+function startDictee(id,resume){
+  const l=S.lists.find(x=>x.id===id);if(!l)return renderDictees();
+  if(!(resume&&S.cur&&S.cur.listId===id))S.cur={listId:id,i:0,attempt:1,t1:'',miss:[],rows:[]};
+  save();M={l,items:l.lines.map(parseLine),slow:false,locked:false};renderItem();
+}
+function feedback(html,cls){const f=$('#fb');f.className='fb show '+cls;f.innerHTML=html;f.scrollIntoView({block:'nearest'});}
+function sayPart(k){const it=M.items[S.cur.i],rate=M.slow?S.rate*.7:S.rate;
+  if(k==null)speak(spoken(it.text,S.sayPunct)+(it.hint?`. Comme dans : ${prep(it.hint)}.`:''),rate);else speak(spoken(M.ch[k],S.sayPunct),rate);
+  const e=$('#entry');if(e&&!e.readOnly)e.focus();}
+function renderItem(){
+  curView='play';window.scrollTo(0,0);
+  const c=S.cur,it=M.items[c.i],kind=kindOf(it.text),ch=chunks(it.text);M.locked=false;M.ch=ch;
+  const attrs='class="typed" id="entry" lang="fr" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Écris ici"';
+  view().innerHTML=`<div class="mtop"><button class="btn small" id="quit">✕ Arrêter</button>
+      <div class="dots" aria-label="Numéro ${c.i+1} sur ${M.items.length}">${M.items.map((_,k)=>`<span class="dot ${(c.rows[k]||{}).r||''} ${k===c.i?'cur':''}"></span>`).join('')}</div><span></span></div>
+    <div class="level-name"><span>Dictée · ${esc(M.l.title)}</span><span class="qn">Numéro ${c.i+1} sur ${M.items.length}</span></div>
+    <div class="qcard sticker"><div class="prompt">${kind==='phrase'?'Écoute, puis écris la phrase.':'Écoute, puis écris.'}</div>
+      <div class="listen"><button class="btn main" id="hear">🔊 ${ch.length>1?'Toute la phrase':'Écouter'}</button>
+        ${ch.length>1?ch.map((_,k)=>`<button class="btn" data-ch="${k}" aria-label="Écouter le morceau ${k+1}">🔊 Morceau ${k+1}</button>`).join(''):''}
+        <button class="btn" id="slow" aria-pressed="${M.slow}">🐢 Lentement</button></div>
+      ${kind==='phrase'?`<textarea ${attrs} rows="3"></textarea>`:`<input type="text" ${attrs}>`}
+      ${accentBar()}
+      <div class="row end"><span class="hint2">Tu peux réécouter autant de fois que tu veux.<br>Majuscule : touche ⇧ et la lettre. Valider : touche Entrée ↵.</span><button class="btn go" id="valid">Valider ✓</button></div>
+    </div><div class="fb" id="fb" aria-live="polite"></div>`;
+  const e=$('#entry');
+  $('#quit').onclick=()=>{hush();save();renderDictees();};
+  $('#hear').onclick=()=>sayPart(null);
+  view().querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>sayPart(+b.dataset.ch));
+  $('#slow').onclick=ev=>{M.slow=!M.slow;ev.currentTarget.setAttribute('aria-pressed',M.slow);e.focus();};
+  $('#valid').onclick=()=>validate();
+  e.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();validate();}};
+  wireAccents();
+  if(c.attempt===2&&c.t1){e.value=c.t1;showTry(compare(it.text,c.t1,kind,S.strict),false);}
+  e.focus();sayPart(null);
+}
+function showTry(res,same){
+  feedback(`<b>${same?'Tu n’as rien changé.':'Pas encore.'}</b> ${same?'Corrige dans la case, puis touche « Valider ».':hintText(res.flags)}<span class="lbl">Ton premier essai :</span><div class="mine">${res.html}</div><button class="btn small" id="show">Je ne trouve pas : montre-moi</button>`,'try');
+  $('#show').onclick=()=>validate(true);
+}
+// Enregistre la ligne et avance tout de suite dans la sauvegarde : rien n'est perdu si la page se ferme.
+function record(r,typed,res){
+  const c=S.cur,it=M.items[c.i],miss=c.miss.slice();res.miss.forEach(w=>{if(!miss.includes(w))miss.push(w);});
+  c.rows[c.i]={exp:it.text,t1:c.attempt===1?typed:c.t1,t2:c.attempt===1?'':typed,r,miss};
+  const d=view().querySelectorAll('.dot')[c.i];if(d)d.classList.add(r);
+  c.i++;c.attempt=1;c.t1='';c.miss=[];
+  if(c.i>=M.items.length){const review=[];c.rows.forEach(x=>x.miss.forEach(w=>{if(!review.includes(w))review.push(w);}));
+    M.end={id:uid('r'),listId:M.l.id,title:M.l.title,date:new Date().toISOString(),rows:c.rows,review:review.slice(0,40)};
+    S.done.unshift(M.end);S.done=S.done.slice(0,40);S.cur=null;}
+  save();
+}
+function goNext(){if(!M)return;if(M.end)renderResult(M.end);else renderItem();}
+function validate(force){
+  if(!M||M.locked||curView!=='play')return;
+  const c=S.cur,it=M.items[c.i],e=$('#entry'),typed=(e.value.replace(/\s+/g,' ').trim()||(force===true?c.t1:'')).slice(0,300);
+  if(!typed){feedback('Écris d’abord dans la case. Puis touche « Valider ».','try');e.focus();return;}
+  const res=compare(it.text,typed,kindOf(it.text),S.strict);
+  if(res.ok){M.locked=true;hush();e.readOnly=true;record(c.attempt===1?'ok':'half',typed,res);feedback(`<b>${pick(PRAISE)}</b>`,'ok');
+    const at=M;setTimeout(()=>{if(curView==='play'&&M===at&&M.locked)goNext();},1200);}
+  else if(c.attempt===1){c.attempt=2;c.t1=typed;c.miss=res.miss;save();showTry(res,false);e.focus();}
+  else if(force!==true&&typed===c.t1){showTry(res,true);e.focus();}   // deux appuis trop rapides : l'essai n'est pas compté
+  else{M.locked=true;hush();e.readOnly=true;e.style.background='#eef2f5';record('ko',typed,res);
+    feedback(`<b>Tu as bien cherché.</b> Voici la bonne écriture :<div class="model">${res.model}</div><span class="lbl">Ce que tu as écrit :</span><div class="mine">${res.html}</div><button class="btn go" id="cont">Continuer →</button>`,'ko');
+    $('#cont').onclick=goNext;$('#cont').focus();}
+}
+function renderResult(res){
+  curView='result';hush();M=null;window.scrollTo(0,0);
+  const n=countsOf(res.rows);
+  view().innerHTML=`<div class="result sticker"><h2>Dictée terminée !</h2><p style="margin:0;font-size:21px">Tu as écrit jusqu’au bout. Bravo pour ton effort.</p>
+    <div class="counts">${n.ok?`<div class="count ok"><b>${n.ok}</b>juste${n.ok>1?'s':''} du premier coup</div>`:''}${n.half?`<div class="count half"><b>${n.half}</b>corrigé${n.half>1?'s':''} par toi</div>`:''}${n.ko?`<div class="count ko"><b>${n.ko}</b>à revoir</div>`:''}</div>
+    ${res.review.length?`<p class="hint2" style="font-size:18px">Les mots à revoir. Regarde bien comment ils s’écrivent :</p><div class="words">${res.review.map(w=>`<span class="word">${esc(w)}</span>`).join('')}</div>`:'<p style="margin:0;font-size:19px">Aucun mot à revoir.</p>'}
+    <p class="hint2" style="font-size:18px">Montre ton résultat à un adulte.</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="prt">Imprimer ma dictée</button><button class="btn go" id="home">Retour →</button></div></div>`;
+  $('#prt').onclick=()=>printResult(res);$('#home').onclick=renderHome;$('#home').focus();
+}
+function printResult(res){
+  const n=countsOf(res.rows);
+  printDoc(`<h1>Dictée : ${esc(res.title)}</h1><p class="meta">${NAME} — ${new Date(res.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} — écrite au clavier</p>
+    <ol>${res.rows.map(r=>`<li><span class="txt">${esc(r.t2||r.t1)}</span>${r.t2?`<small>Premier essai : ${esc(r.t1)}</small>`:''}${r.r==='ko'?`<small>Il fallait écrire : ${esc(r.exp)}</small>`:''}</li>`).join('')}</ol>
+    <p class="meta">${n.ok} du premier coup, ${n.half} après correction par l’enfant, ${n.ko} à revoir.${res.review.length?' Mots à revoir : '+esc(res.review.join(', '))+'.':''}</p>`);
+}
+
+/* ---------- Feuille blanche ---------- */
+function renderPages(){
+  curView='pages';hush();window.scrollTo(0,0);
+  view().innerHTML=`<div class="mtop"><button class="btn small" id="back">← Retour</button><button class="btn go" id="newP">+ Nouvelle feuille</button></div><h2 class="h">Mes feuilles</h2>
+    <p class="hint2" id="pMsg" aria-live="polite" style="margin-bottom:10px"></p>
+    ${S.pages.length?`<div class="list">${S.pages.map(p=>{const t=p.text.replace(/\s+/g,' ').trim();return `<button class="item sticker" data-id="${esc(p.id)}"><b>${esc(p.title||'Sans titre')}</b><span>${fdate(p.date)} · ${t?esc(t.slice(0,70))+(t.length>70?'…':''):'feuille vide'}</span></button>`;}).join('')}</div>`
+      :'<p class="note sticker">Tu n’as pas encore de feuille. Touche « Nouvelle feuille » pour commencer.</p>'}`;
+  $('#back').onclick=renderHome;
+  $('#newP').onclick=()=>{if(S.pages.length>=40){$('#pMsg').textContent='Tu as déjà 40 feuilles. Efface une vieille feuille pour en créer une nouvelle.';return;}
+    const p={id:uid('p'),title:'Feuille du '+fdate(new Date()),text:'',date:new Date().toISOString()};S.pages.unshift(p);save();renderEditor(p.id);};
+  view().querySelectorAll('.item').forEach(b=>b.onclick=()=>renderEditor(b.dataset.id));
+}
+function renderEditor(id){
+  const p=S.pages.find(x=>x.id===id);if(!p)return renderPages();
+  curView='editor';hush();window.scrollTo(0,0);let armed=false,reading=false;
+  view().innerHTML=`<div class="mtop"><button class="btn small" id="back">← Mes feuilles</button><span class="saved" id="saved" aria-live="polite">Enregistré ✓</span></div>
+    <div class="qcard sticker" style="margin-top:14px"><input class="ttl" id="ttl" value="${esc(p.title)}" maxlength="60" aria-label="Titre de la feuille" spellcheck="false" autocomplete="off">
+      <textarea class="typed big" id="entry" lang="fr" spellcheck="${S.spell}" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Écris ici" placeholder="Écris ici.">${esc(p.text)}</textarea>
+      ${accentBar()}
+      <div class="row">${canSpeak?'<button class="btn small" id="read">🔊 Relire à voix haute</button>':''}<button class="btn small" id="prt">Imprimer</button><button class="btn small" id="dl">Enregistrer un fichier</button><button class="btn small" id="del">Effacer la feuille</button></div>
+      <p class="hint2">Tout ce que tu écris est enregistré tout seul sur cet ordinateur.</p></div>`;
+  const e=$('#entry'),ttl=$('#ttl'),sv=$('#saved');
+  const store=()=>{p.text=e.value.slice(0,20000);p.title=ttl.value.slice(0,60);p.date=new Date().toISOString();sv.textContent='…';clearTimeout(saveT);saveT=setTimeout(()=>{save();if(document.contains(sv))sv.textContent='Enregistré ✓';},400);};
+  e.oninput=store;ttl.oninput=store;
+  $('#back').onclick=()=>{clearTimeout(saveT);save();renderPages();};
+  if(canSpeak)$('#read').onclick=ev=>{const b=ev.currentTarget;if(reading){hush();reading=false;b.textContent='🔊 Relire à voix haute';return;}
+    if(!e.value.trim())return;reading=true;b.textContent='⏹ Arrêter la voix';speak(prep(e.value),S.rate,()=>{reading=false;if(document.contains(b))b.textContent='🔊 Relire à voix haute';});};
+  $('#prt').onclick=()=>printDoc(`<h1>${esc(p.title||'Sans titre')}</h1><p class="meta">${NAME} — ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p><div class="txt">${esc(e.value)}</div>`);
+  $('#dl').onclick=()=>{const name=(p.title||'feuille').replace(/[^\wÀ-ÿ -]+/g,'').trim().replace(/\s+/g,'-')||'feuille',a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([p.title+'\n\n'+e.value],{type:'text/plain;charset=utf-8'}));a.download=name+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);};
+  $('#del').onclick=ev=>{if(!armed){armed=true;ev.currentTarget.textContent='Sûr ? Touche encore pour effacer';ev.currentTarget.style.background='var(--bad-soft)';return;}
+    clearTimeout(saveT);S.pages=S.pages.filter(x=>x.id!==id);save();renderPages();};
+  wireAccents();e.focus();e.setSelectionRange(e.value.length,e.value.length);
+}
+
+/* ---------- Espace parent ---------- */
+function askPin(fn){
+  if(!S.pin){fn();return;}
+  const layer=document.getElementById('layer');let v='';
+  layer.innerHTML=`<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="pinT"><div class="pinbox sticker"><h2 id="pinT">Code parent</h2><div class="pindots" id="pd">${'<span></span>'.repeat(4)}</div><p class="hint2" id="pinErr" aria-live="polite">Tape le code à 4 chiffres.</p>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn" data-p="${n}">${n}</button>`).join('')}<button class="btn" data-p="x" aria-label="Annuler">✕</button><button class="btn" data-p="0">0</button><button class="btn" data-p="del" aria-label="Effacer">⌫</button></div></div></div>`;
+  const draw=()=>layer.querySelectorAll('#pd span').forEach((s,i)=>s.classList.toggle('f',i<v.length));
+  layer.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;
+    if(k==='x'){layer.innerHTML='';return;}
+    if(k==='del'){v=v.slice(0,-1);draw();return;}
+    if(v.length<4)v+=k;draw();
+    if(v.length===4){if(v===S.pin){layer.innerHTML='';fn();}else{v='';draw();document.getElementById('pinErr').textContent='Code incorrect, réessaie.';}}});
+}
+function fillVoices(){const sel=$('#voiceSel');if(!sel)return;const vs=frVoices();
+  sel.innerHTML=`<option value="">Voix : choix automatique</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.voice?'selected':''}>${esc(v.name)}</option>`).join('');
+  const m=$('#voiceMsg');if(m&&canSpeak)m.textContent=vs.length?'':'Aucune voix française trouvée pour le moment. Si la dictée reste muette, ajoute une voix française dans les réglages de l’ordinateur, ou utilise Chrome ou Edge.';}
+function renderParent(){
+  curView='parent';hush();M=null;
+  const ed=editId==='new'?{title:'',lines:[]}:S.lists.find(l=>l.id===editId);
+  const resHtml=S.done.slice(0,8).map(r=>{const n=countsOf(r.rows);return `<div class="res"><div><b>${esc(r.title)}</b> · ${fdate(r.date)}<br><span class="hint2">${n.ok} du premier coup · ${n.half} corrigé${n.half>1?'s':''} seul · ${n.ko} montré${n.ko>1?'s':''}${r.review.length?`<br>À revoir : ${esc(r.review.join(', '))}`:''}</span></div>
+      <div class="row"><button class="btn small" data-detail="${esc(r.id)}">${detailId===r.id?'Cacher le détail':'Voir le détail'}</button>${r.review.length?`<button class="btn small" data-rev="${esc(r.id)}">Préparer une dictée avec ces mots</button>`:''}<button class="btn small" data-prt="${esc(r.id)}">Imprimer</button></div>
+      ${detailId===r.id?`<table class="det"><tr><th>À écrire</th><th>Premier essai</th><th>Deuxième essai</th></tr>${r.rows.map(x=>`<tr><td>${esc(x.exp)}</td><td>${esc(x.t1)}${x.r==='ok'?' ✓':''}</td><td>${x.t2?esc(x.t2)+(x.r==='half'?' ✓':''):'—'}</td></tr>`).join('')}</table>`:''}</div>`;}).join('');
+  view().innerHTML=`<div class="mtop"><button class="btn small" id="back">← Retour</button></div><div class="parent sticker"><h2>Espace parent</h2>
+    <h3 style="border:0;padding:0;margin:0">Dictées</h3>
+    <p class="hint2">Écris ici les mots ou les phrases de la semaine. La voix de l’ordinateur les dicte à ${NAME}, un par un.</p>
+    <div class="plist">${S.lists.map(l=>`<div class="pl"><div><b>${esc(l.title)}</b><span class="hint2"> · ${l.lines.length} ligne${l.lines.length>1?'s':''}</span></div><div class="row"><button class="btn small" data-edit="${esc(l.id)}">Modifier</button><button class="btn small" data-del="${esc(l.id)}">Supprimer</button></div></div>`).join('')||'<p class="hint2">Aucune dictée pour le moment.</p>'}</div>
+    ${ed?`<div class="form"><label for="lt">Titre</label><input id="lt" value="${esc(ed.title)}" maxlength="60" placeholder="Dictée du lundi" autocomplete="off">
+      <label for="lx">Texte : une ligne par mot ou par phrase</label><textarea id="lx" rows="8" spellcheck="true" placeholder="une maison&#10;son (son chat)&#10;Le chat dort sur le canapé.">${esc(ed.lines.join('\n'))}</textarea>
+      <p class="hint2">Une phrase longue est dictée par petits morceaux (4 mots environ). Pour un mot qui s’entend comme un autre, ajoute un exemple entre parenthèses, comme « son (son chat) » : la voix dit l’exemple, mais il n’est pas à écrire. 40 lignes au plus.</p>
+      <div class="row"><button class="btn go small" id="lSave">Enregistrer la dictée</button>${canSpeak?'<button class="btn small" id="lTest">Écouter la première ligne</button>':''}<button class="btn small" id="lCancel">Annuler</button></div><p class="hint2" id="lMsg" aria-live="polite"></p></div>`
+      :'<div class="row"><button class="btn go small" id="newL">+ Préparer une dictée</button></div>'}
+    <h3>Résultats</h3>
+    ${resHtml?`<div class="plist">${resHtml}</div><div class="row"><button class="btn small" id="rstR">Effacer les résultats</button></div>`:'<p class="hint2">Aucune dictée faite pour le moment.</p>'}
+    <h3>Voix</h3>
+    <p class="hint2">La voix est celle de l’ordinateur : elle change d’un ordinateur à l’autre. Choisis celle qui te semble la plus claire. La vitesse lente aide à écrire sans se presser.</p>
+    <div class="pinrow"><select id="voiceSel" aria-label="Voix"></select><select id="rateSel" aria-label="Vitesse de la voix">${[[0.6,'Vitesse : lente'],[0.8,'Vitesse : normale'],[1,'Vitesse : rapide']].map(([v,t])=>`<option value="${v}" ${S.rate===v?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="row"><button class="btn small" id="punctT">${S.sayPunct?'La voix dit la ponctuation : oui ✓':'La voix dit la ponctuation : non'}</button>${canSpeak?'<button class="btn small" id="vTest">Écouter un essai</button>':''}</div>
+    <p class="hint2" id="voiceMsg" aria-live="polite">${canSpeak?'':'Ce navigateur n’a pas de voix. La dictée ne peut pas marcher ici : utilise Chrome ou Edge.'}</p>
+    <h3>Correction</h3>
+    <p class="hint2">Après un premier essai, les mots à regarder sont soulignés, sans donner la réponse. Après un deuxième essai, la bonne écriture est montrée. Il n’y a ni note, ni chronomètre.</p>
+    <div class="row"><button class="btn small" id="strictT">${S.strict?'Majuscules et ponctuation des phrases : comptent ✓':'Majuscules et ponctuation des phrases : ne comptent pas'}</button></div>
+    <h3>Confort</h3>
+    <div class="pinrow"><select id="sizeSel" aria-label="Taille du texte">${['Texte écrit : normal','Texte écrit : grand','Texte écrit : très grand'].map((t,k)=>`<option value="${k}" ${S.size===k?'selected':''}>${t}</option>`).join('')}</select></div>
+    <p class="hint2">Dans la dictée, le correcteur du navigateur est toujours coupé : aucun mot n’est souligné en rouge pendant qu’il écrit. Sur la feuille blanche, tu peux l’activer.</p>
+    <div class="row"><button class="btn small" id="spellT">${S.spell?'Correcteur sur la feuille blanche : activé ✓':'Correcteur sur la feuille blanche : désactivé'}</button></div>
+    <h3>Code parent</h3>
+    <p class="hint2">${S.pin?'Le code protège cet espace : les textes des dictées y sont écrits.':'Optionnel : avec un code à 4 chiffres, il ne peut pas ouvrir cet espace et lire les dictées à l’avance.'}</p>
+    <div class="pinrow"><input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Nouveau code à 4 chiffres"><button class="btn small" id="pinSave">${S.pin?'Changer le code':'Enregistrer le code'}</button>${S.pin?'<button class="btn small" id="pinDel">Supprimer le code</button>':''}</div>
+    <p class="hint2" id="pinMsg" aria-live="polite"></p>
+    <h3>Sauvegarde</h3>
+    <p class="hint2">Les dictées, les résultats et les feuilles restent sur cet ordinateur, dans ce navigateur. Rien n’est envoyé sur Internet. Fais une sauvegarde de temps en temps, ou pour changer d’ordinateur.</p>
+    <p class="hint2"><b>Dernière sauvegarde :</b> ${S.lastExport?new Date(S.lastExport).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'jamais'}</p>
+    <div class="row"><button class="btn small" id="expCopy">Copier le code</button><button class="btn small" id="expFile">Enregistrer un fichier</button></div>
+    <textarea class="savebox" id="expOut" rows="3" readonly hidden aria-label="Code de sauvegarde"></textarea>
+    <textarea class="savebox" id="impIn" rows="3" placeholder="Pour importer : colle le code ici" aria-label="Code à importer"></textarea>
+    <div class="row"><button class="btn small" id="impBtn">Importer le code</button><button class="btn small" id="impFile">Importer un fichier</button><input type="file" id="impPick" accept=".json,.txt,application/json,text/plain" hidden></div>
+    <div class="hint2" id="saveMsg" aria-live="polite"></div>
+    <h3>Aide</h3>
+    <ul>
+      <li>Pourquoi pas un traitement de texte ? Ici, rien n’est souligné en rouge et rien n’est corrigé tout seul : c’est une vraie dictée. La voix répète autant de fois qu’il veut, et une phrase se réécoute morceau par morceau.</li>
+      <li>La correction est douce : « Pas encore », puis les mots à regarder. Jamais de note. À la fin, il voit les mots à revoir, bien écrits.</li>
+      <li>Il peut s’arrêter au milieu d’une dictée : le bouton « Reprendre la dictée » l’attend sur l’accueil.</li>
+      <li>Feuille blanche : pour les autres devoirs, ou pour une dictée que tu dictes toi-même. « Relire à voix haute » l’aide à entendre ses oublis. « Imprimer » donne une feuille propre pour le cahier.</li>
+      <li>Les lettres avec accent sont sous la case. Le bouton MAJ les met en majuscules.</li>
+      <li>Sur l’ordinateur, dans Chrome ou Edge, le menu du navigateur propose « Installer » : cela met une icône sur le bureau, et la page s’ouvre sans onglets.</li>
+      <li>Pour l’encourager, tu peux lui donner des étoiles bonus dans le jeu <a href="https://will3y.github.io/willyam/" target="_blank" rel="noopener">Les missions de ${NAME}</a> (espace parent du jeu).</li>
+    </ul></div>`;
+  $('#back').onclick=renderHome;
+  fillVoices();
+  // Dictées
+  view().querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editId=b.dataset.edit;renderParent();const f=$('.form');if(f)f.scrollIntoView({block:'center'});});
+  view().querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Sûr ? Touche encore';b.style.background='var(--bad-soft)';return;}
+    S.lists=S.lists.filter(l=>l.id!==b.dataset.del);if(S.cur&&S.cur.listId===b.dataset.del)S.cur=null;if(editId===b.dataset.del)editId=null;save();renderParent();});
+  if($('#newL'))$('#newL').onclick=()=>{editId='new';renderParent();$('#lt').focus();};
+  if(ed){
+    const lines=()=>$('#lx').value.split('\n').map(x=>x.replace(/\s+/g,' ').trim().slice(0,300)).filter(validLine).slice(0,40);
+    $('#lCancel').onclick=()=>{editId=null;renderParent();};
+    if($('#lTest'))$('#lTest').onclick=()=>{const ls=lines();if(!ls.length){$('#lMsg').textContent='Écris d’abord un mot ou une phrase.';return;}const it=parseLine(ls[0]);speak(spoken(it.text,S.sayPunct)+(it.hint?`. Comme dans : ${prep(it.hint)}.`:''));};
+    $('#lSave').onclick=()=>{const ls=lines();if(!ls.length){$('#lMsg').textContent='Écris au moins un mot ou une phrase.';return;}
+      if(editId==='new'&&S.lists.length>=60){$('#lMsg').textContent='Il y a déjà 60 dictées. Supprime une vieille dictée d’abord.';return;}
+      const title=$('#lt').value.trim().slice(0,60)||'Dictée du '+fdate(new Date());
+      if(editId==='new')S.lists.unshift({id:uid('d'),title,lines:ls,created:new Date().toISOString()});
+      else{const l=S.lists.find(x=>x.id===editId);l.title=title;l.lines=ls;if(S.cur&&S.cur.listId===l.id)S.cur=null;}
+      editId=null;save();renderParent();};
+  }
+  // Résultats
+  view().querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>{detailId=detailId===b.dataset.detail?null:b.dataset.detail;const y=window.scrollY;renderParent();window.scrollTo(0,y);});
+  view().querySelectorAll('[data-prt]').forEach(b=>b.onclick=()=>{const r=S.done.find(x=>x.id===b.dataset.prt);if(r)printResult(r);});
+  view().querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const r=S.done.find(x=>x.id===b.dataset.rev);if(!r||S.lists.length>=60)return;
+    S.lists.unshift({id:uid('d'),title:('Mots à revoir · '+r.title).slice(0,60),lines:r.review.slice(0,40),created:new Date().toISOString()});save();renderParent();});
+  if($('#rstR'))$('#rstR').onclick=e=>{if(!e.currentTarget.dataset.armed){e.currentTarget.dataset.armed='1';e.currentTarget.textContent='Sûr ? Touche encore pour effacer les résultats';e.currentTarget.style.background='var(--bad-soft)';return;}
+    S.done=[];S.cur=null;detailId=null;save();renderParent();};
+  // Réglages : enregistrés tout de suite
+  $('#voiceSel').onchange=e=>{S.voice=e.target.value;save();};
+  $('#rateSel').onchange=e=>{S.rate=+e.target.value;save();};
+  $('#punctT').onclick=()=>{S.sayPunct=!S.sayPunct;save();const y=window.scrollY;renderParent();window.scrollTo(0,y);};
+  if($('#vTest'))$('#vTest').onclick=()=>speak(spoken('Bonjour '+NAME+'. Le chat dort, puis il mange.',S.sayPunct));
+  $('#strictT').onclick=()=>{S.strict=!S.strict;save();const y=window.scrollY;renderParent();window.scrollTo(0,y);};
+  $('#sizeSel').onchange=e=>{S.size=+e.target.value;save();applySize();};
+  $('#spellT').onclick=()=>{S.spell=!S.spell;save();const y=window.scrollY;renderParent();window.scrollTo(0,y);};
+  // Code parent
+  const pinMsg=t=>{$('#pinMsg').textContent=t;};
+  $('#pinSave').onclick=()=>{const v=$('#pinIn').value;if(!/^\d{4}$/.test(v)){pinMsg('Le code doit avoir 4 chiffres.');return;}S.pin=v;save();renderParent();$('#pinMsg').textContent='Code enregistré ✓';};
+  if($('#pinDel'))$('#pinDel').onclick=()=>{S.pin='';save();renderParent();$('#pinMsg').textContent='Code supprimé.';};
+  // Sauvegarde
+  const msg=h=>{$('#saveMsg').innerHTML=h;},stamp=()=>{S.lastExport=new Date().toISOString();save();};
+  $('#expCopy').onclick=async()=>{const code=exportCode(),out=$('#expOut');out.hidden=false;out.value=code;stamp();
+    try{await navigator.clipboard.writeText(code);msg('Code copié ✓ Colle-le dans un message ou dans une note.');}catch(e){out.focus();out.select();msg('Le code est dans la case : copie-le.');}};
+  $('#expFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(exportPayload())],{type:'application/json'}));a.download='devoirs-willyam-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);stamp();msg('Fichier de sauvegarde enregistré ✓');};
+  const tryImport=text=>{let d;try{d=parseBackup(text);}catch(e){msg('Ce code ou ce fichier n’est pas une sauvegarde valide.');return;}
+    msg(`<p style="margin:0 0 8px">Sauvegarde trouvée : <b>${d.lists.length}</b> dictée${d.lists.length>1?'s':''}, <b>${d.done.length}</b> résultat${d.done.length>1?'s':''}, <b>${d.pages.length}</b> feuille${d.pages.length>1?'s':''}.<br>Elle va <b>remplacer</b> ce qui est sur cet ordinateur.</p><button class="btn small" id="impOk" style="background:var(--bad-soft)">Oui, remplacer</button> <button class="btn small" id="impNo">Annuler</button>`);
+    $('#impNo').onclick=()=>msg('');
+    $('#impOk').onclick=()=>{S=Object.assign(d,{lastExport:S.lastExport});ensureFields();applySize();save();editId=null;detailId=null;renderParent();$('#saveMsg').textContent='Sauvegarde importée ✓';};};
+  $('#impBtn').onclick=()=>{const v=$('#impIn').value;if(!v.trim()){msg('Colle d’abord un code dans la case.');return;}tryImport(v);};
+  $('#impFile').onclick=()=>$('#impPick').click();
+  $('#impPick').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>tryImport(r.result);r.onerror=()=>msg('Impossible de lire ce fichier.');r.readAsText(fl);e.target.value='';};
+}
+
+if(typeof document!=='undefined'&&document.getElementById('view')){
+  applySize();
+  document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('.typed,.ttl'))lastField=e.target;});
+  if(canSpeak)try{speechSynthesis.onvoiceschanged=fillVoices;}catch(e){}
+  renderHome();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
+  window.addEventListener('pagehide',save);
+  // Hors ligne (version en ligne seulement : pas de service worker en double-clic / file://).
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
