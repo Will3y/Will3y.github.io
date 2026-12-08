@@ -16,8 +16,26 @@ Le jeu n’a ni bruitage ni musique, et rien ne clignote.
 - Hors ligne : `index.html` s'ouvre aussi en double-clic, sans rien d'autre.
 - Sur iPhone : Safari → Partager → « Sur l'écran d'accueil ». Ensuite l'icône marche sans Internet (grâce à `sw.js`).
 
+## Les devoirs de Willyam (sur ordinateur)
+
+`devoirs/index.html` est un espace à part pour écrire au clavier, en un seul fichier lui aussi.
+
+- **Dictée** : un adulte prépare les mots ou les phrases dans l’espace parent (une ligne par mot ou par phrase). La voix de l’ordinateur dicte, un par un. Une phrase longue se réécoute morceau par morceau. Rien n’est souligné en rouge et rien n’est corrigé tout seul.
+- Correction douce : après un premier essai, les mots à regarder sont soulignés, sans donner la réponse. Après un deuxième essai (ou avec le bouton « montre-moi »), la bonne écriture est montrée. Ni note, ni chronomètre. À la fin : les mots à revoir, et une feuille à imprimer.
+- Il peut s’arrêter au milieu : la dictée en cours l’attend sur l’accueil.
+- **Feuille blanche** : pour les autres devoirs. Le texte est enregistré tout seul, se relit à voix haute, s’imprime avec le prénom et la date.
+- Espace parent : dictées, résultats, voix (choix, vitesse, ponctuation dite ou non), correction (majuscules et ponctuation comptées ou non), taille du texte, code parent, sauvegarde (code `DEVOIRS1-…` ou fichier).
+
+- En ligne : https://will3y.github.io/willyam/devoirs/
+- Hors ligne : `devoirs/index.html` s'ouvre aussi en double-clic. La voix est celle de l’ordinateur (synthèse vocale du navigateur, en français).
+- Sur PC : dans Chrome ou Edge, le menu propose « Installer » pour avoir une icône sur le bureau.
+- Les données restent sur l’ordinateur (localStorage, clé `willyam-devoirs-v1`), séparées de celles du jeu.
+
+## Fichiers
+
 Fichiers en plus de `index.html` (utiles seulement pour la version en ligne) :
 `manifest.webmanifest` (nom et icône sur l'écran d'accueil), `sw.js` (hors ligne), `img/` (icônes).
+Le dossier `devoirs/` a aussi son `manifest.webmanifest` et ses icônes ; il partage `sw.js` avec le jeu.
 
 La progression reste sur chaque appareil (localStorage). Pour la transférer :
 Espace parent → Sauvegarde → « Copier le code » ou « Enregistrer un fichier », puis « Importer » sur l'autre appareil.
