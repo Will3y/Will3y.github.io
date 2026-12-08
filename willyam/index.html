@@ -115,6 +115,10 @@ mark{background:var(--accent-soft);color:inherit;border-bottom:4px solid var(--a
 .choice{min-height:72px;font-size:30px}
 .answers.list .choice{font-size:21px;justify-content:flex-start;text-align:left;font-family:var(--body);font-weight:700;min-height:60px}
 .answers.chips .choice{font-size:24px;min-height:58px;padding:8px 16px}
+.answers .choice{transition:opacity .2s,transform .08s,box-shadow .08s}
+.answers.seq{pointer-events:none}
+.answers.seq .choice{opacity:0}
+.answers.seq .choice.in{opacity:1}
 .choice.right{background:var(--ok);color:#fff}
 .choice.wrong{background:#edf0f2;border-color:#9aa5af;color:#6f7a85;box-shadow:0 2px 0 #9aa5af}
 .choice.reveal{background:var(--ok-soft);border-color:var(--ok)}
@@ -1638,6 +1642,7 @@ function speak(t,lang,queue){if(!canSpeak)return;try{if(!queue)speechSynthesis.c
 // Prononce de l'anglais avec la voix anglaise de l'appareil. « queue » : à la suite de ce qui est en train d'être dit.
 const speakEn=(t,queue)=>speak(String(t).replace(/’/g,"'"),'en-GB',queue);
 
+const SEQ_MS=260,FAST_MS=2500;   // un choix toutes les 260 ms ; « très vite » = moins de 2,5 s après l'affichage du dernier choix
 function renderQuestion(){
   curView='mission';const q=M.qs[M.i];
   let ans='';
@@ -1664,6 +1669,12 @@ function renderQuestion(){
   if(q.auto&&q.en)speakEn(q.en);
   if(q.type==='choice')view().querySelectorAll('.choice').forEach(b=>b.onclick=()=>answer(b.dataset.v,b));
   else view().querySelectorAll('#pad .btn').forEach(b=>b.onclick=()=>key(b.dataset.k));
+  // Contre la précipitation : les choix apparaissent un par un, et on ne peut répondre qu'une fois tout affiché.
+  // Aucun chrono n'est montré et la vitesse ne change jamais le score. Les mots à toucher dans une phrase s'affichent d'un coup.
+  const tk=M.tk=(M.tk||0)+1,seq=q.type==='choice'&&!q.chips,box=$('#answers'),bs=seq?[...box.querySelectorAll('.choice')]:[];
+  M.ready=!seq;M.t0=Date.now();
+  if(seq){box.classList.add('seq');bs.forEach((b,k)=>setTimeout(()=>{if(M&&M.tk===tk)b.classList.add('in');},k*SEQ_MS));
+    setTimeout(()=>{if(M&&M.tk===tk){M.ready=true;M.t0=Date.now();box.classList.remove('seq');}},bs.length*SEQ_MS);}
 }
 function key(k){
   if(!M||M.locked)return;
@@ -1678,7 +1689,7 @@ function feedback(html,kind,cont){
   f.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'});
 }
 function answer(v,btn){
-  if(M.locked)return;const q=M.qs[M.i];const ok=String(v).trim()===String(q.answer);
+  if(M.locked||!M.ready)return;const q=M.qs[M.i];const ok=String(v).trim()===String(q.answer),fast=q.type==='choice'&&!q.chips&&Date.now()-M.t0<FAST_MS;
   if(ok){
     M.locked=true;M.points+=M.attempt===1?2:1;M.results[M.i]=M.attempt===1?'ok':'half';
     if(btn)btn.classList.add('right');else $('#entry').style.background='var(--ok-soft)';
@@ -1686,7 +1697,7 @@ function answer(v,btn){
   }else if(M.attempt===1){
     M.attempt=2;if(btn){btn.classList.add('wrong');btn.disabled=true;}
     else{M.entry='';key('');}
-    feedback(`<b>Pas encore.</b> ${q.hint||'Regarde bien, puis essaie encore une fois.'}`,'try',false);   // hint : un coup de pouce propre à la question
+    feedback(`<b>Pas encore.</b> ${fast?'Regarde toutes les réponses avant de choisir.':q.hint||'Regarde bien, puis essaie encore une fois.'}`,'try',false);   // hint : un coup de pouce propre à la question
   }else{
     M.locked=true;M.results[M.i]='ko';
     if(btn){btn.classList.add('wrong');view().querySelectorAll('.choice').forEach(b=>{if(b.dataset.v===q.answer)b.classList.add('reveal');b.disabled=true;});}
@@ -1892,6 +1903,7 @@ function renderParent(){
     <li>Le bouton haut-parleur lit la question à voix haute s’il bloque sur la lecture.</li>
     <li>Une bonne réponse au premier essai vaut 2 points, au deuxième essai 1 point. Avec 5 questions : 9-10 points = 3 étoiles, 7-8 = 2, 5-6 = 1.</li>
     <li>La mission surprise 🎲 apparaît dès que 3 missions sont réussies dans une matière. Elle mélange des questions déjà vues : c’est la révision.</li>
+    <li>Les réponses à choisir apparaissent une par une, pour l’aider à toutes les regarder. S’il se trompe en répondant très vite, le jeu le lui rappelle. Il n’y a aucun chrono et la vitesse ne change pas le score.</li>
     <li>Chaque mission terminée donne 1 étoile d’effort, même avec peu de bonnes réponses, et ouvre la mission suivante. Ce qui compte, c’est d’aller au bout.</li>
     <li>Chaque partie remplit la tirelire, même quand il rejoue une mission. S’il gagne trop vite, augmente simplement le prix des récompenses.</li>
     <li>Le parcours Logique ne suit pas les classes : Apprenti, Détective, Génie. Il monte bien plus haut que le CE2. Tout y est dessiné et la question reste à l’écran : il peut prendre son temps. Après une erreur, un petit coup de pouce lui dit où regarder.</li>
