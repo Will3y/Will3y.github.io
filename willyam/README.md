@@ -6,6 +6,7 @@ Petit jeu d'exercices CE1 → CE2 (maths, français, anglais et logique), en un 
 Dans une mission, les questions sont du même type (deux types au plus, l’un après l’autre) et le changement est annoncé : « Attention, nouvelle règle ! ».
 Les problèmes en 2 étapes posent une seule question à la fois (l’énoncé et le résultat de l’étape 1 restent à l’écran). Les additions et les soustractions à retenue sont posées en colonnes : on écrit les chiffres de droite à gauche, et on peut noter une retenue ou casser une dizaine en touchant l’écran.
 Après une première erreur, un coup de pouce rappelle la méthode (sans donner la réponse). Après deux erreurs, la réponse est montrée avec la règle. En orthographe, les mauvaises réponses sont de vrais mots : aucun mot mal écrit n’est affiché.
+Chaque mission finit par un défi crayon très court, sur une feuille : quelques mots, un calcul ou un petit dessin. Un adulte le valide (+1 étoile).
 Les problèmes, les textes de lecture et les pauses parlent souvent de l’espace, des dinosaures et des blocs de construction (aucun personnage ni marque existante).
 En anglais, les mots et les phrases sont prononcés par la voix de l'appareil (synthèse vocale du navigateur, `en-GB`).
 Dans l’espace parent : récompenses, étoiles bonus et retraits (bon comportement, effort, règle non respectée…), temps de jeu par jour, longueur des missions (5, 8 ou 10 questions), mission surprise, code parent, sauvegarde.
