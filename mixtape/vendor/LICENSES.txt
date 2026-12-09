@@ -1,0 +1,6 @@
+qrcode-generator 2.0.4 — MIT License — Copyright (c) 2009 Kazuhiko Arase — https://github.com/kazuhikoarase/qrcode-generator
+(fichier vendor/qrcode.mjs ; le texte de la licence MIT figure dans blindtest/vendor/LICENSES.txt)
+
+Caveat (police manuscrite, fichier fonts/caveat-latin-wght-normal.woff2) — SIL Open Font License 1.1 —
+Copyright 2014 The Caveat Project Authors — https://github.com/googlefonts/caveat
+Le texte de la licence est dans fonts/OFL.txt.

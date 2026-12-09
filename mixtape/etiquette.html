@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mixtape — L'étiquette et le QR code</title>
+  <meta name="description" content="Fabrique l'étiquette de ta cassette : un QR code à imprimer qui lance ta playlist.">
+  <meta name="theme-color" content="#131924">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/etiquette.css">
+  <script type="module" src="js/etiquette.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top screen-only">
+      <p class="brand">Mixtape</p>
+      <h1>L'étiquette et le QR code</h1>
+      <p class="lede">Un QR code à coller sur une vieille cassette : on le scanne, la bande démarre.</p>
+    </header>
+
+    <form class="card screen-only" id="form" autocomplete="off">
+      <div class="field">
+        <label for="inLink">Lien de ta playlist Deezer</label>
+        <input id="inLink" type="url" inputmode="url" placeholder="https://www.deezer.com/fr/playlist/…" spellcheck="false">
+        <p class="hint" id="linkStatus" role="status" aria-live="polite">Laisse vide pour utiliser la cassette «&nbsp;Paris sous la pluie&nbsp;».</p>
+      </div>
+      <div class="field">
+        <label for="inTitle">Titre écrit sur l'étiquette</label>
+        <input id="inTitle" type="text" maxlength="40" placeholder="Paris sous la pluie">
+      </div>
+      <div class="field">
+        <label for="inSub">Petite ligne en dessous</label>
+        <input id="inSub" type="text" maxlength="46" value="Scanne-moi, puis appuie sur lecture">
+      </div>
+
+      <p class="target">Le QR code mène à <a id="target" href="./" target="_blank" rel="noopener"></a></p>
+
+      <div class="actions">
+        <button class="btn primary" id="btnPrint" type="button">Imprimer la planche</button>
+        <button class="btn" id="btnPng" type="button">Télécharger le QR code (PNG)</button>
+      </div>
+    </form>
+
+    <!-- ============ LA PLANCHE À IMPRIMER ============ -->
+    <section class="sheet-scroll" aria-label="Planche à imprimer">
+      <div class="sheet" id="sheet">
+        <p class="sheet-note">Étiquette de cassette — 89 × 41 mm</p>
+        <div class="piece label">
+          <div class="qr" id="qrLabel"></div>
+          <div class="label-text">
+            <p class="label-top"><span class="label-side">A</span><span class="label-brand">Mixtape</span></p>
+            <p class="label-title" id="lblTitle">Paris sous la pluie</p>
+            <p class="label-sub" id="lblSub"></p>
+            <div class="label-stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <p class="sheet-note">QR code seul — 30, 25 et 20 mm</p>
+        <div class="row">
+          <div class="piece qr q30"></div>
+          <div class="piece qr q25"></div>
+          <div class="piece qr q20"></div>
+        </div>
+
+        <div class="ruler">
+          <span class="ruler-line" aria-hidden="true"></span>
+          <p>Ce trait doit mesurer 5 cm. Sinon, règle l'impression sur «&nbsp;100&nbsp;%&nbsp;» ou «&nbsp;Taille réelle&nbsp;».</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card how screen-only" aria-labelledby="howTitle">
+      <h2 id="howTitle">Mode d'emploi</h2>
+      <ol>
+        <li>Dans Deezer, crée une playlist avec tes sons et laisse-la <strong>publique</strong>. Un compte gratuit suffit.</li>
+        <li>Copie son lien (Partager → Copier le lien) et colle-le en haut de cette page.</li>
+        <li>Imprime la planche à 100&nbsp;%, découpe, puis <strong>teste le QR code avec ton téléphone avant de coller</strong>.</li>
+      </ol>
+      <p class="hint">La personne qui scanne n'a besoin ni de compte ni de l'appli. La page joue un extrait de 30&nbsp;secondes de chaque son, enchaînés en boucle. Tu peux modifier la playlist dans Deezer à tout moment : le QR code reste le même.</p>
+      <p class="hint">Le QR code contient directement l'adresse de la page, sans service intermédiaire : il ne peut pas expirer.</p>
+    </section>
+
+    <footer class="foot screen-only">
+      <p><a id="backLink" href="./">← Retour à la cassette</a></p>
+    </footer>
+  </main>
+</body>
+</html>
