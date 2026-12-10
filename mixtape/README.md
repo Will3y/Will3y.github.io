@@ -12,7 +12,7 @@ Une page à ouvrir en scannant un QR code collé sur une vieille cassette : on a
 Deux façons, sans toucher au QR code déjà imprimé :
 
 - **Avec une playlist Deezer** (le plus simple) : crée une playlist publique dans Deezer (compte gratuit), colle son lien dans la page « étiquette ». Le QR code mène alors à `…/mixtape/?p=<numéro de la playlist>`. La playlist se modifie ensuite dans Deezer, la page suit.
-- **Dans le code** : la cassette par défaut, « Paris sous la pluie », est la liste `DEFAULT_TAPE` de `js/tape.js` (numéro Deezer du morceau + titre écrit sur la jaquette).
+- **Dans le code** : la cassette par défaut, « Best of Paris - Vol.1 », est la liste `DEFAULT_TAPE` de `js/tape.js` (numéro Deezer du morceau + titre écrit sur la jaquette).
 
 ## Bon à savoir
 
