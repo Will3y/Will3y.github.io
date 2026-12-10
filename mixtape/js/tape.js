@@ -7,22 +7,24 @@ import { getPlaylist, getPlaylistTracks, parsePlaylistInput } from './deezer.js'
 export const PUBLIC_URL = 'https://will3y.github.io/mixtape/';
 
 /**
- * Cassette par défaut : une balade dans Paris sous la pluie.
+ * Cassette par défaut : une balade dans Paris, entre la pluie, les bouchons et le métro.
  * `id` = identifiant du morceau sur Deezer (deezer.com/track/<id>).
  * `title` = ce qui est écrit sur la jaquette.
  * Pour changer la sélection : modifier cette liste, ou passer par une playlist Deezer (?p=…).
  */
 export const DEFAULT_TAPE = {
-  title: 'Paris sous la pluie',
+  title: 'Best of Paris - Vol.1',
   by: '',
   rain: true,
   tracks: [
     { id: 1684600057, title: 'Pluie sur les toits en zinc' },
     { id: 16852054, title: 'Une rue à Paris' },
+    { id: 109794380, title: 'Bouchons et klaxons' },
+    { id: 124315578, title: 'Sirène de police' },
     { id: 70226138, title: 'La circulation, la nuit' },
     { id: 2403664225, title: 'Averse sur le boulevard' },
     { id: 16852041, title: 'Sur le quai du métro' },
-    { id: 1960677047, title: 'Ligne 12, un accordéon dans la rame' },
+    { id: 1960677047, title: 'Ligne 14, un accordéon dans la rame' },   // titre choisi ; l'enregistrement vient de la ligne 12
     { id: 1960677007, title: 'Au comptoir, rue du Poteau' },
     { id: 1684600027, title: 'La pluie à la fenêtre' },
     { id: 70226127, title: 'Place de la Concorde' },

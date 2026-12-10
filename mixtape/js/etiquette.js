@@ -84,7 +84,7 @@ async function checkLink() {
 
   if (!raw) {
     S.id = null; S.autoTitle = DEFAULT_TAPE.title; S.valid = true;
-    setLinkStatus('Laisse vide pour utiliser la cassette « Paris sous la pluie ».');
+    setLinkStatus(`Laisse vide pour utiliser la cassette « ${DEFAULT_TAPE.title} ».`);
     return render();
   }
 

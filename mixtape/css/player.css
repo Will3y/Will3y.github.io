@@ -284,7 +284,10 @@ body.loading .key-play svg { animation: pulse 0.9s ease-in-out infinite; }
   cursor: pointer;
   touch-action: manipulation;
 }
-.track:hover .t-title { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+/* Souligné au survol, à la souris seulement : sur un écran tactile il resterait collé après l'appui. */
+@media (hover: hover) {
+  .track:hover .t-title { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+}
 .t-n {
   font: 600 0.72rem/1 var(--mono);
   color: var(--pen-soft);
