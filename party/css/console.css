@@ -27,6 +27,13 @@ body.host .hero { margin-bottom: 22px; }
 .games-area h2 { font-size: 1.5rem; margin-bottom: 14px; }
 .games-hint { margin-top: 16px; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (min-width: 1350px) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .tile { min-height: 190px; padding: 16px 14px 14px; }
+  .tile-emoji { font-size: 3rem; }
+  .tile-name { font-size: 1.12rem; }
+  .tile-tag { font-size: 0.9rem; }
+}
 @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tile {
   position: relative;

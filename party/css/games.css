@@ -312,3 +312,115 @@
 .dp-fb[data-s='ok'] { color: var(--green); }
 .dp-fb[data-s='close'] { color: var(--orange); }
 .dp-fb[data-s='no'] { color: #ffb3c1; }
+
+/* ---------- À demi-mot : télé ---------- */
+.dm { display: flex; flex-direction: column; gap: 1.6vh; min-height: 0; }
+.dm-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.dm-camp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'name left' 'members members';
+  align-items: center;
+  gap: 2px 12px;
+  padding: 8px 16px 10px;
+  border: 3px solid var(--c);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.24);
+  opacity: 0.6;
+  transition: opacity 0.25s, box-shadow 0.25s;
+}
+.dm-camp.active { opacity: 1; box-shadow: 0 0 0 4px var(--c), 0 0 44px var(--c); }
+.dm-camp h3 { grid-area: name; color: var(--c); font-size: clamp(1.1rem, 2vw, 1.8rem); }
+.dm-left { grid-area: left; margin: 0; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.dm-left b { font-family: var(--display); font-weight: 400; font-size: 1.9em; color: var(--c); }
+.dm-members { grid-area: members; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.dm-m { display: inline-flex; align-items: center; gap: 6px; font-size: clamp(0.85rem, 1.1vw, 1.05rem); }
+.dm-m i { font-style: normal; font-weight: 600; }
+.dm-m.coach i { color: var(--yellow); }
+.dm-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; text-align: center; }
+.dm-clue { margin: 0; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 1.2em; font-size: clamp(1.4rem, 3.4vw, 3.2rem); max-width: 100%; }
+.dm-clue-word { font-family: var(--display); line-height: 1; color: var(--c); text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4); overflow-wrap: anywhere; animation: pop-in 0.35s ease-out; }
+.dm-clue-n { flex: 0 0 auto; width: 1.45em; height: 1.45em; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); background: var(--yellow); color: #1b0b33; animation: pop-in 0.35s ease-out; }
+.dm-wait { font-size: 0.48em; font-weight: 600; color: var(--c); }
+.dm-clock { margin: 0; min-height: 1.2em; font-family: var(--display); font-size: clamp(1rem, 1.8vw, 1.6rem); color: var(--muted); }
+.dm-clock.hurry { color: #ff4d6d; }
+.dm-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.dm-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 3px solid var(--line);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.25);
+  font-family: var(--display);
+  font-size: clamp(1rem, 2.3vw, 2.2rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-align: center;
+  transition: background 0.25s, opacity 0.25s, border-color 0.25s;
+}
+.dm-w { overflow-wrap: anywhere; }
+.dm-picks { position: absolute; top: 6px; right: 6px; display: flex; gap: 3px; font: 400 clamp(0.8rem, 1.2vw, 1.1rem) var(--body); }
+.dm-card.picked { border-color: var(--yellow); box-shadow: 0 0 0 3px var(--yellow), 5px 5px 0 rgba(0, 0, 0, 0.25); }
+.dm-card[data-s='c0'] { background: #ff4fa3; border-color: #ff4fa3; color: #1b0b33; }
+.dm-card[data-s='c1'] { background: #22d3ee; border-color: #22d3ee; color: #1b0b33; }
+.dm-card[data-s='n'] { background: rgba(255, 255, 255, 0.03); border-style: dashed; color: rgba(255, 255, 255, 0.32); box-shadow: none; }
+.dm-card[data-s='x'], .dm-card[data-k='x'] { background: #0a0414; border-color: #ff4d6d; color: #ff4d6d; }
+.dm-card[data-s='x']::after, .dm-card[data-k='x']::after { content: '💣'; position: absolute; right: 8px; bottom: 4px; font-size: 0.9em; }
+.dm-card.just { animation: dm-flip 0.5s ease-out; }
+@keyframes dm-flip { from { transform: rotateX(90deg) scale(1.08); } to { transform: none; } }
+/* fin de partie : la carte secrète se dévoile sur les mots restés cachés */
+.dm-card[data-k='c0'] { border-color: #ff4fa3; color: #ff4fa3; }
+.dm-card[data-k='c1'] { border-color: #22d3ee; color: #22d3ee; }
+.dm-card[data-k='n'] { opacity: 0.4; }
+.dm-msg { margin: 0; min-height: 1.4em; text-align: center; font-size: clamp(1rem, 1.9vw, 1.6rem); font-weight: 600; }
+
+/* ---------- À demi-mot : manette ---------- */
+.dmpad { --camp: var(--pink); flex: 1; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.dmpad p { margin: 0; }
+.dmp-camp { display: flex; justify-content: space-between; gap: 8px; padding: 0.5em 0.8em; border-radius: 14px; background: var(--camp); color: #1b0b33; font-weight: 700; font-size: 0.92rem; text-align: left; }
+.dmp-camp span:last-child { white-space: nowrap; }
+.dmp-info { min-height: 2.7em; font-weight: 600; font-size: 1.02rem; line-height: 1.3; }
+.dmp-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.dmp-card {
+  position: relative;
+  min-height: 54px;
+  padding: 2px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  font: 700 clamp(0.62rem, 2.9vw, 0.82rem)/1.05 var(--body);
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.dmp-card:disabled { color: var(--ink); opacity: 1; }
+.dmp-card i { position: absolute; top: -7px; right: -3px; font-style: normal; font-size: 0.95rem; }
+.dmpad[data-pick='1'] .dmp-card:not(:disabled) { border-color: var(--camp); background: rgba(255, 255, 255, 0.2); }
+.dmp-card.mine { background: var(--yellow) !important; border-color: #fff !important; color: #1b0b33; transform: scale(1.07); z-index: 1; }
+.dmp-card.mine::after { content: 'valider ?'; display: block; font-size: 0.6rem; font-weight: 600; }
+/* mots déjà retournés */
+.dmp-card[data-s='c0'] { background: #ff4fa3; border-color: #ff4fa3; color: #1b0b33; }
+.dmp-card[data-s='c1'] { background: #22d3ee; border-color: #22d3ee; color: #1b0b33; }
+.dmp-card[data-s='n'] { background: transparent; border-style: dashed; color: rgba(255, 255, 255, 0.35); }
+.dmp-card[data-s='x'] { background: #0a0414; border-color: #ff4d6d; color: #ff4d6d; }
+.dmpad[data-role='coach'] .dmp-card:not([data-s='']) { opacity: 0.4; text-decoration: line-through; }
+/* la carte secrète du souffleur : ses mots en plein, ceux de l'adversaire en contour, le piège en noir */
+.dmp-card[data-k='c0'] { border-color: #ff4fa3; color: #ff9fd0; }
+.dmp-card[data-k='c1'] { border-color: #22d3ee; color: #9beefb; }
+.dmpad[data-side='0'] .dmp-card[data-k='c0'] { background: #ff4fa3; border-color: #fff; color: #1b0b33; }
+.dmpad[data-side='1'] .dmp-card[data-k='c1'] { background: #22d3ee; border-color: #fff; color: #1b0b33; }
+.dmp-card[data-k='n'] { opacity: 0.45; }
+.dmp-card[data-k='x'] { background: #0a0414; border-color: #ff4d6d; color: #ff4d6d; }
+.dmp-card[data-k='x'] span::after { content: ' 💣'; }
+.dmp-form { display: flex; flex-direction: column; gap: 8px; }
+.dmp-form[hidden], #dmpStop[hidden] { display: none; }
+#dmpInput { width: 100%; font-size: 1.15rem; text-align: center; user-select: text; -webkit-user-select: text; }
+.dmp-nums { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; }
+#dmpNums { display: flex; gap: 8px; }
+.dmp-num { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: rgba(255, 255, 255, 0.1); color: var(--ink); font: 700 1.2rem var(--body); }
+.dmp-num.on { background: var(--yellow); border-color: #fff; color: #1b0b33; }
+.dmp-err { min-height: 1.2em; color: #ffb3c1; font-weight: 600; }

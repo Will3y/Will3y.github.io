@@ -1,4 +1,4 @@
-// Listes de mots des jeux « L'imposteur » et « Le dessin ».
+// Listes de mots des jeux « L'imposteur », « Le dessin » et « À demi-mot ».
 
 export const IMPOSTOR_WORDS = {
   Nourriture: ['pizza', 'croissant', 'raclette', 'sushi', 'crêpe', 'hamburger', 'couscous', 'fondue', 'kebab', 'baguette', 'tacos', 'lasagnes'],
@@ -30,4 +30,44 @@ export const DRAW_WORDS = [
   'train', 'tracteur', 'hélicoptère', 'sous-marin', 'montgolfière', 'ambulance', 'trottinette', 'feu rouge', 'ancre', 'valise',
   'dinosaure', 'requin', 'baleine', 'crabe', 'hibou', 'chauve-souris', 'coccinelle', 'abeille', 'kangourou', 'dromadaire',
   'cadeau', 'sucette', 'pop-corn', 'tire-bouchon', 'hot-dog', 'œuf au plat', 'tasse', 'fourchette', 'bonbon', 'sandwich',
+];
+
+// « À demi-mot » : des mots courts (9 lettres au plus, pour tenir sur un téléphone), souvent à double sens.
+export const GRID_WORDS = [
+  'glace', 'avocat', 'souris', 'bouchon', 'carte', 'pièce', 'feuille', 'note', 'bureau', 'café',
+  'orange', 'pêche', 'tour', 'vol', 'bois', 'mine', 'palais', 'pompe', 'règle', 'rayon',
+  'siège', 'table', 'timbre', 'trou', 'vase', 'verre', 'voile', 'bouton', 'canon', 'cellule',
+  'chaîne', 'champ', 'charge', 'classe', 'clé', 'col', 'coq', 'corde', 'couronne', 'courant',
+  'cuisine', 'dame', 'éclair', 'étoile', 'farce', 'fer', 'figure', 'flûte', 'fort', 'fraise',
+  'front', 'grue', 'lentille', 'lettre', 'ligne', 'livre', 'lunettes', 'manche', 'marche', 'marron',
+  'membre', 'mémoire', 'menu', 'mode', 'moule', 'mousse', 'nœud', 'numéro', 'œil', 'page',
+  'palme', 'papier', 'partie', 'pile', 'pilote', 'plan', 'plante', 'plateau', 'plume', 'point',
+  'pôle', 'pomme', 'portable', 'poste', 'radio', 'raie', 'reine', 'robe', 'rose', 'roue',
+  'sardine', 'scène', 'sens', 'sol', 'somme', 'talon', 'tambour', 'tapis', 'terre', 'tête',
+  'titre', 'toile', 'trait', 'trésor', 'trompe', 'tube', 'vague', 'vis', 'voix', 'volume',
+  'ampoule', 'ancre', 'ange', 'anneau', 'arc', 'argent', 'arbre', 'avion', 'bague', 'baguette',
+  'baleine', 'balle', 'ballon', 'banane', 'banc', 'bande', 'banque', 'bar', 'barbe', 'bateau',
+  'bâton', 'batterie', 'berger', 'bijou', 'billet', 'bombe', 'botte', 'bouche', 'boule', 'bourse',
+  'bras', 'brique', 'bulle', 'cabane', 'cadre', 'camion', 'canard', 'canne', 'cap', 'carotte',
+  'carreau', 'casque', 'cave', 'cercle', 'chaise', 'chambre', 'chapeau', 'chat', 'château', 'chef',
+  'chemin', 'cheval', 'chèvre', 'chien', 'chiffre', 'ciel', 'cinéma', 'cirque', 'citron', 'cloche',
+  'clou', 'cœur', 'coffre', 'colle', 'concert', 'cochon', 'corne', 'costume', 'coton', 'coude',
+  'coupe', 'cour', 'couteau', 'crayon', 'crème', 'croix', 'cube', 'cygne', 'danse', 'dent',
+  'désert', 'diamant', 'docteur', 'doigt', 'dragon', 'drapeau', 'eau', 'échelle', 'école', 'écran',
+  'église', 'éponge', 'épée', 'escalier', 'espace', 'feu', 'ferme', 'fête', 'fil', 'film',
+  'flèche', 'fleur', 'forêt', 'four', 'fromage', 'fusée', 'gant', 'gare', 'gâteau', 'géant',
+  'genou', 'gorge', 'goutte', 'grain', 'guitare', 'herbe', 'hôpital', 'hôtel', 'île', 'jardin',
+  'jeu', 'journal', 'jungle', 'lac', 'lait', 'lampe', 'langue', 'lapin', 'laser', 'lion',
+  'lit', 'loup', 'lune', 'magie', 'main', 'maison', 'marché', 'mariage', 'marteau', 'masque',
+  'médecin', 'mer', 'miel', 'miroir', 'montagne', 'montre', 'moteur', 'mouche', 'mur', 'musée',
+  'musique', 'neige', 'nez', 'nid', 'nuage', 'nuit', 'océan', 'œuf', 'oiseau', 'ombre',
+  'or', 'oreille', 'os', 'ours', 'pain', 'panier', 'parc', 'patte', 'peau', 'peinture',
+  'pelle', 'perle', 'phare', 'piano', 'pied', 'pierre', 'pirate', 'piscine', 'piste', 'place',
+  'plage', 'pluie', 'poche', 'poêle', 'poire', 'poison', 'poisson', 'police', 'pont', 'port',
+  'porte', 'pot', 'poule', 'poupée', 'prince', 'prison', 'puits', 'queue', 'racine', 'raquette',
+  'rat', 'renard', 'requin', 'rideau', 'rivière', 'robot', 'roi', 'rocher', 'route', 'sable',
+  'sac', 'salle', 'sang', 'savon', 'sel', 'selle', 'serpent', 'singe', 'ski', 'soleil',
+  'sorcière', 'soupe', 'stade', 'sucre', 'taxi', 'temple', 'tente', 'théâtre', 'tigre', 'toit',
+  'tonneau', 'tortue', 'train', 'trône', 'tunnel', 'usine', 'vache', 'valise', 'vampire', 'vent',
+  'ville', 'vin', 'violon', 'volcan', 'zéro', 'zoo',
 ];

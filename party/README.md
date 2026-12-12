@@ -20,6 +20,7 @@ La télé affiche les jeux, les téléphones servent de manettes. Rien à instal
 | 🔮 **La bille** | 2+ | On incline le téléphone (ou joystick tactile) pour pousser les autres hors du plateau qui rétrécit. 3 manches. | 3 / 2 / 1 |
 | 🕵️ **L'imposteur** | 3+ | Le mot secret s'affiche en maintenant le doigt appuyé. Indices à voix haute, puis vote sur le téléphone. | Innocents : 2 chacun. Imposteur : 3 s'il s'en sort, 2 s'il est démasqué mais devine le mot. |
 | 🎨 **Le dessin** | 2+ | Le dessinateur dessine avec le doigt, les autres écrivent leurs propositions. | 3 / 2 / 1 |
+| 🤫 **À demi-mot** | 4+ | Deux camps. Le souffleur voit la carte secrète et écrit un mot-indice et un nombre ; son équipe touche les mots de la grille (une fois pour proposer, deux fois pour valider). Un mot piégé 💣 fait perdre. | 2 par joueur du camp gagnant. |
 
 Les étoiles s'additionnent toute la soirée (bouton « Nouvelle soirée » pour repartir de zéro).
 
@@ -46,4 +47,4 @@ HTML/CSS/JavaScript sans compilation, sur la même base que `../blindtest/` (con
 - `js/host.js` : la télé (menu, déroulé des mini-jeux, blind test).
 - `js/pad.js` : le téléphone (inscription, buzzer, télécommande, manette du jeu en cours).
 - `js/games/*.js` : un fichier par mini-jeu, avec sa partie télé (`createHost`) et sa partie manette (`createPad`). `index.js` est le catalogue : pour ajouter un jeu, on crée son fichier et on l'ajoute à la liste.
-- `js/games/words.js` : les mots de l'imposteur et du dessin.
+- `js/games/words.js` : les mots de l'imposteur, du dessin et d'À demi-mot.

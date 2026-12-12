@@ -4,6 +4,7 @@ import * as green from './green.js';
 import * as marble from './marble.js';
 import * as impostor from './impostor.js';
 import * as draw from './draw.js';
+import * as demimot from './demimot.js';
 
 // Le blind test a son propre déroulé (playlists, animateur…) : ici, seulement sa fiche.
 const blindtest = {
@@ -18,5 +19,5 @@ const blindtest = {
   },
 };
 
-export const GAMES = [blindtest, tug, green, marble, impostor, draw];
+export const GAMES = [blindtest, tug, green, marble, impostor, draw, demimot];
 export const gameById = (id) => GAMES.find((g) => g.meta.id === id);
