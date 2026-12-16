@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’Essentiel</title>
+<!-- Icône et hors ligne : ne servent que sur la version en ligne, sans effet en double-clic. -->
+<meta name="theme-color" content="#f5f3ee">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<style>
+:root{
+  /* Version adulte : sobre, lisible, sans police à télécharger (tout marche hors ligne). */
+  --bg:#f5f3ee; --card:#ffffff; --ink:#1c2330; --muted:#5c6573; --line:#dedad0; --soft:#ece9e1; --on:#ffffff;
+  --fr:#3f51b5; --ma:#0d8377; --hi:#b0502c; --mix:#6b4fa0;
+  --ok:#187a4e; --ok-soft:#dcf1e5; --bad:#bf3a40; --bad-soft:#fae1e2; --gold:#d99a00; --focus:#3f51b5;
+  --display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#12161c; --card:#1b212a; --ink:#edf0f4; --muted:#a2acb9; --line:#2f3845; --soft:#232a35; --on:#12161c;
+  --fr:#9aa8ff; --ma:#4fc3b5; --hi:#f0906a; --mix:#b79df0;
+  --ok:#5fd09a; --ok-soft:#173528; --bad:#f08a8f; --bad-soft:#3d1f22; --gold:#f2c14e; --focus:#9aa8ff;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]){
+  --bg:#12161c; --card:#1b212a; --ink:#edf0f4; --muted:#a2acb9; --line:#2f3845; --soft:#232a35; --on:#12161c;
+  --fr:#9aa8ff; --ma:#4fc3b5; --hi:#f0906a; --mix:#b79df0;
+  --ok:#5fd09a; --ok-soft:#173528; --bad:#f08a8f; --bad-soft:#3d1f22; --gold:#f2c14e; --focus:#9aa8ff;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:780px;margin:0 auto;padding:22px 16px 72px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;font-weight:600;line-height:1.2}
+.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.ghost{background:transparent}
+.btn.small{padding:7px 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.warn{background:var(--bad-soft);border-color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.stars{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.stars i{font-style:normal;color:var(--line)}
+
+/* Accueil */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top h1{font-size:40px;letter-spacing:-.01em}
+.top .sub{color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 14px}
+.stat{padding:12px 14px}
+.stat b{display:block;font-family:var(--display);font-size:28px;line-height:1.1}
+.stat span{color:var(--muted);font-size:14px}
+.mix{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-left:5px solid var(--mix)}
+.mix h2{font-size:22px}
+.mix p{color:var(--muted);font-size:15px}
+.lvrow{display:flex;gap:8px;flex-wrap:wrap}
+.lv{flex-direction:column;gap:2px;min-width:92px;padding:8px 10px;font-size:15px}
+.lv .stars{font-size:13px}
+.tabs{display:flex;gap:4px;margin:24px 0 12px;border-bottom:1px solid var(--line)}
+.tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px;font-family:var(--display);font-size:21px;color:var(--muted);display:grid;gap:0;justify-items:center}
+.tab small{font-family:var(--body);font-size:13px}
+.tab[aria-selected="true"]{color:var(--c);border-bottom-color:var(--c);font-weight:700}
+.themes{display:grid;gap:10px}
+.theme{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-left:5px solid var(--c)}
+.theme h3{font-size:21px}
+.theme p{color:var(--muted);font-size:15px}
+.theme .tt{flex:1 1 220px}
+.foot{margin-top:28px;color:var(--muted);font-size:14px;text-align:center}
+
+/* Question */
+.bar{display:flex;align-items:center;gap:12px}
+.prog{flex:1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.cnt{font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px;white-space:nowrap}
+.crumb{margin:16px 2px 8px;color:var(--muted);font-size:15px}
+.crumb b{color:var(--c)}
+.qcard{padding:22px 20px;border-top:5px solid var(--c)}
+.prompt{font-size:16px;color:var(--muted)}
+.prompt.main{font-family:var(--display);font-size:23px;color:var(--ink);line-height:1.3}
+.body{font-family:var(--display);font-size:27px;line-height:1.35;text-align:center;margin:14px 0 4px;text-wrap:balance}
+.body.long{font-size:21px;text-align:left}
+.gap{display:inline-block;min-width:3.4em;height:1.05em;border-bottom:2px solid currentColor;margin:0 .15em;vertical-align:baseline}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .18em;font-size:.86em}
+.frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 .3em}
+.frac span:last-child{padding:0 .3em}
+.choices{display:grid;gap:10px;margin-top:18px}
+.choices.two{grid-template-columns:1fr 1fr}
+.choice{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:18px;line-height:1.3}
+.choice kbd{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--soft);color:var(--muted);font:600 13px var(--body)}
+.choice:disabled{cursor:default}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice.dim{opacity:.6}
+.numrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.numrow input{width:170px;font-size:26px;text-align:center;padding:8px 10px;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);font-variant-numeric:tabular-nums}
+.numrow input.right{border-color:var(--ok);background:var(--ok-soft)}
+.numrow input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.unit{font-size:20px;color:var(--muted);min-width:1.2em}
+.note{min-height:1.5em;margin-top:8px;text-align:center;color:var(--muted);font-size:15px}
+.order{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.oitem{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:17px;line-height:1.3}
+.rank{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px dashed var(--muted);font:700 15px var(--body);color:var(--on)}
+.oitem.on{border-color:var(--ink)}
+.oitem.on .rank{background:var(--ink);border-style:solid;border-color:var(--ink)}
+.oitem:disabled{cursor:default}
+.fb{margin-top:14px;padding:16px 18px;border-left:5px solid var(--ok)}
+.fb.ko{border-left-color:var(--bad)}
+.verdict{font-weight:700;font-size:19px;color:var(--ok)}
+.fb.ko .verdict{color:var(--bad)}
+.sol{margin-top:6px;font-size:18px}
+.why{margin-top:8px;color:var(--ink)}
+.why b,.sol b{font-weight:700}
+.tl{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}
+.tl li{display:contents}
+.tl b{font-variant-numeric:tabular-nums}
+.fb .btn{margin-top:14px}
+
+/* Résultat */
+.result{padding:26px 20px;text-align:center;display:grid;gap:10px;justify-items:center}
+.result h2{font-size:30px}
+.score{font-family:var(--display);font-size:60px;line-height:1}
+.score small{font-size:28px;color:var(--muted)}
+.result .stars{font-size:34px}
+.recap{margin-top:16px;padding:6px 18px}
+.recap h3{font-size:20px;margin:12px 0 4px}
+.recap ol{list-style:none;margin:0;padding:0}
+.recap li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.recap li>i{flex:none;font-style:normal;font-weight:700;width:1.2em;color:var(--ok)}
+.recap li.ko>i{color:var(--bad)}
+.recap .a{color:var(--muted);font-size:15px}
+
+/* Réglages */
+.set{padding:20px 18px;display:grid;gap:12px;margin-top:14px}
+.set h2{font-size:26px}
+.set h3{font-size:19px;margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
+.set ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.set p,.set li{font-size:16px}
+.savebox{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:14px;resize:vertical;word-break:break-all}
+table.nums{border-collapse:collapse;width:100%;font-size:16px}
+table.nums td{padding:5px 0;border-top:1px solid var(--line)}
+table.nums td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+
+@media (max-width:560px){
+  .top h1{font-size:32px}
+  .stat b{font-size:23px}
+  .stat{padding:10px}
+  .theme .lvrow,.mix .lvrow{width:100%}
+  .lv{flex:1;min-width:0}
+  .tab{font-size:18px}
+  .body{font-size:23px}
+  .choices.two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){.prog i{transition:width .25s}}
+</style>
+</head>
+<body>
+<div class="wrap"><main id="view"></main></div>
+<script>
+'use strict';
+/* =====================================================================
+   L'Essentiel : réviser ce qu'il faut savoir (français, maths, histoire).
+   Trois niveaux par thème : Facile, Moyen, Difficile. Une explication après chaque réponse.
+   Un seul fichier, qui marche hors ligne en double-clic. Aucune boîte de dialogue du navigateur.
+   ===================================================================== */
+const STORE='essentiel-v1',CODE_PREFIX='ESSENTIEL1-';
+const LV=['Facile','Moyen','Difficile'];
+const GOOD=['Exact.','Bonne réponse.','C’est juste.','Bien vu.'];
+
+/* ---------- Outils ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+// Nombre écrit à la française : virgule, et espace fine entre les milliers.
+const nf=n=>{const neg=n<0;n=Math.abs(Math.round(n*1000)/1000);let [i,d]=String(n).split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (neg?'−':'')+i+(d?','+d:'');};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36);};
+// Les trois sortes de questions : à choix, nombre à écrire, événements à remettre dans l'ordre.
+const Q={
+  choice(p,q,answer,wrongs,explain){answer=String(answer);const seen=new Set([answer]),w=[];
+    for(const x of wrongs){const s=String(x);if(!seen.has(s)){seen.add(s);w.push(s);if(w.length===3)break;}}
+    return {type:'choice',p,q:q||'',answer,choices:shuffle([answer,...w]),explain:explain||''};},
+  num(p,q,answer,explain,unit){return {type:'num',p,q:q||'',answer:String(answer),unit:unit||'',explain:explain||''};},
+  order(p,items,explain){return {type:'order',p,q:'',items:items.slice(),answer:items.join(' → '),explain:explain||''};}
+};
+const GEN={};
+
+/* ===================== MATHS : toutes les questions sont tirées au hasard ===================== */
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):n+'/'+d;};            // fraction simplifiée, en texte
+const fval=s=>{const [n,d]=String(s).split('/').map(Number);return d?n/d:n;};
+// Mauvaises réponses pour une fraction : valeur différente de la bonne, pas de doublon, pas de « 3/3 » ni de « 5/1 ».
+const fwrong=(ans,list)=>{const v=fval(ans),out=[];for(const x of list){const [n,d]=String(x).split('/').map(Number);if(!(n>0)||d===1||n===d)continue;
+  if(Math.abs(fval(x)-v)>1e-9&&!out.some(y=>Math.abs(fval(y)-fval(x))<1e-9))out.push(x);}return out;};
+const fq=q=>{q.fr=1;return q;};                                                           // fractions affichées l'une sur l'autre
+const nf1=x=>nf(Math.round(x*10)/10);
+const sg=x=>x===0?'0 %':(x>0?'+':'−')+Math.abs(x)+' %';
+const CALC='Calcule de tête.',PB='Résous ce problème.',ORD='Calcule. Attention à l’ordre des opérations.';
+const ZEROS={10:'un zéro',100:'deux zéros',1000:'trois zéros'};
+const TRIPLETS=[[3,4,5],[5,12,13],[8,15,17],[7,24,25]];
+
+const MA={
+M1:[[ // ---------- Calcul mental ----------
+  ()=>{const a=ri(12,89),b=ri(12,89);return Q.num(CALC,`${a} + ${b}`,a+b,`${a} + ${b} = ${a+b}. Astuce : ajoute d’abord les dizaines, puis les unités.`);},
+  ()=>{const b=ri(11,60),a=b+ri(8,39);return Q.num(CALC,`${a} − ${b}`,a-b,`${a} − ${b} = ${a-b}. Pour vérifier : ${a-b} + ${b} = ${a}.`);},
+  ()=>{const a=ri(3,9),b=ri(3,9);return Q.num(CALC,`${a} × ${b}`,a*b,`${a} × ${b} = ${a*b}.`);},
+  ()=>{const b=ri(2,9),q=ri(3,12);return Q.num(CALC,`${b*q} ÷ ${b}`,q,`${b} × ${q} = ${b*q}, donc ${b*q} ÷ ${b} = ${q}.`);},
+  ()=>{const a=ri(13,75);return ri(0,1)?Q.num(CALC,`Le double de ${a}`,2*a,`2 × ${a} = ${2*a}.`):Q.num(CALC,`La moitié de ${2*a}`,a,`${2*a} ÷ 2 = ${a}.`);},
+  ()=>{const a=ri(12,98),k=pick([10,100,1000]);return Q.num(CALC,`${a} × ${nf(k)}`,a*k,`Pour multiplier par ${nf(k)}, on écrit ${ZEROS[k]} à droite : ${nf(a*k)}.`);}
+ ],[
+  ()=>{const a=ri(3,20),b=ri(3,9),c=ri(3,9);return Q.num(ORD,`${a} + ${b} × ${c}`,a+b*c,`La multiplication passe avant l’addition : ${b} × ${c} = ${b*c}, puis ${a} + ${b*c} = ${a+b*c}.`);},
+  ()=>{const a=ri(12,45);return Q.num(CALC,`${a} × 11`,a*11,`${a} × 11 = ${a} × 10 + ${a} = ${a*10} + ${a} = ${a*11}.`);},
+  ()=>{const a=4*ri(2,12);return Q.num(CALC,`${a} × 25`,a*25,`25, c’est 100 ÷ 4. Donc ${a} × 25 = ${a} ÷ 4 × 100 = ${a/4} × 100 = ${nf(a*25)}.`);},
+  ()=>{const a=ri(11,15);return Q.num(CALC,`${a}² (le carré de ${a})`,a*a,`${a}² = ${a} × ${a} = ${a*a}.`);},
+  ()=>{const b=ri(110,480),a=b+ri(25,400);return Q.num(CALC,`${a} − ${b}`,a-b,`${a} − ${b} = ${a-b}. Pour vérifier : ${a-b} + ${b} = ${a}.`);},
+  ()=>{const a=ri(12,19),b=ri(3,9);return Q.num(CALC,`${a} × ${b}`,a*b,`${a} × ${b} = 10 × ${b} + ${a-10} × ${b} = ${10*b} + ${(a-10)*b} = ${a*b}.`);},
+  ()=>{const a=ri(3,12),b=ri(3,12),c=ri(3,9);return Q.num('Calcule. Attention aux parenthèses.',`(${a} + ${b}) × ${c}`,(a+b)*c,`Les parenthèses d’abord : ${a} + ${b} = ${a+b}, puis ${a+b} × ${c} = ${(a+b)*c}.`);},
+  ()=>{const b=ri(11,15),q=ri(6,15);return Q.num(CALC,`${b*q} ÷ ${b}`,q,`${b} × ${q} = ${b*q}, donc ${b*q} ÷ ${b} = ${q}.`);}
+ ],[
+  ()=>{const a=ri(11,15),b=ri(11,19),c=ri(6,9),d=ri(6,9);return Q.num(ORD,`${a} × ${b} − ${c} × ${d}`,a*b-c*d,`Les multiplications d’abord : ${a} × ${b} = ${a*b} et ${c} × ${d} = ${c*d}. Puis ${a*b} − ${c*d} = ${a*b-c*d}.`);},
+  ()=>{const a=ri(16,25);return Q.num(CALC,`${a}² (le carré de ${a})`,a*a,`${a}² = ${a} × ${a} = ${a*a}.`);},
+  ()=>{const [b,n]=pick([[2,5],[2,6],[2,7],[2,8],[2,9],[2,10],[3,3],[3,4],[3,5],[5,3],[5,4],[10,4]]);return Q.num('Calcule cette puissance.',`${b}<sup>${n}</sup>`,b**n,`${b}<sup>${n}</sup> = ${Array(n).fill(b).join(' × ')} = ${nf(b**n)}.`);},
+  ()=>{const a=ri(11,25);return Q.num('Calcule cette racine carrée.',`√${a*a}`,a,`${a} × ${a} = ${a*a}, donc √${a*a} = ${a}.`);},
+  ()=>{const a=ri(13,48);return ri(0,1)?Q.num(CALC,`${a} × 99`,a*99,`${a} × 99 = ${a} × 100 − ${a} = ${nf(a*100)} − ${a} = ${nf(a*99)}.`):Q.num(CALC,`${a} × 101`,a*101,`${a} × 101 = ${a} × 100 + ${a} = ${nf(a*100)} + ${a} = ${nf(a*101)}.`);},
+  ()=>{const a=ri(21,39),b=ri(11,19);return Q.num(CALC,`${a} × ${b}`,a*b,`${a} × ${b} = ${a} × 10 + ${a} × ${b-10} = ${a*10} + ${a*(b-10)} = ${a*b}.`);},
+  ()=>{const b=ri(3,9),c=ri(3,6),a=b*c+ri(5,40),d=ri(2,15);return Q.num(ORD,`${a} − ${b} × ${c} + ${d}`,a-b*c+d,`La multiplication d’abord : ${b} × ${c} = ${b*c}. Puis de gauche à droite : ${a} − ${b*c} = ${a-b*c}, et ${a-b*c} + ${d} = ${a-b*c+d}.`);}
+ ]],
+
+M2:[[ // ---------- Pourcentages ----------
+  ()=>{const p=pick([10,20,25,50,75]),n=20*ri(2,20),how={10:`10 %, c’est un dixième : ${n} ÷ 10`,20:`20 %, c’est un cinquième : ${n} ÷ 5`,25:`25 %, c’est un quart : ${n} ÷ 4`,50:`50 %, c’est la moitié : ${n} ÷ 2`,75:`75 %, c’est trois quarts : ${n} ÷ 4 × 3`}[p];
+    return Q.num('Calcule.',`${p} % de ${n}`,n*p/100,`${how} = ${n*p/100}.`);},
+  ()=>{const P=20*ri(2,10),p=pick([10,20,25,50]),r=P*p/100;return Q.num('Calcule le nouveau prix.',`Un article coûte ${P} €. Il est soldé à −${p} %.`,P-r,`${p} % de ${P} € = ${r} €. Nouveau prix : ${P} − ${r} = ${P-r} €.`,'€');},
+  ()=>{const [N,ps]=pick([[20,[10,15,25,35,40,60]],[25,[20,40,60,80]],[40,[10,15,25,30,45]],[50,[10,20,30,40,60,70]],[200,[5,15,35,45]]]),p=pick(ps);
+    return Q.num(PB,`Dans un groupe de ${N} personnes, ${p} % portent des lunettes. Combien de personnes portent des lunettes ?`,N*p/100,`${p} % de ${N} = ${N} × ${p} ÷ 100 = ${N*p/100}.`);},
+  ()=>{const [t,v]=pick([['la moitié',50],['le quart',25],['les trois quarts',75],['un dixième',10],['un cinquième',20],['le double',200],['la totalité',100]]);
+    return Q.num('Réponds par un nombre.',`Quel pourcentage correspond à ${t} ?`,v,`${t[0].toUpperCase()+t.slice(1)}, c’est ${v} %.`,'%');}
+ ],[
+  ()=>{let b,p,a;do{b=pick([20,25,40,50,80,120,200,250]);p=pick([5,10,15,20,25,30,40,60,75]);a=b*p/100;}while(a!==Math.round(a));
+    return Q.num('Calcule le pourcentage.',`${a} sur ${b} : quel pourcentage ?`,p,`${a} ÷ ${b} = ${nf(a/b)}, soit ${p} %.`,'%');},
+  ()=>{const P=20*ri(2,20),p=pick([5,10,15,20,30]),r=P*p/100;return Q.num('Calcule le nouveau prix.',`Un loyer de ${P} € augmente de ${p} %.`,P+r,`${p} % de ${P} € = ${r} €. Nouveau loyer : ${P} + ${r} = ${P+r} €. On peut aussi multiplier par ${nf(1+p/100)}.`,'€');},
+  ()=>{const HT=5*ri(4,80);return Q.num('Calcule le prix TTC (toutes taxes comprises).',`Prix hors taxes : ${HT} €. TVA : 20 %.`,HT*6/5,`TVA = 20 % de ${HT} € = ${HT/5} €. Prix TTC : ${HT} + ${HT/5} = ${HT*6/5} €.`,'€');},
+  ()=>{const P=20*ri(2,15),p=pick([15,30,35,40,60]),r=P*p/100;return Q.num('Calcule le nouveau prix.',`Un article coûte ${P} €. Remise de ${p} %.`,P-r,`${p} % de ${P} € = ${r} €. Nouveau prix : ${P} − ${r} = ${P-r} €. On peut aussi multiplier par ${nf(1-p/100)}.`,'€');},
+  ()=>{const p=pick([10,20,25,40,50,75]),T=20*ri(2,12),part=T*p/100;return Q.num(PB,`${part} représente ${p} % d’un nombre. Quel est ce nombre ?`,T,`${p} % du nombre = ${part}. Donc le nombre = ${part} × 100 ÷ ${p} = ${T}.`);}
+ ],[
+  ()=>{const p=pick([10,20,25,30,40,50,60,75]),I=20*ri(3,20),F=I*(100-p)/100;return Q.num('Retrouve le prix de départ.',`Après une remise de ${p} %, un article coûte ${F} €. Quel était son prix avant la remise ?`,I,
+    `Après −${p} %, il reste ${100-p} % du prix : prix × ${nf((100-p)/100)} = ${F}. Donc prix = ${F} ÷ ${nf((100-p)/100)} = ${I} €. Piège : ajouter ${p} % au prix soldé ne redonne pas le prix de départ.`,'€');},
+  ()=>{const [a,b]=pick([[10,-10],[20,-20],[50,-50],[25,-20],[10,10],[-10,-10],[100,-50],[20,25],[-50,100],[20,50],[-20,25],[30,-30],[40,-25],[-25,-20],[50,20]]),
+    coef=(100+a)*(100+b)/10000,res=Math.round((coef-1)*100),w=x=>(x>0?'augmente':'baisse')+' de '+Math.abs(x)+' %';
+    return Q.choice('Choisis la bonne réponse.',`Un prix ${w(a)}, puis ${w(b)}. Au total, il a changé de…`,sg(res),[a+b,res+10,res-10,res+5,res-5].map(sg),
+      `On multiplie les coefficients : ${nf(1+a/100)} × ${nf(1+b/100)} = ${nf(coef)}. Cela fait ${sg(res)}. Deux pourcentages qui se suivent ne s’additionnent pas.`);},
+  ()=>{const A=20*ri(2,20),p=pick([5,10,15,20,25,30,40,50,60,75]),up=ri(0,1),B=A*(100+(up?p:-p))/100,e=Math.abs(B-A);
+    return Q.num('Calcule le pourcentage.',`Un prix passe de ${A} € à ${B} €. De quel pourcentage a-t-il ${up?'augmenté':'baissé'} ?`,p,`Écart : ${e} €. On le compare au prix de départ : ${e} ÷ ${A} = ${nf(p/100)}, soit ${p} %.`,'%');},
+  ()=>{const p=pick([5,12,15,20,30,35,50]),up=ri(0,1),c=up?1+p/100:1-p/100,say=(u,x)=>(u?'l’augmenter de ':'le baisser de ')+nf(x)+' %';
+    return ri(0,1)?Q.choice('Choisis la bonne réponse.',`Multiplier un prix par ${nf(c)}, c’est…`,say(up,p),[say(!up,p),say(up,100-p),say(!up,100-p),say(up,p/10),say(up,p+10)],
+        `${nf(c)} = 1 ${up?'+':'−'} ${nf(p/100)}. On ${up?'ajoute':'enlève'} donc ${p} % au prix.`)
+      :Q.choice('Choisis la bonne réponse.',`${up?'Augmenter':'Baisser'} un prix de ${p} %, c’est le multiplier par…`,nf(c),[nf(p/100),nf(up?1-p/100:1+p/100),nf(up?1+p/1000:1-p/1000),nf(p/10),nf(c+1)],
+        `${up?'Augmenter':'Baisser'} de ${p} %, c’est garder 100 % ${up?'+':'−'} ${p} % = ${up?100+p:100-p} % du prix, donc multiplier par ${nf(c)}.`);},
+  ()=>{const HT=5*ri(8,80),T=HT*6/5;return Q.num('Retrouve le prix hors taxes.',`Prix TTC : ${T} €. TVA : 20 %.`,HT,`Prix TTC = prix HT × 1,2. Donc prix HT = ${T} ÷ 1,2 = ${HT} €. Piège : enlever 20 % du prix TTC donne ${nf(T*0.8)} €, et c’est faux.`,'€');}
+ ]],
+
+M3:[[ // ---------- Fractions ----------
+  ()=>{let a,b;do{a=ri(1,7);b=ri(a+1,9);}while(gcd(a,b)!==1);const k=ri(2,6),ans=a+'/'+b;
+    return fq(Q.choice('Simplifie cette fraction.',`${a*k}/${b*k}`,ans,fwrong(ans,[`${a+1}/${b}`,`${a}/${b+1}`,`${a+1}/${b+1}`,`${b}/${a}`,`${a}/${b+2}`]),`On divise le haut et le bas par ${k} : ${a*k} ÷ ${k} = ${a} et ${b*k} ÷ ${k} = ${b}.`));},
+  ()=>{let n,d;do{d=pick([2,3,4,5,10]);n=ri(1,d-1);}while(gcd(n,d)!==1);const N=d*ri(2,12);
+    return fq(Q.num('Calcule.',`${n}/${d} de ${N}`,N/d*n,n===1?`${N} ÷ ${d} = ${N/d}.`:`${N} ÷ ${d} = ${N/d}, puis ${N/d} × ${n} = ${N/d*n}.`));},
+  ()=>{const T=[['1/2','0,5'],['1/4','0,25'],['3/4','0,75'],['1/5','0,2'],['2/5','0,4'],['3/5','0,6'],['4/5','0,8'],['1/10','0,1'],['3/10','0,3'],['7/10','0,7'],['1/8','0,125'],['3/2','1,5']],[f,d]=pick(T),[n,m]=f.split('/');
+    return fq(Q.choice('Écris cette fraction en nombre décimal.',f,d,shuffle(T.map(x=>x[1])),`${f} = ${n} ÷ ${m} = ${d}.`));},
+  ()=>{if(ri(0,1)){const d=ri(5,12),ns=shuffle([...Array(d-1)].map((_,i)=>i+1)).slice(0,4),mx=Math.max(...ns);
+      return fq(Q.choice('Quelle fraction est la plus grande ?','',`${mx}/${d}`,ns.filter(x=>x!==mx).map(x=>`${x}/${d}`),`Même dénominateur (${d}) : la plus grande est celle qui a le plus grand numérateur.`));}
+    const n=ri(1,3),ds=shuffle([2,3,4,5,6,7,8,9,10].filter(x=>x>n)).slice(0,4),mn=Math.min(...ds);
+    return fq(Q.choice('Quelle fraction est la plus grande ?','',`${n}/${mn}`,ds.filter(x=>x!==mn).map(x=>`${n}/${x}`),`Même numérateur (${n}) : plus on partage en parts nombreuses, plus les parts sont petites. La plus grande a le plus petit dénominateur.`));}
+ ],[
+  ()=>{let a,b,k,c;do{b=ri(2,6);k=ri(2,3);a=ri(1,b-1);c=ri(1,k*b-1);}while(gcd(a,b)!==1||gcd(c,k*b)!==1);const D=k*b,N=a*k+c,ans=fr(N,D);
+    return fq(Q.choice('Calcule. Donne la fraction la plus simple.',`${a}/${b} + ${c}/${D}`,ans,fwrong(ans,[`${a+c}/${b+D}`,fr(a+c,D),fr(N+1,D),fr(N,D+1),fr(N+2,D),fr(N+1,D+1)]),
+      `On met au même dénominateur (${D}) : ${a}/${b} = ${a*k}/${D}. Puis ${a*k}/${D} + ${c}/${D} = ${N}/${D}${ans!==N+'/'+D?' = '+ans:''}. On n’additionne jamais les dénominateurs.`));},
+  ()=>{let a,b,c,d;do{a=ri(1,5);b=ri(2,7);c=ri(1,5);d=ri(2,7);}while(gcd(a,b)!==1||gcd(c,d)!==1||a===b||c===d);const ans=fr(a*c,b*d);
+    return fq(Q.choice('Calcule. Donne la fraction la plus simple.',`${a}/${b} × ${c}/${d}`,ans,fwrong(ans,[fr(a*d,b*c),fr(a+c,b+d),fr(a*c+1,b*d),fr(a*c,b*d+1),fr(a*c+2,b*d),fr(a*c+1,b*d+1)]),
+      `On multiplie les numérateurs entre eux et les dénominateurs entre eux : ${a} × ${c} = ${a*c} et ${b} × ${d} = ${b*d}. Résultat : ${a*c}/${b*d}${ans!==a*c+'/'+b*d?' = '+ans:''}.`));},
+  ()=>{let n,d;do{d=pick([2,4,5,10,20,25,50]);n=ri(1,d-1);}while(gcd(n,d)!==1);return fq(Q.num('Écris cette fraction en pourcentage.',`${n}/${d}`,n*100/d,`${n} ÷ ${d} = ${nf(n/d)}, soit ${n*100/d} %.`,'%'));},
+  ()=>{let a,b;do{a=ri(1,6);b=ri(a+1,9);}while(gcd(a,b)!==1);const k=ri(2,6),ans=`${a*k}/${b*k}`;
+    return fq(Q.choice(`Quelle fraction est égale à ${a}/${b} ?`,'',ans,fwrong(ans,[`${a*k+1}/${b*k}`,`${a+k}/${b+k}`,`${a*k}/${b*k+k}`,`${a*k}/${b*k+1}`,`${a*k+2}/${b*k}`,`${a*k+1}/${b*k+k+1}`]),
+      `On multiplie le haut et le bas par le même nombre (${k}) : ${a} × ${k} = ${a*k} et ${b} × ${k} = ${b*k}. Ajouter le même nombre en haut et en bas change la fraction.`));},
+  ()=>{let n,d;do{d=pick([2,3,4,5]);n=ri(1,d-1);}while(gcd(n,d)!==1);const X=d*ri(2,12),v=X/d*n;
+    return fq(Q.num(PB,n===1?`${n}/${d} d’un nombre vaut ${v}. Quel est ce nombre ?`:`Les ${n}/${d} d’un nombre valent ${v}. Quel est ce nombre ?`,X,n===1?`Le nombre vaut ${d} fois plus : ${v} × ${d} = ${X}.`:`1/${d} du nombre vaut ${v} ÷ ${n} = ${v/n}. Le nombre entier vaut ${v/n} × ${d} = ${X}.`));}
+ ],[
+  ()=>{let a,c,b,d,plus,N;do{[b,d]=pick([[2,3],[3,4],[2,5],[3,5],[4,5],[2,7],[3,7],[5,6],[3,8],[4,7],[5,8]]);if(ri(0,1))[b,d]=[d,b];a=ri(1,b-1);c=ri(1,d-1);plus=ri(0,1);N=plus?a*d+c*b:a*d-c*b;}while(gcd(a,b)!==1||gcd(c,d)!==1||N<=0);
+    const D=b*d,ans=fr(N,D),trap=plus?`${a+c}/${b+d}`:(a-c>0&&b!==d?`${a-c}/${Math.abs(b-d)}`:fr(N+3,D));
+    return fq(Q.choice('Calcule. Donne la fraction la plus simple.',`${a}/${b} ${plus?'+':'−'} ${c}/${d}`,ans,fwrong(ans,[trap,fr(N+1,D),fr(N,D+1),fr(N+2,D),fr(N+1,D+1),fr(N+4,D)]),
+      `Dénominateur commun : ${b} × ${d} = ${D}. ${a}/${b} = ${a*d}/${D} et ${c}/${d} = ${c*b}/${D}. Donc ${a*d}/${D} ${plus?'+':'−'} ${c*b}/${D} = ${N}/${D}${ans!==N+'/'+D?' = '+ans:''}.`));},
+  ()=>{let a,b,c,d;do{a=ri(1,5);b=ri(2,7);c=ri(1,5);d=ri(2,7);}while(gcd(a,b)!==1||gcd(c,d)!==1||a===b||c===d||a*d===b*c);const ans=fr(a*d,b*c);
+    return fq(Q.choice('Calcule. Donne la fraction la plus simple.',`${a}/${b} ÷ ${c}/${d}`,ans,fwrong(ans,[fr(a*c,b*d),fr(b*c,a*d),fr(a+d,b+c),fr(a*d+1,b*c),fr(a*d,b*c+1),fr(a*d+2,b*c)]),
+      `Diviser par une fraction, c’est multiplier par son inverse : ${a}/${b} × ${d}/${c} = ${a*d}/${b*c}${ans!==a*d+'/'+b*c?' = '+ans:''}.`));},
+  ()=>{const T=[['0,375','3/8'],['0,125','1/8'],['0,6','3/5'],['0,875','7/8'],['0,04','1/25'],['1,25','5/4'],['0,45','9/20'],['0,625','5/8'],['0,15','3/20'],['2,5','5/2'],['0,08','2/25'],['0,35','7/20']],[d,f]=pick(T),[n,m]=f.split('/');
+    return fq(Q.choice('Écris ce nombre sous forme de fraction, la plus simple possible.',d,f,shuffle(T.map(x=>x[1])),`${n} ÷ ${m} = ${d}. Donc ${d} = ${f}.`));},
+  ()=>{const a=ri(2,5),b=ri(2,5),ans=fr((a-1)*(b-1),a*b),t=a*b-a-b;
+    return fq(Q.choice(PB,`On dépense 1/${a} d’une somme, puis 1/${b} de ce qui reste. Quelle fraction de la somme reste-t-il ?`,ans,fwrong(ans,[t>0?fr(t,a*b):fr(1,a*b+1),fr(1,a*b),fr((a-1)*(b-1)+1,a*b),fr(a-1,a+1),fr(1,a+b),fr((a-1)*(b-1)+2,a*b+1)]),
+      `Après la première dépense, il reste ${fr(a-1,a)}. On garde ensuite ${fr(b-1,b)} de ce reste : ${fr(a-1,a)} × ${fr(b-1,b)} = ${ans}.`));},
+  ()=>{const P=[[1,2],[2,3],[3,4],[3,5],[4,7],[5,8],[5,9],[7,12],[2,5],[3,7],[4,9],[5,6],[7,10],[5,7],[7,9],[3,8]],fs=shuffle(P).slice(0,4).sort((x,y)=>y[0]/y[1]-x[0]/x[1]);
+    return fq(Q.choice('Quelle fraction est la plus grande ?','',fs[0].join('/'),fs.slice(1).map(x=>x.join('/')),'En nombres décimaux : '+fs.map(x=>`${x.join('/')} ≈ ${nf(Math.round(x[0]/x[1]*100)/100)}`).join(' ; ')+'.'));}
+ ]],
+
+M4:[[ // ---------- Proportionnalité ----------
+  ()=>{const u=ri(2,9),n1=ri(2,6);let n2;do{n2=ri(2,12);}while(n2===n1);const o=pick(['kg de fruits','cahiers','billets de tombola','mètres de tissu','boîtes de clous']);
+    return Q.num(PB,`${n1} ${o} coûtent ${u*n1} €. Combien coûtent ${n2} ${o} ?`,u*n2,`Prix pour 1 : ${u*n1} ÷ ${n1} = ${u} €. Pour ${n2} : ${u} × ${n2} = ${u*n2} €.`,'€');},
+  ()=>{const g=pick([25,40,50,75,100,125]),p1=pick([2,4,6]),p2=pick([3,5,8,10,12]);
+    return Q.num(PB,`Pour ${p1} personnes, il faut ${g*p1} g de farine. Combien de grammes faut-il pour ${p2} personnes ?`,g*p2,`Pour 1 personne : ${g*p1} ÷ ${p1} = ${g} g. Pour ${p2} personnes : ${g} × ${p2} = ${nf(g*p2)} g.`,'g');},
+  ()=>{const v=pick([50,60,80,90,110,130]),t=ri(2,5);return Q.num(PB,`Une voiture roule à ${v} km/h pendant ${t} heures. Quelle distance parcourt-elle ?`,v*t,`Distance = vitesse × durée = ${v} × ${t} = ${v*t} km.`,'km');},
+  ()=>{const v=pick([80,120,150,200,250,300]),t=ri(2,4);return Q.num(PB,`Un train parcourt ${v*t} km en ${t} heures. Quelle est sa vitesse moyenne ?`,v,`Vitesse = distance ÷ durée = ${v*t} ÷ ${t} = ${v} km/h.`,'km/h');}
+ ],[
+  ()=>{const u2=pick([3,5,7,9,11,15]),n1=pick([2,4,6,8]);let n2;do{n2=2*ri(2,7);}while(n2===n1);const o=pick(['cahiers','stylos','croissants','tickets de bus','plants de tomates']);
+    return Q.num(PB,`${n1} ${o} coûtent ${u2*n1/2} €. Combien coûtent ${n2} ${o} ?`,u2*n2/2,`Prix pour 1 : ${u2*n1/2} ÷ ${n1} = ${nf(u2/2)} €. Pour ${n2} : ${nf(u2/2)} × ${n2} = ${u2*n2/2} €.`,'€');},
+  ()=>{const [den,m]=pick([[1000,10],[5000,50],[25000,250],[50000,500],[100000,1000],[200000,2000]]),cm=ri(2,9);
+    return Q.num(PB,`Sur une carte à l’échelle 1/${nf(den)}, deux points sont à ${cm} cm l’un de l’autre. Quelle est la distance réelle, en mètres ?`,cm*m,`1 cm sur la carte = ${nf(den)} cm en vrai, soit ${nf(m)} m. Donc ${cm} cm = ${cm} × ${nf(m)} = ${nf(cm*m)} m.`,'m');},
+  ()=>{const [v,ms]=pick([[60,[10,15,20,25,40,45,50]],[80,[15,30,45]],[90,[10,20,40,50]],[120,[5,10,15,20,25,35,45]]]),m=pick(ms),d=v*m/60;
+    return Q.num(PB,`À ${v} km/h, combien de minutes faut-il pour parcourir ${d} km ?`,m,`En 60 minutes, on parcourt ${v} km. Pour ${d} km : ${d} × 60 ÷ ${v} = ${m} minutes.`,'min');},
+  ()=>{let c,d;do{c=ri(4,8);d=pick([150,200,250,300,350,400,450,500,650]);}while(c*d%100);return Q.num(PB,`Une voiture consomme ${c} litres aux 100 km. Combien de litres faut-il pour ${d} km ?`,c*d/100,`${d} km, c’est ${nf(d/100)} fois 100 km. Il faut donc ${c} × ${nf(d/100)} = ${c*d/100} litres.`,'L');}
+ ],[
+  ()=>{const [v1,v2,avg]=pick([[60,40,48],[60,30,40],[90,45,60],[120,60,80],[100,25,40],[80,48,60],[30,20,24],[60,90,72],[120,80,96],[40,24,30]]),d=v1*v2/gcd(v1,v2),k=x=>nf(x)+' km/h';
+    return Q.choice(PB,`On fait l’aller à ${v1} km/h et le retour, par la même route, à ${v2} km/h. Quelle est la vitesse moyenne sur tout le trajet ?`,k(avg),[(v1+v2)/2,avg-4,avg+4,Math.round(Math.sqrt(v1*v2)),avg+8,avg-8].map(k),
+      `Prenons ${d} km pour l’aller. Aller : ${d/v1} h. Retour : ${d/v2} h. Au total : ${2*d} km en ${d/v1+d/v2} h, soit ${avg} km/h. Ce n’est pas la moyenne des deux vitesses : on roule plus longtemps à la vitesse lente.`);},
+  ()=>{const ms=5*ri(1,8),kh=ms*36/10;return ri(0,1)?Q.num('Convertis.',`${kh} km/h = … m/s`,ms,`1 km/h = 1 000 m en 3 600 s. On divise par 3,6 : ${kh} ÷ 3,6 = ${ms} m/s.`,'m/s'):Q.num('Convertis.',`${ms} m/s = … km/h`,kh,`En 1 heure (3 600 s), on fait ${ms} × 3 600 = ${nf(ms*3600)} m. On multiplie par 3,6 : ${ms} × 3,6 = ${kh} km/h.`,'km/h');},
+  ()=>{let n1,t1,n2,W;do{n1=pick([2,3,4,5,6,8]);t1=pick([3,4,6,8,9,10,12]);W=n1*t1;n2=ri(2,12);}while(n2===n1||W%n2);
+    return Q.num(PB,`${n1} peintres repeignent un immeuble en ${t1} jours. Combien de jours faut-il à ${n2} peintres, au même rythme ?`,W/n2,`Le chantier demande ${n1} × ${t1} = ${W} journées de travail. À ${n2} : ${W} ÷ ${n2} = ${W/n2} jours. ${n2>n1?'Plus':'Moins'} de peintres, ${n2>n1?'moins':'plus'} de jours.`,'jours');},
+  ()=>{const r2=pick([5,7,9,15,25]),t2=2*ri(3,20);return Q.num(PB,`Un robinet remplit ${r2} litres en 2 minutes. Combien de minutes faut-il pour remplir ${r2*t2/2} litres ?`,t2,`Débit : ${r2} ÷ 2 = ${nf(r2/2)} litres par minute. ${r2*t2/2} ÷ ${nf(r2/2)} = ${t2} minutes.`,'min');},
+  ()=>{const c=pick([4,5,6,8]),d=50*ri(3,12),l=c*d/100;return Q.num(PB,`Une voiture consomme ${c} litres aux 100 km. Le litre de carburant coûte 2 €. Combien coûte un trajet de ${d} km ?`,l*2,`Carburant : ${c} × ${nf(d/100)} = ${nf(l)} litres. Coût : ${nf(l)} × 2 = ${l*2} €.`,'€');}
+ ]],
+
+M5:[[ // ---------- Géométrie et mesures ----------
+  ()=>{const L=ri(5,20),l=ri(2,L-1);return Q.num('Calcule le périmètre.',`Un rectangle mesure ${L} m sur ${l} m.`,2*(L+l),`Périmètre = 2 × (longueur + largeur) = 2 × (${L} + ${l}) = ${2*(L+l)} m.`,'m');},
+  ()=>{const L=ri(5,20),l=ri(2,L-1);return Q.num('Calcule l’aire.',`Un rectangle mesure ${L} m sur ${l} m.`,L*l,`Aire = longueur × largeur = ${L} × ${l} = ${L*l} m².`,'m²');},
+  ()=>{const c=ri(3,15);return ri(0,1)?Q.num('Calcule le périmètre.',`Un carré a un côté de ${c} cm.`,4*c,`Périmètre = 4 × côté = 4 × ${c} = ${4*c} cm.`,'cm'):Q.num('Calcule l’aire.',`Un carré a un côté de ${c} cm.`,c*c,`Aire = côté × côté = ${c} × ${c} = ${c*c} cm².`,'cm²');},
+  ()=>{const [x,u1,k,u2,why]=pick([[1.5,'km',1000,'m','1 km = 1 000 m'],[2.5,'km',1000,'m','1 km = 1 000 m'],[0.8,'km',1000,'m','1 km = 1 000 m'],[4.75,'km',1000,'m','1 km = 1 000 m'],[1.2,'m',100,'cm','1 m = 100 cm'],[0.45,'m',100,'cm','1 m = 100 cm'],[3.08,'m',100,'cm','1 m = 100 cm'],
+      [1.5,'h',60,'min','1 h = 60 min'],[2.5,'h',60,'min','1 h = 60 min'],[0.25,'h',60,'min','1 h = 60 min'],[0.75,'h',60,'min','1 h = 60 min'],[1.5,'kg',1000,'g','1 kg = 1 000 g'],[0.25,'kg',1000,'g','1 kg = 1 000 g'],[2.4,'kg',1000,'g','1 kg = 1 000 g'],[1.5,'L',100,'cL','1 L = 100 cL'],[0.75,'L',1000,'mL','1 L = 1 000 mL']]),r=Math.round(x*k);
+    return Q.num('Convertis.',`${nf(x)} ${u1} = … ${u2}`,r,`${why}. Donc ${nf(x)} × ${nf(k)} = ${nf(r)} ${u2}.`,u2);},
+  ()=>{const b=2*ri(2,10),h=ri(3,12);return Q.num('Calcule l’aire.',`Un triangle a une base de ${b} cm et une hauteur de ${h} cm.`,b*h/2,`Aire = base × hauteur ÷ 2 = ${b} × ${h} ÷ 2 = ${b*h/2} cm².`,'cm²');}
+ ],[
+  ()=>{const a=ri(2,10),b=ri(2,10),c=ri(2,10);return Q.num('Calcule le volume.',`Une boîte (un pavé droit) mesure ${a} cm × ${b} cm × ${c} cm.`,a*b*c,`Volume = longueur × largeur × hauteur = ${a} × ${b} × ${c} = ${nf(a*b*c)} cm³.`,'cm³');},
+  ()=>{const [a,b,c]=pick(TRIPLETS),k=ri(1,4);return Q.num('Utilise le théorème de Pythagore.',`Dans un triangle rectangle, les côtés de l’angle droit mesurent ${a*k} cm et ${b*k} cm. Combien mesure l’hypoténuse ?`,c*k,
+    `${a*k}² + ${b*k}² = ${a*a*k*k} + ${b*b*k*k} = ${nf(c*c*k*k)}. Et √${c*c*k*k} = ${c*k} cm.`,'cm');},
+  ()=>{const a=ri(20,80),b=ri(20,80);return Q.num(PB,`Dans un triangle, deux angles mesurent ${a}° et ${b}°. Combien mesure le troisième ?`,180-a-b,`La somme des angles d’un triangle est 180°. 180 − ${a} − ${b} = ${180-a-b}°.`,'°');},
+  ()=>{const [x,u,r,why]=pick([['1 m²','cm²',10000,'1 m = 100 cm, donc 1 m² = 100 × 100 = 10 000 cm².'],['3 m²','dm²',300,'1 m = 10 dm, donc 1 m² = 10 × 10 = 100 dm².'],['2 L','cm³',2000,'1 L = 1 dm³ = 1 000 cm³.'],['1 ha','m²',10000,'1 hectare = 100 m × 100 m = 10 000 m².'],
+      ['5 dm³','L',5,'1 dm³ = 1 L.'],['1 km²','ha',100,'1 km² = 1 000 000 m² et 1 ha = 10 000 m². Donc 1 km² = 100 ha.'],['2,5 ha','m²',25000,'1 ha = 10 000 m².'],['4 000 cm²','dm²',40,'100 cm² = 1 dm².'],['1 cm³','mm³',1000,'1 cm = 10 mm, donc 1 cm³ = 10 × 10 × 10 = 1 000 mm³.']]);
+    return Q.num('Convertis.',`${x} = … ${u}`,r,why,u);},
+  ()=>{const r=ri(2,10),f=n=>`${n}π ≈ ${nf1(Math.PI*n)} cm²`;return Q.choice(PB,`Un disque a un rayon de ${r} cm. Quelle est son aire ?`,f(r*r),[f(2*r),f(r),f(4*r*r),f(2*r*r),f(r*r+r)],`Aire = π × rayon² = π × ${r}² = ${r*r}π ≈ ${nf1(Math.PI*r*r)} cm².`);},
+  ()=>{const r=ri(2,10),f=n=>`${n}π ≈ ${nf1(Math.PI*n)} cm`;return Q.choice(PB,`Un cercle a un rayon de ${r} cm. Quel est son périmètre ?`,f(2*r),[f(r*r),f(r),f(4*r),f(3*r),f(2*r+1)],`Périmètre = 2 × π × rayon = 2 × π × ${r} = ${2*r}π ≈ ${nf1(2*Math.PI*r)} cm.`);}
+ ],[
+  ()=>{const r=ri(2,6),h=ri(3,12),f=n=>`${n}π ≈ ${nf1(Math.PI*n)} cm³`;return Q.choice(PB,`Un cylindre a un rayon de ${r} cm et une hauteur de ${h} cm. Quel est son volume ?`,f(r*r*h),[f(2*r*h),f(r*h),f(2*r*r*h),f(r*h*h),f(4*r*r*h),f(r*r*h+r)],
+    `Volume = π × rayon² × hauteur = π × ${r*r} × ${h} = ${r*r*h}π ≈ ${nf1(Math.PI*r*r*h)} cm³.`);},
+  ()=>{const [a,b,c]=pick(TRIPLETS),k=ri(1,4),sw=ri(0,1),x=(sw?b:a)*k,y=(sw?a:b)*k;return Q.num('Utilise le théorème de Pythagore.',`Dans un triangle rectangle, l’hypoténuse mesure ${c*k} cm et un autre côté ${x} cm. Combien mesure le troisième côté ?`,y,
+    `${c*k}² − ${x}² = ${nf(c*c*k*k)} − ${nf(x*x)} = ${nf(y*y)}. Et √${y*y} = ${y} cm.`,'cm');},
+  ()=>{const k=pick([2,3,4,5,10]);return ri(0,1)?Q.num(PB,`On multiplie toutes les longueurs d’une figure par ${k}. Par combien son aire est-elle multipliée ?`,k*k,`Les aires sont multipliées par ${k}² = ${k*k}.`)
+    :Q.num(PB,`On multiplie toutes les longueurs d’un solide par ${k}. Par combien son volume est-il multiplié ?`,k**3,`Les volumes sont multipliés par ${k}³ = ${nf(k**3)}.`);},
+  ()=>{const [x,u,r,why]=pick([['2,5 m³','L',2500,'1 m³ = 1 000 L.'],['0,3 m³','L',300,'1 m³ = 1 000 L.'],['0,05 m³','L',50,'1 m³ = 1 000 L.'],['3 dm³','cm³',3000,'1 dm³ = 1 000 cm³.'],['45 cL','mL',450,'1 cL = 10 mL.'],['2,4 t','kg',2400,'1 tonne = 1 000 kg.'],['0,6 ha','m²',6000,'1 ha = 10 000 m².'],['0,02 km²','m²',20000,'1 km² = 1 000 000 m².']]);
+    return Q.num('Convertis.',`${x} = … ${u}`,r,why,u);},
+  ()=>{let B,b,h;do{B=ri(6,15);b=ri(2,B-1);h=ri(2,10);}while((B+b)*h%2);return Q.num('Calcule l’aire.',`Un trapèze a des bases de ${B} cm et ${b} cm, et une hauteur de ${h} cm.`,(B+b)*h/2,`Aire = (grande base + petite base) × hauteur ÷ 2 = (${B} + ${b}) × ${h} ÷ 2 = ${(B+b)*h/2} cm².`,'cm²');},
+  ()=>{const a=ri(2,12),f=(t,v)=>`${t} ≈ ${nf1(v)} cm`;return Q.choice(PB,`Un carré a un côté de ${a} cm. Combien mesure sa diagonale ?`,f(a+'√2',a*Math.SQRT2),[f(a+'√3',a*Math.sqrt(3)),`${2*a} cm`,f(a+'√2 ÷ 2',a*Math.SQRT2/2),`${a*a} cm`],
+    `La diagonale est l’hypoténuse d’un triangle rectangle de côtés ${a} et ${a} : √(${a}² + ${a}²) = ${a}√2 ≈ ${nf1(a*Math.SQRT2)} cm.`);},
+  ()=>{const [x,m]=pick([[1.2,12],[2.4,24],[0.7,42],[3.25,15],[1.75,45],[2.1,6],[4.5,30],[1.4,24],[0.35,21],[2.9,54]]),h=Math.floor(x),d=Math.round((x-h)*100)/100;
+    return Q.num('Convertis en heures et minutes.',`${nf(x)} h = ${h} h et … min`,m,`${nf(d)} h = ${nf(d)} × 60 = ${m} min. Attention : ${nf(d)} h ne veut pas dire ${Math.round(d*100)} minutes.`,'min');}
+ ]]
+};
+// Une question à choix a toujours 4 réponses : sinon on en tire une autre.
+Object.keys(MA).forEach(id=>{GEN[id]=lv=>{let q,t=0;do{q=pick(MA[id][lv-1])();}while(q.type==='choice'&&q.choices.length<4&&++t<30);return q;};});
+
+/* ===================== FRANÇAIS =====================
+   Chaque ligne : [phrase ou question, bonne réponse, 'mauvaise|mauvaise', explication (ou clé d'une règle)].
+   « ___ » marque le mot à trouver. Pour F4 : [bon mot, 'mal écrit|mal écrit', explication]. */
+const RULE={
+ aA:'« a » est le verbe avoir : on peut dire « avait ». « à » est une préposition.',
+ etEst:'« est » est le verbe être : on peut dire « était ». « et » relie deux mots (« et puis »).',
+ onOnt:'« ont » est le verbe avoir : on peut dire « avaient ». « on » peut se remplacer par « il ».',
+ sonSont:'« sont » est le verbe être : on peut dire « étaient ». « son » = le sien.',
+ ouOu:'« où » (avec accent) indique un lieu ou un moment. « ou » = « ou bien ».',
+ ceSe:'« se » se place devant un verbe (se lever). « ce » se place devant un nom, ou veut dire « cela ».',
+ cesSes:'« ses » = les siens (possession). « ces » = ceux-là (on montre).',
+ cest:'« c’est » = cela est. « s’est » se place devant un participe passé (il s’est levé). « ces » et « ses » se placent devant un nom.',
+ laLa:'« là » indique un lieu. « l’a » = « l’avait ». « la » est un article ou un pronom.',
+ leur:'« leur » devant un verbe est invariable (= à eux). Devant un nom : « leur » + singulier, « leurs » + pluriel.',
+ peu:'« peut » et « peux » viennent du verbe pouvoir (je peux, tu peux, il peut). « peu » = pas beaucoup.',
+ quel:'« qu’elle » peut se remplacer par « qu’il ». Sinon, on écrit « quel », « quelle », « quels » ou « quelles », selon le nom.',
+ sans:'« s’en » = se + en (s’en aller). « sans » est le contraire d’« avec ».',
+ quand:'« quand » = lorsque. « quant à » = en ce qui concerne. « qu’en » = que + en.',
+ ni:'« n’y » = ne + y (il n’y a pas). « ni » sert à nier deux choses (ni l’un ni l’autre).',
+ tot:'« plus tôt » est le contraire de « plus tard ». « plutôt » = de préférence.',
+ quoique:'« quoique » = bien que. « quoi que » (en deux mots) = quelle que soit la chose que.',
+ quelque:'« quel que » (en deux mots) se place devant le verbe être et s’accorde : quelle que soit, quelles que soient. « quelques » = plusieurs. « quelque » devant un nombre = environ (invariable).',
+ davantage:'« davantage » = plus. « d’avantage(s) » = de + le nom « avantage ».',
+ pret:'« prêt à » = préparé pour (il s’accorde). « près de » = sur le point de, ou proche de.',
+ cense:'« censé » = supposé (être censé faire). « sensé » = qui a du bon sens.',
+ ppAvoir:'Avec « avoir », le participe passé s’accorde avec le complément d’objet direct (COD) seulement si celui-ci est placé avant le verbe.',
+ ppEtre:'Avec « être », le participe passé s’accorde avec le sujet (les verbes pronominaux suivent une règle à part).',
+ vingt:'« vingt » et « cent » prennent un « s » quand ils sont multipliés et qu’aucun nombre ne les suit : quatre-vingts, deux cents, mais quatre-vingt-trois, deux cent dix.',
+ couleur:'Un adjectif de couleur s’accorde (des chemises bleues). Mais un nom utilisé comme couleur reste invariable (marron, orange ; sauf rose, mauve, fauve et pourpre, qui s’accordent), et une couleur en deux mots aussi (bleu clair).',
+ ppPron:'Verbe pronominal : le participe s’accorde avec « se » si « se » est COD (elles se sont lavées). S’il y a un autre COD après, ou si « se » veut dire « à soi », pas d’accord (elles se sont lavé les mains, ils se sont parlé).',
+ si:'Après « si » (condition), on n’emploie jamais le conditionnel : si j’avais su, si tu venais.',
+ futCond:'Futur : -rai (je viendrai, c’est sûr). Conditionnel : -rais (je viendrais, si…).',
+ subj:'Après « il faut que », « je veux que », « bien que », « avant que », on emploie le subjonctif.'
+};
+const FR={
+F1:[[ // ---------- Homophones ----------
+ ['Il ___ très faim ce soir.','a','à','aA'],
+ ['Je vais ___ la boulangerie.','à','a','aA'],
+ ['Elle a oublié ses clés ___ la maison.','à','a','aA'],
+ ['Le café ___ trop chaud.','est','et','etEst'],
+ ['Il prend son sac ___ son manteau.','et','est','etEst'],
+ ['Paul ___ parti tôt ce matin.','est','et','etEst'],
+ ['Mes voisins ___ acheté une voiture.','ont','on','onOnt'],
+ ['Ce soir, ___ mange chez des amis.','on','ont','onOnt'],
+ ['Les enfants ___ dans le jardin.','sont','son','sonSont'],
+ ['Il a perdu ___ téléphone.','son','sont','sonSont'],
+ ['Tu préfères le thé ___ le café ?','ou','où','ouOu'],
+ ['___ as-tu rangé les papiers ?','Où','Ou','ouOu'],
+ ['Il ___ lève tous les jours à six heures.','se','ce','ceSe'],
+ ['J’aime beaucoup ___ quartier.','ce','se','ceSe'],
+ ['Elle range ___ propres affaires dans son sac.','ses','ces','cesSes'],
+ ['Regarde ___ nuages, là-haut !','ces','ses','cesSes'],
+ ['Le jour ___ il est arrivé, il pleuvait.','où','ou','ouOu'],
+ ['Ils ___ fini leur travail.','ont','on','onOnt']
+],[
+ ['___ une très bonne nouvelle.','C’est','S’est|Ces|Ses','cest'],
+ ['Elle ___ blessée en tombant.','s’est','c’est|ses|ces','cest'],
+ ['Il ___ trompé de route.','s’est','c’est|ces','cest'],
+ ['Pose le livre ___, sur la table.','là','la|l’a','laLa'],
+ ['Ce film, il ___ déjà vu deux fois.','l’a','la|là','laLa'],
+ ['Je ___ ai dit la vérité.','leur','leurs','leur'],
+ ['Ils ont pris ___ manteaux.','leurs','leur','leur'],
+ ['Les élèves rendent ___ copie au professeur.','leur','leurs','leur'],
+ ['Il ___ venir demain s’il le souhaite.','peut','peu|peux','peu'],
+ ['Il reste très ___ de pain.','peu','peut|peux','peu'],
+ ['Je ___ t’aider si tu veux.','peux','peut|peu','peu'],
+ ['Je crois ___ arrivera en retard.','qu’elle','quelle|quel','quel'],
+ ['___ heure est-il ?','Quelle','Qu’elle|Quel','quel'],
+ ['Il est parti ___ dire au revoir.','sans','s’en|sens','sans'],
+ ['Il ___ va demain matin.','s’en','sans|sens','sans'],
+ ['___ à moi, je préfère rester ici.','Quant','Quand|Qu’en','quand'],
+ ['___ penses-tu ?','Qu’en','Quand|Quant','quand'],
+ ['Il ___ a plus de pain.','n’y','ni','ni'],
+ ['Il ne boit ___ thé ni café.','ni','n’y','ni'],
+ ['Es-tu ___ de toi ?','sûr','sur','« sûr » (avec accent) = certain. « sur » = au-dessus de.'],
+ ['Il a ___ partir plus tôt.','dû','du','« dû » (avec accent) est le participe passé de devoir. « du » = de + le.']
+],[
+ ['Je préfère partir ___ pour éviter les bouchons.','plus tôt','plutôt','tot'],
+ ['Prends ___ le train, c’est plus rapide.','plutôt','plus tôt','tot'],
+ ['___ soit fatigué, il continue.','Quoiqu’il','Quoi qu’il','quoique'],
+ ['___ dises, il ne t’écoutera pas.','Quoi que tu','Quoique tu','quoique'],
+ ['___ soient vos raisons, vous devez prévenir.','Quelles que','Quelques|Quelque|Quel que','quelque'],
+ ['Il a invité ___ amis.','quelques','quelque|quel que','quelque'],
+ ['Il y avait ___ deux cents personnes.','quelque','quelques|quel que','quelque'],
+ ['Il faudrait travailler ___.','davantage','d’avantage|d’avantages','davantage'],
+ ['Ce contrat offre peu ___.','d’avantages','davantage','davantage'],
+ ['Elle est ___ à partir.','prête','près','pret'],
+ ['Il était ___ de renoncer.','près','prêt','pret'],
+ ['Ce travail prendra des semaines, ___ des mois.','voire','voir','« voire » = et même. « voir » est le verbe.'],
+ ['Tu es ___ arriver à l’heure.','censé','sensé','cense'],
+ ['C’est une remarque ___.','sensée','censée','cense'],
+ ['Un ___ oppose les deux voisins.','différend','différent','« un différend » (avec un d) = un désaccord. « différent » = pas pareil.'],
+ ['Il a accompli sa ___ avec soin.','tâche','tache','« tâche » (avec accent) = travail à faire. « tache » = salissure.'],
+ ['La prochaine ___ du Parlement commence en octobre.','session','cession','« session » = période de travail. « cession » = fait de céder, de vendre.'],
+ ['Je l’ai vérifié par ___ de conscience.','acquit','acquis','« par acquit de conscience » vient d’acquitter. « acquis » vient d’acquérir.'],
+ ['Nous avons ___ à un spécialiste.','affaire','à faire','« avoir affaire à quelqu’un » = être en rapport avec lui : c’est l’écriture retenue par l’usage. « avoir à faire » = avoir quelque chose à faire (j’ai à faire un rapport).'],
+ ['Il a agi à ___.','dessein','dessin','« à dessein » = exprès. Un dessein est un projet.'],
+ ['Sa voix ___ dans la salle vide.','résonne','raisonne','« résonner » = faire du bruit, de l’écho. « raisonner » = réfléchir.'],
+ ['Il faut tirer ___ de cette expérience.','parti','partie','« tirer parti » et « prendre parti » : sans « e ». « prendre à partie », « faire partie » : avec « e ».'],
+ ['Elle l’a pris à ___ devant tout le monde.','partie','parti','« prendre à partie » et « faire partie » : avec « e ». « tirer parti », « prendre parti » : sans « e ».']
+]],
+F2:[[ // ---------- Accords ----------
+ ['Les fleurs sont ___.','belles','belle|beaux','L’adjectif s’accorde avec « fleurs » : féminin pluriel.'],
+ ['Une ___ maison.','grande','grand|grands','L’adjectif s’accorde avec « maison » : féminin singulier.'],
+ ['Les enfants ___ dans la cour.','jouent','joue|joues','Le verbe s’accorde avec le sujet « les enfants » : ils jouent.'],
+ ['Il a acheté des pommes ___.','mûres','mûre|mûrs','L’adjectif s’accorde avec « pommes » : féminin pluriel.'],
+ ['Elles sont ___ hier.','parties','parti|partis|partie','ppEtre'],
+ ['Mon frère et ma sœur ___ à Lyon.','habitent','habite|habites','Deux sujets : le verbe se met au pluriel.'],
+ ['Il lit tous les ___.','journaux','journals|journeaux','La plupart des noms en -al font leur pluriel en -aux : un journal, des journaux (mais des bals, des festivals).'],
+ ['Elle porte de jolis ___.','chapeaux','chapeaus|chapeau','Les noms en -eau prennent un « x » au pluriel.'],
+ ['Tu ___ très bien.','chantes','chante|chantent','Avec « tu », le verbe finit presque toujours par « s ».'],
+ ['C’est toi qui ___ raison.','as','a|ai','Le verbe s’accorde avec « toi » : tu as, donc « toi qui as ».'],
+ ['La plupart des invités ___ arrivés.','sont','est','Après « la plupart des… », le verbe se met au pluriel.'],
+ ['Une table et une chaise ___.','blanches','blanche|blancs','Deux noms féminins : l’adjectif se met au féminin pluriel.'],
+ ['Un livre et une revue ___.','intéressants','intéressantes|intéressant','Un nom masculin et un nom féminin : l’adjectif se met au masculin pluriel.'],
+ ['Elle range ses ___ dans un coffret.','bijoux','bijous|bijou','Sept noms en -ou prennent un « x » : bijou, caillou, chou, genou, hibou, joujou, pou.'],
+ ['Les joueurs sont ___.','fatigués','fatigué|fatiguer|fatiguées','ppEtre'],
+ ['Chaque élève ___ son cahier.','apporte','apportent|apportes','Après « chaque », le verbe reste au singulier.']
+],[
+ ['Les lettres que j’ai ___ sont sur la table.','écrites','écrit|écrits|écrite','ppAvoir'],
+ ['J’ai ___ trois lettres ce matin.','écrit','écrites|écrits','ppAvoir'],
+ ['Elle a ___ les fenêtres.','fermé','fermée|fermées','ppAvoir'],
+ ['Les fenêtres, elle les a ___.','fermées','fermé|fermés','ppAvoir'],
+ ['Ils sont ___ à huit heures.','arrivés','arrivé|arriver','ppEtre'],
+ ['Il est une heure et ___.','demie','demi|demis','Après le nom, « demi » s’accorde en genre : une heure et demie.'],
+ ['J’arrive dans une ___-heure.','demi','demie','Devant le nom, « demi » est invariable et prend un trait d’union : une demi-heure.'],
+ ['Cela coûte quatre-___ euros.','vingts','vingt','vingt'],
+ ['Elle a quatre-___-trois ans.','vingt','vingts','vingt'],
+ ['Il a payé deux ___ euros.','cents','cent','vingt'],
+ ['Il a payé deux ___ dix euros.','cent','cents','vingt'],
+ ['Trois ___ personnes sont venues.','mille','milles','Le nombre « mille » est toujours invariable.'],
+ ['Il porte des chemises ___.','bleues','bleu|bleus','couleur'],
+ ['Elle a des yeux ___.','marron','marrons','couleur'],
+ ['Elle porte des chaussures ___.','orange','oranges','couleur'],
+ ['La décision qu’ils ont ___ est la bonne.','prise','pris|prises','ppAvoir'],
+ ['Ils se sont ___ tôt ce matin.','levés','levé|lever','ppPron'],
+ ['Les pommes que j’ai ___ étaient délicieuses.','mangées','mangé|mangés','ppAvoir']
+],[
+ ['Ils se sont ___ la main.','serré','serrés|serrées','ppPron'],
+ ['Elles se sont ___ les mains.','lavé','lavées|lavés','ppPron'],
+ ['Elles se sont ___.','lavées','lavé|lavés','ppPron'],
+ ['Ils se sont ___ pendant des heures.','parlé','parlés','ppPron'],
+ ['Les rois se sont ___ sur le trône.','succédé','succédés','On succède « à » quelqu’un : « se » veut dire « à soi ». Le participe reste invariable.'],
+ ['Elle s’est ___ compte de son erreur.','rendu','rendue','Dans « se rendre compte », le participe est toujours invariable (le COD est « compte »).'],
+ ['Elle porte des robes ___.','bleu clair','bleues claires|bleu claires|bleues clair','couleur'],
+ ['Elle est ___ étonnée.','tout','toute','« tout » = tout à fait : il est invariable devant un adjectif féminin qui commence par une voyelle.'],
+ ['Elle est ___ contente.','toute','tout','« tout » = tout à fait : devant un adjectif féminin qui commence par une consonne, il s’accorde.'],
+ ['Les efforts qu’il a ___ faire sont énormes.','dû','dus|dues','Le COD (« les efforts ») dépend de « faire », pas de « dû ». Le participe reste invariable.'],
+ ['La chanteuse que j’ai ___ chanter est célèbre.','entendue','entendu','Règle classique : le participe suivi d’un infinitif s’accorde si le COD fait l’action de l’infinitif. Ici, c’est la chanteuse qui chante.'],
+ ['La chanson que j’ai ___ chanter est célèbre.','entendu','entendue','Règle classique : le participe suivi d’un infinitif ne s’accorde pas si le COD ne fait pas l’action. La chanson ne chante pas : elle est chantée.'],
+ ['Les dix minutes qu’il a ___ lui ont fait du bien.','couru','courues|courus','« dix minutes » dit combien de temps, ce n’est pas un vrai COD : le participe reste invariable.'],
+ ['Ci-___ la facture demandée.','joint','jointe','En tête de phrase, « ci-joint » est invariable.'],
+ ['Veuillez lire la facture ci-___.','jointe','joint','Placé après le nom, « ci-joint » s’accorde : la facture ci-jointe.'],
+ ['Ce livre a vingt et ___ pages.','une','un','« un » s’accorde en genre dans les nombres : vingt et une pages.'],
+ ['Ce village compte mille neuf ___ quatre-vingts habitants.','cent','cents','vingt'],
+ ['Elle marche ___-pieds.','nu','nue|nus','Devant le nom, « nu » est invariable et prend un trait d’union : nu-pieds, nu-tête.'],
+ ['Elle marche pieds ___.','nus','nu|nue','Placé après le nom, « nu » s’accorde : pieds nus.']
+]],
+F3:[[ // ---------- Conjugaison ----------
+ ['Vous ___ la vérité. (dire)','dites','disez','On dit « vous dites », comme « vous faites » et « vous êtes ».'],
+ ['Vous ___ du sport ? (faire)','faites','faisez','On dit « vous faites », comme « vous dites » et « vous êtes ».'],
+ ['Ils ___ que c’est vrai. (croire)','croient','croivent|croyent','Croire : ils croient. « Croivent » n’existe pas.'],
+ ['Nous ___ nos comptes. (faire)','faisons','fesons','On écrit « faisons », même si l’on prononce « fe ».'],
+ ['Tu ___ venir quand tu veux. (pouvoir)','peux','peut|peus','Pouvoir : je peux, tu peux, il peut.'],
+ ['Demain, j’___ à la piscine. (aller, futur)','irai','irais|allerai','Futur d’aller : j’irai. « Irais » (avec s) est le conditionnel.'],
+ ['Hier, nous ___ au cinéma. (aller)','sommes allés','avons allé|sommes aller','Aller se conjugue avec « être », et le participe s’accorde : nous sommes allés.'],
+ ['Il ___ beau demain. (faire)','fera','ferra|faira','Futur de faire : il fera, avec un seul « r ».'],
+ ['Quand j’étais petit, je ___ au foot. (jouer, imparfait)','jouais','jouai|jouait','Imparfait : je jouais, tu jouais, il jouait.'],
+ ['Elle ___ souvent ses clés. (perdre)','perd','perds|pert','Perdre : je perds, tu perds, il perd. On garde le « d » du radical.'],
+ ['Tu ___ ton frère ? (appeler)','appelles','appelle|appeles','Appeler double le « l » devant un « e » muet : tu appelles. Avec « tu », on ajoute « s ».'],
+ ['J’___ un message. (envoyer)','envoie','envois|envoies','Verbe en -er : j’envoie, avec un « e ». Le « y » devient « i ».'],
+ ['___ ta soupe ! (manger)','Mange','Manges','À l’impératif, les verbes en -er ne prennent pas de « s » à la 2e personne du singulier (sauf devant « en » et « y » : manges-en).'],
+ ['___-y tout de suite ! (aller)','Vas','Va','On écrit « va », mais « vas-y » : on ajoute un « s » devant « y » pour la prononciation.'],
+ ['Ils ___ partir. (vouloir)','veulent','veule|voulent','Vouloir : ils veulent.'],
+ ['Nous ___ à midi. (manger)','mangeons','mangons','On garde le « e » après le « g » devant « o » pour garder le son « j ».']
+],[
+ ['Si j’___ su, je serais venu. (avoir)','avais','aurais','si'],
+ ['Si tu venais, je ___ content. (être)','serais','serai|serait','futCond'],
+ ['Demain, c’est sûr, je ___ te voir. (venir)','viendrai','viendrais|viendrait','futCond'],
+ ['Il faut que tu ___ à l’heure. (être)','sois','soit|es','Subjonctif d’être : que je sois, que tu sois, qu’il soit.'],
+ ['Il faut que j’___ le temps. (avoir)','aie','ai|aies','Subjonctif d’avoir : que j’aie, que tu aies, qu’il ait.'],
+ ['Je veux qu’il ___ ici. (venir)','vienne','vient|viens','subj'],
+ ['Bien qu’il ___ malade, il travaille. (être)','soit','est|sois','subj'],
+ ['Il faut que nous ___ ce travail. (finir)','finissions','finissons','Au subjonctif, « nous » finit par -ions : que nous finissions (sauf être et avoir : soyons, ayons).'],
+ ['J’aimerais que vous ___ plus tôt. (venir)','veniez','venez|viendrez','Au subjonctif, « vous » finit par -iez : que vous veniez (sauf être et avoir : soyez, ayez).'],
+ ['Il ___ la porte et sortit. (ouvrir, passé simple)','ouvrit','ouvra|ouvris','Passé simple d’ouvrir : il ouvrit. « Ouvra » n’existe pas.'],
+ ['Hier, ils ___ leurs amis. (voir, passé composé)','ont vu','ont vus|sont vus','Avec « avoir », pas d’accord quand le COD est placé après : ils ont vu leurs amis.'],
+ ['Vous ___ le train de huit heures ? (prendre)','prenez','prendez','Prendre : nous prenons, vous prenez.'],
+ ['Il ___ le problème. (résoudre)','résout','résoud|résous','Les verbes en -soudre perdent le « d » : je résous, il résout.'],
+ ['Je ___ cette lettre par un merci. (conclure)','conclus','conclue|conclut','Conclure n’est pas un verbe en -er : je conclus, tu conclus, il conclut.'],
+ ['Tu ___ plus vite demain. (courir, futur)','courras','couriras|couras','Futur de courir : deux « r », tu courras.'],
+ ['Nous ___ cela demain. (voir, futur)','verrons','voirons|verons','Futur de voir : nous verrons, avec deux « r ».'],
+ ['Il ___ le colis lundi. (envoyer, futur)','enverra','envoiera|envoyera','Futur d’envoyer : il enverra, comme « il verra ».'],
+ ['Nous ___ fatigués, ce jour-là. (être, imparfait)','étions','êtions|étiont','Imparfait d’être : nous étions, sans accent circonflexe.']
+],[
+ ['Après qu’il ___ parti, nous avons dîné. (être)','est','soit','« après que » est suivi de l’indicatif : l’action a vraiment eu lieu. « avant que » est suivi du subjonctif.'],
+ ['Dis-lui au revoir avant qu’il ne ___. (partir)','parte','part','« avant que » est suivi du subjonctif. « après que » est suivi de l’indicatif.'],
+ ['Ils ___ de l’expérience. (acquérir, présent)','acquièrent','acquérissent|acquèrent','Acquérir : j’acquiers, nous acquérons, ils acquièrent.'],
+ ['Il faut que j’___ de l’expérience. (acquérir)','acquière','acquiers|acquérisse','Subjonctif d’acquérir : que j’acquière.'],
+ ['Nous ___ nos peurs. (vaincre, présent)','vainquons','vaincons|vainquions','Vaincre : je vaincs, il vainc, nous vainquons. Le « c » devient « qu » devant une voyelle, sauf « u » (vainquons, mais vaincu).'],
+ ['Il ___ sa timidité. (vaincre, présent)','vainc','vaint|vainct','Vaincre : il vainc, sans « t ».'],
+ ['Ils ___ tous à la fête. (venir, passé simple)','vinrent','venirent|vinssent','Passé simple de venir : il vint, ils vinrent.'],
+ ['Nous ___ de notre mieux. (faire, passé simple)','fîmes','faisâmes|fûmes','Passé simple de faire : nous fîmes. « Fûmes » est le passé simple d’être.'],
+ ['Il ___ en 1802. (naître, passé simple)','naquit','naissa|naît','Passé simple de naître : il naquit.'],
+ ['Elles ___ le train. (prendre, passé simple)','prirent','prenèrent|prendirent','Passé simple de prendre : il prit, ils prirent.'],
+ ['Il faut que je ___ la vérité. (savoir)','sache','save|sais','Subjonctif de savoir : que je sache.'],
+ ['Il faut que nous ___ venir. (pouvoir)','puissions','pouvions|puissons','Subjonctif de pouvoir : que nous puissions.'],
+ ['Il faut que vous ___ un effort. (faire)','fassiez','faisiez|faites','Subjonctif de faire : que vous fassiez.'],
+ ['L’eau ___ à 100 degrés. (bouillir, présent)','bout','bouille|bouillit','Bouillir : l’eau bout. « Bouille » est le subjonctif, « bouillit » le passé simple.'],
+ ['___ que je t’attends. (savoir, impératif)','Sache','Sais|Saches','Impératif de savoir : sache, sachons, sachez.'],
+ ['___ confiance ! (avoir, impératif, vous)','Ayez','Avez|Ayiez','Impératif d’avoir : aie, ayons, ayez.'],
+ ['Ils ___ de faim. (mourir, futur)','mourront','mouriront|mouront','Futur de mourir : deux « r », ils mourront.'],
+ ['Vous me ___ sans cesse. (contredire, présent)','contredisez','contredites','On dit « vous dites », mais « vous contredisez », « vous prédisez », « vous interdisez ».'],
+ ['Il ___ un paysage. (peindre, présent)','peint','peind|peins','Les verbes en -indre perdent le « d » : je peins, il peint.'],
+ ['Tu ___ un bouton. (coudre, présent)','couds','cous|coud','Coudre garde le « d » : je couds, tu couds, il coud.']
+]],
+F4:[[ // ---------- Orthographe des mots ----------
+ ['accueil','acceuil|accueuil','On écrit « cu » puis « eil », comme dans « cueillir ».'],
+ ['beaucoup','beaucoups|baucoup','« beaucoup » est invariable : jamais de « s ».'],
+ ['toujours','toujour|toujoures','« toujours » prend toujours un « s ».'],
+ ['parmi','parmis|parmie','« parmi » ne prend jamais de « s ».'],
+ ['malgré','malgrés|malgrè','« malgré » ne prend jamais de « s ».'],
+ ['aujourd’hui','aujourdhui|aujourd’huit','Une apostrophe, et pas de « t » à la fin.'],
+ ['longtemps','longtemp|lontemps','long + temps : on garde le « g » et le « s ».'],
+ ['cependant','cepandant|cependent','ce + pendant.'],
+ ['plusieurs','plusieur|plusieures','« plusieurs » prend toujours un « s », et jamais de « e ».'],
+ ['d’abord','d’abors|dabord','de + abord, avec une apostrophe et un « d » final (aborder).'],
+ ['adresse','addresse|adrèsse','Un seul « d » en français (deux en anglais).'],
+ ['appartement','apartement|appartemment','Deux « p » et un seul « m » : ap-par-te-ment.'],
+ ['bientôt','bientot|bientôts','bien + tôt, avec un accent circonflexe.'],
+ ['chaque','chaques|chacque','« chaque » est toujours au singulier.'],
+ ['volontiers','volontier|volontié','« volontiers » prend toujours un « s ».'],
+ ['tranquille','tranquile|trancuille','Deux « l », que l’on prononce « l ».'],
+ ['quatre','quatres|quattre','« quatre » ne prend jamais de « s ».'],
+ ['certes','certe|cèrtes','« certes » prend toujours un « s ».']
+],[
+ ['dilemme','dilemne|dilème','Deux « m », et non « mn » comme dans « indemne ».'],
+ ['connexion','connection|conexion','Avec un « x » en français (« connection » est anglais).'],
+ ['langage','language|langaje','Pas de « u » en français (« language » est anglais).'],
+ ['professionnel','professionel|proffessionnel','Un « f », deux « s », deux « n ».'],
+ ['nécessaire','nécéssaire|necessaire','Un « c », deux « s », et un seul accent : né-ces-saire.'],
+ ['intéressant','interressant|intérressant','Un seul « r » : in-té-res-sant.'],
+ ['exigence','exigeance|éxigence','On écrit « exigeant », mais « exigence ».'],
+ ['apercevoir','appercevoir|aperçevoir','Un seul « p ». Pas de cédille devant « e ».'],
+ ['aggraver','agraver|agravver','Deux « g » : ag-gra-ver.'],
+ ['agresser','aggresser|agrésser','Un seul « g » (alors qu’« aggraver » en a deux).'],
+ ['mourir','mourrir|mourire','Pas de « r » doublé : on ne meurt qu’une fois. « Nourrir », lui, double le « r ».'],
+ ['occurrence','occurence|ocurrence','Deux « c » et deux « r ».'],
+ ['rythme','rhytme|rithme','r-y-t-h-m-e : le « h » vient après le « t ».'],
+ ['bizarre','bizzare|bizare','Un « z », deux « r ».'],
+ ['parallèle','paralèle|parrallèle','Deux « l » au milieu, puis un seul.'],
+ ['soi-disant','soit-disant|soi-disants','« soi » comme dans « soi-même ». Le mot est invariable.'],
+ ['acompte','accompte|acconte','Un seul « c » : a-compte.'],
+ ['quand même','comme même|quant même','« quand même » = malgré tout.'],
+ ['notamment','notament|notemment','Vient de « notant » : -ant donne -amment.'],
+ ['évidemment','évidament|évidamment','Vient de « évident » : -ent donne -emment (on prononce « a »).'],
+ ['magazine','magazin|magazinne','Avec un « z ». (« magasin » prend un « s ».)']
+],[
+ ['dysfonctionnement','dysfonctionement|dysfonctionnemment','Préfixe grec « dys- » (difficulté), comme dans « dyslexie », puis deux « n » : dys-fonc-tion-ne-ment.'],
+ ['étymologie','éthymologie|ethymologie','Pas de « h » : é-ty-mo-lo-gie.'],
+ ['ecchymose','échymose|ecchimose','Deux « c », un « h », un « y ».'],
+ ['aéroport','aréoport|aéroporc','« aéro » (air), comme dans « aérien ».'],
+ ['infarctus','infractus|infarctuce','in-farc-tus : on écrit « far », et non « fra ». Rien à voir avec « fracture ».'],
+ ['pécuniaire','pécunier|pécunière','« pécuniaire » au masculin comme au féminin : un souci pécuniaire, une aide pécuniaire.'],
+ ['obnubiler','omnibuler|obnibuler','Du latin « nubes » (nuage) : ob-nu-bi-ler.'],
+ ['rémunérer','rénumérer|rémunerrer','ré-mu-né-rer. Rien à voir avec « numéro ».'],
+ ['aborigène','arborigène|aborrigène','« ab origine » = depuis l’origine. Rien à voir avec « arbre ».'],
+ ['hypnotiser','hynoptiser|hipnotiser','De « hypnose » : hyp-no-ti-ser.'],
+ ['exorbitant','exhorbitant|exorbittant','Pas de « h » : ex + orbite (qui sort de l’orbite).'],
+ ['cauchemar','cauchemard|cochemar','Pas de « d » final, même si l’on dit « cauchemarder ».'],
+ ['acquiescer','aquiescer|acquiesser','« cq », puis « sc ».'],
+ ['ressusciter','réssuciter|ressuciter','Deux « s », puis « sc » : res-sus-ci-ter.'],
+ ['apparemment','apparament|apparamment','Vient de « apparent » : -ent donne -emment.'],
+ ['cueillir','ceuillir|cueuillir','Après « c » ou « g », on écrit « ue » (et non « eu ») pour garder le son dur : cueillir, accueil, orgueil.'],
+ ['succinct','succint|sucinct','Deux « c », puis « ct » à la fin.'],
+ ['dithyrambique','dithirambique|dythirambique','« thy », puis « ram » : di-thy-ram-bique.'],
+ ['chrysanthème','chrysantème|crysanthème','« chrys- » (or) et « anthème » (fleur).'],
+ ['ophtalmologue','ophtamologue|opthalmologue','oph-tal-mo : « ph », puis « t », puis « l ».']
+]],
+F5:[[ // ---------- Vocabulaire ----------
+ ['Que veut dire « débuter » ?','Commencer','Finir|Attendre|Oublier','Débuter = commencer. Le début est le commencement.'],
+ ['Quel est le contraire de « généreux » ?','Avare','Gentil|Riche|Timide','Une personne avare n’aime pas donner.'],
+ ['Un magazine « hebdomadaire » paraît…','chaque semaine','chaque jour|chaque mois|chaque année','Hebdomadaire = une fois par semaine. Quotidien = chaque jour. Mensuel = chaque mois.'],
+ ['Un pédiatre soigne…','les enfants','les pieds|les dents|les animaux','Le pédiatre est le médecin des enfants. Le podologue soigne les pieds.'],
+ ['Un bénévole est une personne qui…','aide sans être payée','dirige une équipe|travaille la nuit|débute dans un métier','Le bénévole donne son temps gratuitement.'],
+ ['Une décision « unanime » est prise…','par tous, sans exception','par une seule personne|par la moitié du groupe|en secret','Unanime = tout le monde est du même avis.'],
+ ['Un bonheur « éphémère »…','dure très peu de temps','dure toute la vie|est très grand|est caché','Éphémère = qui dure peu.'],
+ ['Une vitre « opaque »…','ne laisse pas passer la lumière','est très fragile|est très propre|laisse tout voir','Opaque est le contraire de transparent.'],
+ ['Un animal « nocturne » vit surtout…','la nuit','le jour|dans l’eau|sous terre','Nocturne = de la nuit. Diurne = du jour.'],
+ ['Un travail « minutieux » est fait…','avec beaucoup de soin','très vite|en une minute|à plusieurs','Minutieux = attentif aux petits détails.'],
+ ['Que veut dire « bref » ?','Court','Long|Drôle|Triste','Un discours bref dure peu de temps.'],
+ ['Quel est le synonyme de « habituel » ?','Courant','Rare|Ancien|Étrange','Habituel, courant, ordinaire : ce qui arrive souvent.'],
+ ['Une personne « bilingue » parle…','deux langues','une seule langue|très vite|une langue ancienne','bi = deux. Trilingue = trois langues.'],
+ ['« Rembourser », c’est…','rendre l’argent','prêter de l’argent|gagner de l’argent|compter l’argent','Rembourser = rendre l’argent reçu ou emprunté.'],
+ ['Un « itinéraire » est…','un chemin à suivre','un horaire de train|un billet|une carte d’identité','L’itinéraire est le trajet prévu pour aller d’un lieu à un autre.'],
+ ['Quel est le contraire de « provisoire » ?','Définitif','Rapide|Urgent|Récent','Provisoire = pour un temps. Définitif = pour toujours.'],
+ ['Un « omnivore » mange…','de tout','seulement de la viande|seulement des plantes|seulement du poisson','omni = tout. Carnivore = viande. Herbivore = plantes.'],
+ ['« Annuler » un rendez-vous, c’est…','le supprimer','le déplacer|le confirmer|le noter','Reporter = déplacer. Annuler = supprimer.']
+],[
+ ['Que veut dire « pallier » un problème ?','Y remédier en partie','Le signaler|L’aggraver|L’expliquer','On dit « pallier un manque », sans « à ».'],
+ ['Une réponse « laconique » est…','très courte','très longue|très drôle|impolie','Laconique = en peu de mots. Les Spartiates (habitants de la Laconie) parlaient peu.'],
+ ['Une personne « altruiste »…','pense d’abord aux autres','pense d’abord à elle|aime être seule|change souvent d’avis','Altruiste est le contraire d’égoïste.'],
+ ['Un travail « fastidieux » est…','long et ennuyeux','luxueux|dangereux|facile','Fastidieux = qui lasse, qui ennuie. Rien à voir avec « faste ».'],
+ ['Une personne « versatile »…','change souvent d’avis','sait tout faire|parle plusieurs langues|pleure facilement','En français, versatile = changeant. (En anglais, « versatile » veut dire polyvalent.)'],
+ ['Une liste « exhaustive » est…','complète','fatigante|courte|classée','Exhaustif = qui n’oublie rien.'],
+ ['Un « euphémisme » est…','une façon adoucie de dire les choses','une exagération|une répétition inutile|une comparaison','« Il nous a quittés » pour « il est mort » est un euphémisme.'],
+ ['« Monter en haut » est…','un pléonasme','un euphémisme|un anglicisme|une métaphore','Un pléonasme répète inutilement la même idée.'],
+ ['« Avoir du pain sur la planche », c’est…','avoir beaucoup de travail','avoir très faim|être riche|être en retard','L’expression veut dire qu’il reste beaucoup à faire.'],
+ ['« Tomber des nues », c’est…','être très surpris','être très fatigué|faire une chute|se mettre en colère','Les nues sont les nuages.'],
+ ['« Mettre la charrue avant les bœufs », c’est…','faire les choses dans le mauvais ordre','travailler trop|refuser d’avancer|perdre son temps','On commence par ce qui devrait venir après.'],
+ ['Le « talon d’Achille » de quelqu’un est…','son point faible','sa plus grande force|son secret|sa blessure au pied','Dans la légende, Achille n’était vulnérable qu’au talon.'],
+ ['Un champignon dangereux à manger est…','vénéneux','venimeux|vénérable|virulent','Vénéneux : qui contient du poison (plante, champignon). Venimeux : qui injecte du venin (serpent).'],
+ ['Une personne « pragmatique »…','s’intéresse à ce qui marche en pratique','rêve beaucoup|suit toujours les règles|parle peu','Pragmatique = tourné vers l’action et les résultats.'],
+ ['Que veut dire « bimensuel » ?','Deux fois par mois','Tous les deux mois|Deux fois par an|Tous les deux ans','Bimensuel = deux fois par mois. Bimestriel = tous les deux mois.'],
+ ['Un propos « ambigu »…','peut se comprendre de deux façons','est très clair|est faux|est méchant','Ambigu = qui a plusieurs sens possibles.'],
+ ['« Passer du coq à l’âne », c’est…','changer de sujet sans transition','se disputer|faire des bêtises|parler aux animaux','On saute d’un sujet à un autre, sans lien.'],
+ ['Quel est le contraire d’« optimiste » ?','Pessimiste','Réaliste|Égoïste|Fataliste','L’optimiste voit le bon côté des choses ; le pessimiste, le mauvais.']
+],[
+ ['Les voleurs ont fait ___ dans la banque.','irruption','éruption','Irruption = entrée brutale. Éruption = sortie (volcan, boutons).'],
+ ['Le départ est ___ : c’est dans quelques minutes.','imminent','éminent','Imminent = qui va arriver tout de suite. Éminent = remarquable.'],
+ ['La ___ économique est mauvaise cette année.','conjoncture','conjecture','Conjoncture = situation du moment. Conjecture = supposition.'],
+ ['La cave est ___ de rats.','infestée','infectée','Infester = envahir. Infecter = contaminer par des microbes.'],
+ ['Il a ___ un crime.','perpétré','perpétué','Perpétrer = commettre. Perpétuer = faire durer.'],
+ ['Pour refuser de répondre, l’accusé a ___ son droit au silence.','invoqué','évoqué','Invoquer = faire appel à. Évoquer = rappeler, mentionner.'],
+ ['Dans cette phrase, le mot est pris dans une autre ___.','acception','acceptation','Acception = sens d’un mot. Acceptation = fait d’accepter.'],
+ ['Il y a eu une ___ entre deux voitures.','collision','collusion','Collision = choc. Collusion = entente secrète.'],
+ ['Le maire a prononcé une courte ___.','allocution','élocution','Allocution = petit discours. Élocution = manière de parler.'],
+ ['Une victoire « à la Pyrrhus » est une victoire…','qui coûte trop cher au vainqueur','très rapide|obtenue par la ruse|totale','Le roi Pyrrhus a battu les Romains en perdant une grande partie de son armée.'],
+ ['« Franchir le Rubicon », c’est…','prendre une décision sans retour possible','traverser une rivière dangereuse|manquer de politesse|gagner une course','En 49 av. J.-C., César franchit ce fleuve avec son armée : la guerre civile commence.'],
+ ['Une « épée de Damoclès » est…','un danger qui menace en permanence','une arme très ancienne|une victoire certaine|une punition injuste','Dans la légende, une épée pend au-dessus de Damoclès, tenue par un crin de cheval.'],
+ ['Un « oxymore » réunit…','deux mots de sens opposés','deux mots de même sens|deux mots qui riment|deux mots de la même famille','« Un silence assourdissant », « une obscure clarté » sont des oxymores.'],
+ ['Un éloge « dithyrambique » est…','très enthousiaste, parfois trop','très court|ironique|prononcé après un décès','Dithyrambique = très élogieux.'],
+ ['Une personne « prolixe »…','parle ou écrit beaucoup','parle très peu|réussit tout|dépense beaucoup','Prolixe est le contraire de laconique. (Prodigue = qui dépense beaucoup.)'],
+ ['Que veut dire « péremptoire » ?','Qui n’admet aucune discussion','Qui est périmé|Qui arrive trop tard|Qui hésite','Un ton péremptoire est un ton tranchant.'],
+ ['Un homme « fruste » est…','rude, peu raffiné','déçu|pauvre|en colère','Fruste = grossier, sans finesse. On ne dit pas « frustre » (confusion avec « frustré »).'],
+ ['Le mot « sérendipité » désigne…','une découverte heureuse faite par hasard','une grande sérénité|une série de malheurs|un long voyage','Exemple : la pénicilline, découverte par hasard par Fleming.']
+]]
+};
+const FRP={F1:'Complète la phrase.',F2:'Choisis le bon accord.',F3:'Choisis la bonne forme.',F5:'Complète avec le bon mot.'};
+// Question à partir d'une ligne : une phrase à trou, ou une question directe.
+function lineQ(it,prompt){const hole=it[0].includes('___');return Q.choice(hole?prompt:it[0],hole?it[0]:'',it[1],it[2].split('|'),RULE[it[3]]||it[3]);}
+['F1','F2','F3','F5'].forEach(id=>{GEN[id]=lv=>lineQ(pick(FR[id][lv-1]),FRP[id]);});
+GEN.F4=lv=>{const it=pick(FR.F4[lv-1]);return Q.choice('Quelle est la bonne orthographe ?','',it[0],it[1].split('|'),it[2]);};
+
+/* ===================== HISTOIRE =====================
+   DATES : [année, événement, niveau 1 à 3, 1 si la date est approximative]. Une seule ligne par année dans chaque période.
+   HQ : questions rédigées, par période et par niveau : [question, bonne réponse, 'mauvaise|mauvaise|mauvaise', explication]. */
+const DATES={
+H1:[[-3300,'L’invention de l’écriture en Mésopotamie',2,1],[-2560,'La construction de la pyramide de Khéops',2,1],[-776,'Les premiers Jeux olympiques',2,1],[-753,'La fondation légendaire de Rome',1],
+ [-509,'Le début de la République romaine',3,1],[-490,'La bataille de Marathon',2],[-323,'La mort d’Alexandre le Grand',2],[-218,'Hannibal traverse les Alpes',3],[-146,'La destruction de Carthage par Rome',3],
+ [-52,'La défaite de Vercingétorix à Alésia',1],[-44,'L’assassinat de Jules César',1],[-27,'Auguste devient le premier empereur romain',1],[79,'L’éruption du Vésuve détruit Pompéi',1],
+ [313,'L’édit de Milan autorise le christianisme',3],[395,'Le partage définitif de l’Empire romain',3],[476,'La chute de l’Empire romain d’Occident',1]],
+H2:[[496,'Le baptême de Clovis',1,1],[732,'La bataille de Poitiers (Charles Martel)',2],[800,'Le couronnement de Charlemagne empereur',1],[843,'Le traité de Verdun partage l’empire de Charlemagne',2],
+ [911,'La Normandie est donnée au chef viking Rollon',3],[987,'Hugues Capet devient roi',2],[1066,'Guillaume de Normandie conquiert l’Angleterre',2],[1095,'L’appel à la première croisade',2],
+ [1099,'La prise de Jérusalem par les croisés',3],[1163,'Le début du chantier de Notre-Dame de Paris',3],[1214,'La bataille de Bouvines',2],[1215,'La Grande Charte (Magna Carta) en Angleterre',3],
+ [1270,'La mort de Saint Louis à Tunis',3],[1337,'Le début de la guerre de Cent Ans',1],[1348,'La peste noire frappe la France',1],[1415,'La bataille d’Azincourt',3],
+ [1429,'Jeanne d’Arc délivre Orléans',1],[1431,'La mort de Jeanne d’Arc à Rouen',2],[1453,'La fin de la guerre de Cent Ans',1]],
+H3:[[1492,'Christophe Colomb atteint l’Amérique',1],[1498,'Vasco de Gama atteint l’Inde',3],[1515,'La bataille de Marignan',1],[1517,'Luther publie ses 95 thèses',2],
+ [1522,'Le retour de l’expédition de Magellan, premier tour du monde',3],[1534,'Jacques Cartier explore le Canada',2],[1539,'L’ordonnance de Villers-Cotterêts',2],[1572,'Le massacre de la Saint-Barthélemy',2],
+ [1598,'L’édit de Nantes',1],[1610,'L’assassinat d’Henri IV',1],[1643,'Louis XIV devient roi à 4 ans',2],[1661,'Le début du règne personnel de Louis XIV',3],[1682,'La cour s’installe à Versailles',2],
+ [1685,'La révocation de l’édit de Nantes',2],[1715,'La mort de Louis XIV',1],[1751,'Le premier volume de l’Encyclopédie',3],[1776,'La Déclaration d’indépendance des États-Unis',2]],
+H4:[[1789,'La prise de la Bastille',1],[1790,'La fête de la Fédération',3],[1791,'La fuite du roi à Varennes',2],[1792,'La proclamation de la Ire République',1],[1793,'L’exécution de Louis XVI',1],
+ [1794,'La chute de Robespierre',2],[1795,'Le début du Directoire',3],[1799,'Le coup d’État de Bonaparte (18 Brumaire)',1],[1801,'Le Concordat avec le pape',3],[1804,'Le sacre de Napoléon Ier',1],
+ [1805,'La victoire d’Austerlitz',2],[1812,'La campagne de Russie',2],[1814,'La première abdication de Napoléon',3],[1815,'La défaite de Waterloo',1]],
+H5:[[1830,'Les Trois Glorieuses renversent Charles X',1],[1848,'La IIe République et l’abolition de l’esclavage',1],[1851,'Le coup d’État de Louis-Napoléon Bonaparte',2],[1852,'Le début du Second Empire',2],
+ [1870,'La défaite de Sedan et la IIIe République',1],[1871,'La Commune de Paris',2],[1882,'L’école devient laïque et obligatoire (loi Ferry)',1],[1884,'La loi autorise les syndicats',3],
+ [1885,'Le vaccin de Pasteur contre la rage',2],[1889,'L’inauguration de la tour Eiffel',1],[1894,'La condamnation du capitaine Dreyfus',3],[1895,'La première séance publique du cinématographe Lumière',2],
+ [1898,'« J’accuse… ! » d’Émile Zola',2],[1901,'La loi sur les associations',3],[1905,'La séparation des Églises et de l’État',1]],
+H6:[[1914,'Le début de la Première Guerre mondiale',1],[1916,'La bataille de Verdun',2],[1917,'La révolution russe',2],[1918,'L’armistice du 11 novembre',1],[1919,'Le traité de Versailles',2],
+ [1929,'Le krach de Wall Street',2],[1933,'Hitler arrive au pouvoir',2],[1936,'Le Front populaire et les congés payés',1],[1939,'Le début de la Seconde Guerre mondiale',1],[1940,'L’appel du 18 Juin',1],
+ [1944,'Le Débarquement en Normandie',1],[1945,'La fin de la Seconde Guerre mondiale',1],[1954,'La défaite de Diên Biên Phu',3],[1957,'Le traité de Rome',2],[1958,'La naissance de la Ve République',1],
+ [1961,'La construction du mur de Berlin',3],[1962,'L’indépendance de l’Algérie',2],[1968,'Les événements de Mai 68',1],[1969,'Les premiers pas sur la Lune',1],[1975,'La loi Veil sur l’IVG',3],
+ [1981,'L’abolition de la peine de mort',2],[1989,'La chute du mur de Berlin',1],[1991,'La fin de l’URSS',2],[1992,'Le traité de Maastricht',2],[2002,'L’euro en pièces et en billets',2]]
+};
+const HQ={
+H1:[[
+ ['Quel peuple a construit les pyramides de Gizeh ?','Les Égyptiens','Les Romains|Les Grecs|Les Gaulois','Elles ont été bâties il y a environ 4 500 ans, pour les pharaons Khéops, Khéphren et Mykérinos.'],
+ ['Quel chef gaulois est vaincu par Jules César à Alésia ?','Vercingétorix','Clovis|Brennus|Charlemagne','En 52 av. J.-C., Vercingétorix se rend à César. La Gaule devient romaine.'],
+ ['Dans quelle ville se trouve le Colisée ?','Rome','Athènes|Le Caire|Paris','Cet amphithéâtre accueillait les combats de gladiateurs. Il est inauguré en 80.'],
+ ['Quelle langue parlaient les Romains ?','Le latin','Le grec|Le gaulois|L’italien','Le français, l’italien et l’espagnol viennent du latin.'],
+ ['Comment appelle-t-on les rois de l’Égypte ancienne ?','Les pharaons','Les césars|Les consuls|Les druides','Le pharaon était à la fois roi et considéré comme un dieu.'],
+ ['Quelle cité grecque a inventé la démocratie ?','Athènes','Sparte|Troie|Rome','Au Ve siècle av. J.-C., les citoyens d’Athènes votent les lois. Les femmes et les esclaves en sont exclus.'],
+ ['Quelle écriture utilisaient les Égyptiens ?','Les hiéroglyphes','L’alphabet latin|Les runes|Le cunéiforme','Le cunéiforme est l’écriture de la Mésopotamie.'],
+ ['Quelle ville est ensevelie par le Vésuve en 79 ?','Pompéi','Rome|Carthage|Alexandrie','Les cendres ont conservé la ville, près de Naples.'],
+ ['Qui est le roi des dieux chez les Grecs ?','Zeus','Poséidon|Apollon|Hadès','Zeus règne sur l’Olympe. Les Romains l’appellent Jupiter.'],
+ ['Quel fleuve traverse l’Égypte ?','Le Nil','Le Tibre|L’Euphrate|Le Danube','Ses crues rendaient les terres fertiles. Le Tibre coule à Rome.']
+],[
+ ['Quel général carthaginois traverse les Alpes avec des éléphants ?','Hannibal','Scipion|Pyrrhus|Spartacus','En 218 av. J.-C., pendant la deuxième guerre punique.'],
+ ['Qui est le premier empereur romain ?','Auguste','Jules César|Néron|Constantin','Octave reçoit le titre d’Auguste en 27 av. J.-C. Jules César n’a jamais été empereur.'],
+ ['Quel roi de Macédoine conquiert un empire jusqu’à l’Indus ?','Alexandre le Grand','Philippe II|Darius|Périclès','Il meurt à Babylone en 323 av. J.-C., à 32 ans.'],
+ ['Quel empereur autorise le christianisme par l’édit de Milan, en 313 ?','Constantin','Néron|Auguste|Théodose','Constantin met fin aux persécutions. Théodose en fera la religion officielle, en 380.'],
+ ['Quelles guerres opposent Rome à Carthage ?','Les guerres puniques','Les guerres médiques|La guerre du Péloponnèse|La guerre des Gaules','Il y en a trois, de 264 à 146 av. J.-C. Carthage est détruite.'],
+ ['Les guerres médiques opposent les Grecs aux…','Perses','Romains|Égyptiens|Carthaginois','Les Grecs gagnent à Marathon (490 av. J.-C.) puis à Salamine (480 av. J.-C.).'],
+ ['Qui dirige Athènes à son apogée, au Ve siècle av. J.-C. ?','Périclès','Solon|Alexandre|Léonidas','Sous Périclès, Athènes construit le Parthénon.'],
+ ['Quel gladiateur mène une grande révolte d’esclaves contre Rome ?','Spartacus','Hannibal|Vercingétorix|Brutus','De 73 à 71 av. J.-C. La révolte est écrasée.'],
+ ['Comment s’appelle la place publique des villes romaines ?','Le forum','L’agora|L’acropole|Le cirque','L’agora est la place des cités grecques.'],
+ ['Quelle reine d’Égypte s’allie à César, puis à Marc Antoine ?','Cléopâtre','Néfertiti|Hatchepsout|Didon','Cléopâtre VII est la dernière reine d’Égypte. Elle meurt en 30 av. J.-C.']
+],[
+ ['Quel roi de Babylone fait graver un célèbre code de lois, vers 1750 av. J.-C. ?','Hammurabi','Nabuchodonosor|Gilgamesh|Cyrus','Le code de Hammurabi est conservé au musée du Louvre.'],
+ ['Quelle bataille navale les Grecs gagnent-ils contre les Perses en 480 av. J.-C. ?','Salamine','Marathon|Actium|Platées','Marathon (490 av. J.-C.) et Platées (479 av. J.-C.) sont des batailles sur terre.'],
+ ['À quelle bataille Octave bat-il Marc Antoine et Cléopâtre, en 31 av. J.-C. ?','Actium','Pharsale|Zama|Philippes','Cette victoire navale fait d’Octave le seul maître de Rome.'],
+ ['Quel savant déchiffre les hiéroglyphes en 1822 ?','Champollion','Mariette|Carter|Schliemann','Il s’aide de la pierre de Rosette, écrite en trois écritures.'],
+ ['Quel empereur fait du christianisme la seule religion officielle, en 380 ?','Théodose','Constantin|Dioclétien|Julien','C’est l’édit de Thessalonique. Constantin, lui, l’avait seulement autorisé.'],
+ ['Quelle guerre oppose Athènes à Sparte, de 431 à 404 av. J.-C. ?','La guerre du Péloponnèse','Les guerres médiques|La guerre de Troie|Les guerres puniques','Sparte l’emporte. L’historien Thucydide en a fait le récit.'],
+ ['Qui bat Hannibal à Zama, en 202 av. J.-C. ?','Scipion l’Africain','Jules César|Pompée|Marc Antoine','Cette victoire termine la deuxième guerre punique.'],
+ ['Quel philosophe grec a été le professeur d’Alexandre le Grand ?','Aristote','Platon|Socrate|Épicure','Aristote était lui-même l’élève de Platon.'],
+ ['Quelle ville actuelle était Lugdunum, capitale des Gaules ?','Lyon','Paris|Marseille|Autun','Lugdunum est fondée en 43 av. J.-C. Paris s’appelait Lutèce.'],
+ ['Quel peuple fonde Marseille (Massalia), vers 600 av. J.-C. ?','Des Grecs','Des Romains|Des Phéniciens|Des Celtes','Ils viennent de Phocée, en Asie Mineure. Marseille est la « cité phocéenne ».']
+]],
+H2:[[
+ ['Quel roi des Francs est baptisé à Reims, vers 496 ?','Clovis','Charlemagne|Dagobert|Pépin le Bref','Clovis est le premier roi des Francs chrétien.'],
+ ['Qui est couronné empereur en l’an 800 ?','Charlemagne','Clovis|Hugues Capet|Saint Louis','Il est couronné à Rome par le pape, le jour de Noël.'],
+ ['Quelle héroïne délivre Orléans en 1429 ?','Jeanne d’Arc','Aliénor d’Aquitaine|Blanche de Castille|Sainte Geneviève','Elle fait ensuite sacrer Charles VII à Reims.'],
+ ['Comment appelle-t-on la demeure fortifiée du seigneur ?','Le château fort','L’abbaye|La cathédrale|Le beffroi','Il protège le seigneur et les habitants en cas d’attaque.'],
+ ['Quelle guerre oppose la France à l’Angleterre de 1337 à 1453 ?','La guerre de Cent Ans','Les croisades|La guerre de Trente Ans|La guerre des Deux-Roses','Elle dure en réalité 116 ans, avec de longues trêves.'],
+ ['Quelle maladie tue environ un tiers des Européens au XIVe siècle ?','La peste noire','Le choléra|La variole|La grippe espagnole','Elle arrive en Europe en 1347 et frappe la France en 1348.'],
+ ['Comment appelle-t-on les expéditions armées des chrétiens vers Jérusalem ?','Les croisades','Les Grandes Découvertes|Les invasions barbares|Les guerres de Religion','La première est lancée en 1095.'],
+ ['Qui met au point l’imprimerie en Europe, vers 1450 ?','Gutenberg','Léonard de Vinci|Copernic|Marco Polo','Grâce aux caractères mobiles, les livres se répandent bien plus vite.'],
+ ['Comment appelle-t-on les paysans attachés à la terre du seigneur ?','Les serfs','Les vassaux|Les chevaliers|Les bourgeois','Le serf ne peut pas quitter la terre. Le vassal, lui, est un noble lié à son seigneur.'],
+ ['Dans quelle ville les rois de France sont-ils sacrés ?','Reims','Paris|Orléans|Saint-Denis','En souvenir du baptême de Clovis. Saint-Denis accueille les tombeaux des rois.']
+],[
+ ['Quel traité partage l’empire de Charlemagne en 843 ?','Le traité de Verdun','Le traité de Troyes|Le traité de Brétigny|Le traité de Saint-Clair-sur-Epte','Ses trois petits-fils se partagent l’empire. La partie ouest deviendra la France.'],
+ ['Qui fonde la dynastie des Capétiens en 987 ?','Hugues Capet','Charles Martel|Philippe Auguste|Clovis','Ses descendants règnent sur la France pendant plus de huit siècles.'],
+ ['Quel duc de Normandie conquiert l’Angleterre en 1066 ?','Guillaume le Conquérant','Richard Cœur de Lion|Rollon|Henri Plantagenêt','Il gagne la bataille d’Hastings. La tapisserie de Bayeux raconte cette conquête.'],
+ ['Quel roi gagne la bataille de Bouvines en 1214 ?','Philippe Auguste','Saint Louis|Philippe le Bel|Louis VI','Il bat l’empereur germanique et ses alliés.'],
+ ['Quel pape lance la première croisade en 1095 ?','Urbain II','Grégoire VII|Innocent III|Boniface VIII','Il lance son appel à Clermont.'],
+ ['Quel roi, mort à Tunis en 1270, est devenu un saint ?','Louis IX','Philippe le Bel|Louis VII|Charles V','Louis IX, ou Saint Louis, meurt pendant la huitième croisade.'],
+ ['Quel style d’architecture a des voûtes en ogive et de grands vitraux ?','Le gothique','Le roman|Le baroque|Le classique','Le style roman, plus ancien, a des murs épais et peu d’ouvertures.'],
+ ['Qui arrête une armée arabo-berbère près de Poitiers en 732 ?','Charles Martel','Charlemagne|Clovis|Roland','Charles Martel est le grand-père de Charlemagne.'],
+ ['Dans quelle ville Jeanne d’Arc est-elle brûlée en 1431 ?','Rouen','Orléans|Reims|Paris','Elle a été capturée, puis vendue aux Anglais.'],
+ ['Quel empire prend Constantinople en 1453 ?','L’Empire ottoman','L’Empire perse|L’Empire mongol|Le Saint-Empire','C’est la fin de l’Empire byzantin. La ville deviendra Istanbul.']
+],[
+ ['Quel roi fait arrêter les Templiers en 1307 ?','Philippe le Bel','Philippe Auguste|Louis IX|Charles VI','L’ordre du Temple est supprimé en 1312.'],
+ ['Quel traité de 1420 prive le dauphin de la couronne, au profit du roi d’Angleterre ?','Le traité de Troyes','Le traité de Brétigny|Le traité d’Arras|Le traité de Picquigny','Jeanne d’Arc se battra pour le dauphin, le futur Charles VII.'],
+ ['Quelle bataille de 1415 voit la chevalerie française écrasée par les archers anglais ?','Azincourt','Crécy|Poitiers|Castillon','Crécy (1346) et Poitiers (1356) sont deux autres défaites françaises.'],
+ ['Dans quelle ville les papes s’installent-ils au XIVe siècle ?','Avignon','Lyon|Reims|Orléans','De 1309 à 1377. On y visite encore le palais des Papes.'],
+ ['Quel texte anglais de 1215 limite le pouvoir du roi ?','La Grande Charte','Le Bill of Rights|L’Habeas Corpus|Le Domesday Book','La Magna Carta est imposée au roi Jean sans Terre par ses barons.'],
+ ['Quelle femme a été reine de France, puis reine d’Angleterre, au XIIe siècle ?','Aliénor d’Aquitaine','Blanche de Castille|Isabeau de Bavière|Anne de Bretagne','Elle épouse Louis VII, puis Henri II Plantagenêt.'],
+ ['Quel chef viking reçoit la Normandie en 911 ?','Rollon','Guillaume|Ragnar|Harald','Par le traité de Saint-Clair-sur-Epte. Normand veut dire « homme du Nord ».'],
+ ['Quelle grande abbaye est fondée en 910, en Bourgogne ?','Cluny','Cîteaux|Clairvaux|Le Mont-Saint-Michel','Cîteaux est fondée plus tard, en 1098.'],
+ ['Quelle bataille de 1453 termine la guerre de Cent Ans ?','Castillon','Formigny|Azincourt|Patay','Les Anglais ne gardent plus que Calais.'],
+ ['Quel roi de France, capturé à Poitiers en 1356, meurt prisonnier à Londres ?','Jean II le Bon','Charles V|Philippe VI|Charles VI','Sa rançon était énorme. Il meurt en 1364.']
+]],
+H3:[[
+ ['Qui atteint l’Amérique en 1492 ?','Christophe Colomb','Vasco de Gama|Magellan|Jacques Cartier','Il cherchait une route vers l’Asie en naviguant vers l’ouest.'],
+ ['Quel roi est surnommé le Roi-Soleil ?','Louis XIV','Louis XVI|François Ier|Henri IV','Il règne 72 ans, de 1643 à 1715.'],
+ ['Dans quel château Louis XIV installe-t-il sa cour ?','Versailles','Chambord|Fontainebleau|Chenonceau','La cour s’y installe en 1682.'],
+ ['Quel artiste a peint La Joconde ?','Léonard de Vinci','Michel-Ange|Raphaël|Botticelli','Invité par François Ier, il finit sa vie à Amboise.'],
+ ['Comment appelle-t-on le renouveau des arts aux XVe et XVIe siècles ?','La Renaissance','Les Lumières|Le Moyen Âge|La Belle Époque','Elle naît en Italie, puis gagne toute l’Europe.'],
+ ['Quel roi gagne la bataille de Marignan en 1515 ?','François Ier','Louis XII|Henri II|Charles VIII','Il est roi depuis quelques mois seulement.'],
+ ['Quel roi est assassiné par Ravaillac en 1610 ?','Henri IV','Henri III|Louis XIII|François II','Henri IV avait ramené la paix après les guerres de Religion.'],
+ ['Comment appelle-t-on les chrétiens qui suivent la Réforme de Luther et de Calvin ?','Les protestants','Les orthodoxes|Les catholiques|Les jansénistes','La Réforme commence en 1517.'],
+ ['Quel navigateur explore le Canada pour François Ier, en 1534 ?','Jacques Cartier','Samuel de Champlain|Christophe Colomb|Magellan','Champlain fondera Québec plus tard, en 1608.'],
+ ['Quel auteur écrit des fables au temps de Louis XIV ?','Jean de La Fontaine','Molière|Voltaire|Victor Hugo','« Le Corbeau et le Renard », « La Cigale et la Fourmi »…']
+],[
+ ['Quel texte de 1598 accorde des droits aux protestants et ramène la paix ?','L’édit de Nantes','L’édit de Fontainebleau|L’édit de Milan|L’ordonnance de Villers-Cotterêts','Il est signé par Henri IV. Louis XIV le supprimera en 1685.'],
+ ['Quelle ordonnance de 1539 impose le français dans les actes officiels ?','Villers-Cotterêts','Nantes|Blois|Moulins','Signée par François Ier. Le français remplace le latin.'],
+ ['Quel massacre de protestants a lieu à Paris en août 1572 ?','La Saint-Barthélemy','Wassy|Les dragonnades|Les Vêpres siciliennes','Il fait des milliers de morts, à Paris puis en province.'],
+ ['Quel ministre de Louis XIV développe les manufactures et la marine ?','Colbert','Richelieu|Mazarin|Sully','Sully était le ministre d’Henri IV.'],
+ ['Quel cardinal est le principal ministre de Louis XIII ?','Richelieu','Mazarin|Fleury|Dubois','Mazarin lui succède, pendant l’enfance de Louis XIV.'],
+ ['Quel navigateur portugais atteint l’Inde en contournant l’Afrique, en 1498 ?','Vasco de Gama','Magellan|Bartolomeu Dias|Christophe Colomb','Dias avait passé le cap de Bonne-Espérance en 1488, sans aller jusqu’en Inde.'],
+ ['Quel savant écrit, en 1543, que la Terre tourne autour du Soleil ?','Copernic','Ptolémée|Newton|Kepler','Galilée défendra cette idée au siècle suivant.'],
+ ['Qui dirige l’Encyclopédie au XVIIIe siècle ?','Diderot et d’Alembert','Voltaire et Rousseau|Montesquieu et Buffon|Molière et Racine','Elle rassemble les savoirs de son temps. Le premier volume paraît en 1751.'],
+ ['Quel philosophe défend la séparation des pouvoirs, en 1748 ?','Montesquieu','Voltaire|Rousseau|Diderot','Dans « De l’esprit des lois » : faire les lois, les appliquer et juger doivent être séparés.'],
+ ['Comment appelle-t-on le commerce entre l’Europe, l’Afrique et l’Amérique, fondé sur la traite des esclaves ?','Le commerce triangulaire','La route de la soie|La Hanse|Le Blocus continental','Des millions d’Africains sont déportés vers l’Amérique.']
+],[
+ ['Quel roi révoque l’édit de Nantes en 1685 ?','Louis XIV','Louis XIII|Louis XV|Henri IV','Environ 200 000 protestants quittent alors la France.'],
+ ['Comment appelle-t-on la révolte des nobles et du Parlement, de 1648 à 1653 ?','La Fronde','La Ligue|La Jacquerie|La Terreur','Louis XIV est alors enfant. Il s’en souviendra toute sa vie.'],
+ ['Quels traités mettent fin à la guerre de Trente Ans, en 1648 ?','Les traités de Westphalie','Le traité des Pyrénées|Le traité d’Utrecht|La paix d’Augsbourg','La France y gagne une grande partie de l’Alsace.'],
+ ['À quelle bataille François Ier est-il fait prisonnier, en 1525 ?','Pavie','Marignan|Cérisoles|Saint-Quentin','On lui prête cette phrase : « Tout est perdu, fors l’honneur. »'],
+ ['Quel empereur, grand rival de François Ier, règne sur l’Espagne et le Saint-Empire ?','Charles Quint','Philippe II|Maximilien Ier|Soliman le Magnifique','Sur son empire, disait-on, « le soleil ne se couche jamais ».'],
+ ['Qui écrit « Du contrat social », en 1762 ?','Rousseau','Voltaire|Montesquieu|Diderot','Pour Rousseau, le pouvoir vient du peuple.'],
+ ['Quel roi d’Angleterre rompt avec le pape et fonde l’Église anglicane, en 1534 ?','Henri VIII','Jacques Ier|Charles Ier|Édouard VI','Le pape refusait d’annuler son mariage.'],
+ ['Quel texte de 1685 fixe le sort des esclaves dans les colonies françaises ?','Le Code noir','Le Code civil|L’édit de Nantes|Le Code pénal','Il traite les esclaves comme des biens que l’on possède.'],
+ ['Quelle guerre, de 1756 à 1763, fait perdre à la France le Canada et l’Inde ?','La guerre de Sept Ans','La guerre de Trente Ans|La guerre de Succession d’Espagne|La guerre de Hollande','Le traité de Paris (1763) profite à la Grande-Bretagne.'],
+ ['Quel concile, de 1545 à 1563, organise la réponse catholique à la Réforme ?','Le concile de Trente','Le concile de Nicée|Le concile de Constance|Le concile de Latran','Il fixe les règles de l’Église catholique pour plusieurs siècles.']
+]],
+H4:[[
+ ['Quelle prison est prise par les Parisiens le 14 juillet 1789 ?','La Bastille','Le Temple|La Conciergerie|Vincennes','Elle était le symbole du pouvoir absolu du roi.'],
+ ['Quel roi est guillotiné en 1793 ?','Louis XVI','Louis XIV|Louis XV|Louis XVIII','Il est exécuté à Paris, le 21 janvier 1793.'],
+ ['Quelle est la devise de la République française ?','Liberté, Égalité, Fraternité','Travail, Famille, Patrie|Un pour tous, tous pour un|Dieu et mon droit','Elle naît pendant la Révolution, est adoptée en 1848 et s’impose pour de bon sous la IIIe République.'],
+ ['Quelle reine, épouse de Louis XVI, est guillotinée en 1793 ?','Marie-Antoinette','Catherine de Médicis|Marie de Médicis|Joséphine','Elle est exécutée le 16 octobre 1793.'],
+ ['Qui se fait sacrer empereur en 1804 ?','Napoléon Bonaparte','Louis XVIII|Robespierre|La Fayette','Le 2 décembre 1804, à Notre-Dame de Paris.'],
+ ['Quelle bataille de 1815 est la dernière défaite de Napoléon ?','Waterloo','Austerlitz|Trafalgar|Iéna','Le 18 juin 1815, dans l’actuelle Belgique.'],
+ ['Quel texte d’août 1789 dit que les hommes naissent libres et égaux en droits ?','La Déclaration des droits de l’homme et du citoyen','Le Code civil|La Constitution de 1958|L’édit de Nantes','Elle est votée le 26 août 1789.'],
+ ['Quel chant de 1792 est devenu l’hymne national ?','La Marseillaise','Le Chant du départ|La Carmagnole|Le Chant des partisans','Écrit par Rouget de Lisle, il est chanté par des soldats venus de Marseille.'],
+ ['Sur quelle île Napoléon meurt-il en 1821 ?','Sainte-Hélène','L’île d’Elbe|La Corse|Malte','Les Anglais l’y avaient exilé, au milieu de l’océan Atlantique.'],
+ ['Quelles sont les couleurs du drapeau adopté pendant la Révolution ?','Bleu, blanc, rouge','Bleu, blanc, vert|Rouge, jaune, bleu|Noir, blanc, rouge','Le bleu et le rouge de Paris entourent le blanc du roi.']
+],[
+ ['Où les députés jurent-ils de donner une constitution à la France, le 20 juin 1789 ?','Dans la salle du Jeu de paume','À la Bastille|Aux Tuileries|Au Champ-de-Mars','C’est le serment du Jeu de paume, à Versailles.'],
+ ['Que décide l’Assemblée dans la nuit du 4 août 1789 ?','L’abolition des privilèges','La mort du roi|La République|Le suffrage universel','Les privilèges de la noblesse et du clergé disparaissent.'],
+ ['Dans quelle ville le roi est-il arrêté pendant sa fuite, en juin 1791 ?','Varennes','Versailles|Reims|Metz','Les Français perdent confiance en Louis XVI.'],
+ ['Quelle victoire, le 20 septembre 1792, sauve la Révolution de l’invasion ?','Valmy','Jemmapes|Fleurus|Austerlitz','L’armée française arrête les Prussiens. La République est proclamée juste après.'],
+ ['Qui domine le Comité de salut public pendant la Terreur ?','Robespierre','Mirabeau|La Fayette|Marat','Il est guillotiné à son tour le 28 juillet 1794.'],
+ ['Par quel coup d’État Bonaparte prend-il le pouvoir en 1799 ?','Le 18 Brumaire','Le 9 Thermidor|Le 2 Décembre|Le 10 Août','Le 18 brumaire an VIII, c’est le 9 novembre 1799.'],
+ ['Quel recueil de lois de 1804 donne les mêmes règles à tous les Français ?','Le Code civil','Le Code noir|La Charte|Le Concordat','Voulu par Napoléon, il est encore en grande partie en vigueur.'],
+ ['Quelle victoire de Napoléon, le 2 décembre 1805, est appelée « bataille des Trois Empereurs » ?','Austerlitz','Iéna|Wagram|Friedland','Napoléon y bat les empereurs d’Autriche et de Russie.'],
+ ['Quel amiral anglais bat la flotte française et espagnole à Trafalgar ?','Nelson','Wellington|Drake|Cook','En 1805. Nelson meurt pendant la bataille. Wellington, lui, gagne à Waterloo.'],
+ ['Qui écrit la Déclaration des droits de la femme et de la citoyenne, en 1791 ?','Olympe de Gouges','Madame Roland|Charlotte Corday|Théroigne de Méricourt','Elle est guillotinée en 1793.']
+],[
+ ['Quel régime dirige la France de 1795 à 1799 ?','Le Directoire','Le Consulat|La Convention|L’Empire','Cinq directeurs se partagent le pouvoir. Bonaparte les renverse.'],
+ ['Quelle journée du calendrier révolutionnaire voit la chute de Robespierre ?','Le 9 Thermidor','Le 18 Brumaire|Le 13 Vendémiaire|Le 18 Fructidor','Le 9 thermidor an II, c’est le 27 juillet 1794.'],
+ ['Quel accord de 1801 rétablit la paix religieuse avec le pape ?','Le Concordat','La Constitution civile du clergé|Le traité d’Amiens|La Charte','Il reste appliqué en France jusqu’en 1905.'],
+ ['Quelle région de l’Ouest se soulève contre la Révolution, à partir de 1793 ?','La Vendée','L’Alsace|La Provence|La Gascogne','La guerre de Vendée fait environ 200 000 morts.'],
+ ['Quelle campagne de 1812 détruit la Grande Armée ?','La campagne de Russie','La campagne d’Égypte|La campagne d’Italie|La campagne d’Espagne','Maladies, faim, combats, puis froid pendant la retraite : la plupart des soldats ne reviennent pas.'],
+ ['Comment appelle-t-on le retour de Napoléon au pouvoir, en 1815 ?','Les Cent-Jours','La Restauration|Le Consulat|Les Trois Glorieuses','Il revient de l’île d’Elbe en mars. Tout se termine à Waterloo, en juin.'],
+ ['Quel congrès redessine la carte de l’Europe, en 1814 et 1815 ?','Le congrès de Vienne','Le congrès de Berlin|La conférence de Yalta|Le congrès de Paris','Les vainqueurs de Napoléon se partagent l’Europe.'],
+ ['Qui assassine Marat dans sa baignoire, en 1793 ?','Charlotte Corday','Olympe de Gouges|Madame Roland|Lucile Desmoulins','Le peintre David en a fait un tableau célèbre.'],
+ ['Par quelle mesure Napoléon veut-il ruiner l’Angleterre, à partir de 1806 ?','Le Blocus continental','Le blocus de Berlin|Le Zollverein|Le Concordat','Il interdit à toute l’Europe de commercer avec l’Angleterre.'],
+ ['Quelle assemblée proclame la République, en septembre 1792 ?','La Convention','La Constituante|La Législative|Le Conseil des Cinq-Cents','Elle abolit la royauté le 21 septembre 1792.']
+]],
+H5:[[
+ ['Quelle tour est construite à Paris pour l’Exposition universelle de 1889 ?','La tour Eiffel','La tour Montparnasse|La tour Saint-Jacques|La tour de l’Horloge','Elle devait être démontée après vingt ans.'],
+ ['Quel ministre rend l’école gratuite, laïque et obligatoire, en 1881 et 1882 ?','Jules Ferry','Victor Hugo|Léon Gambetta|Georges Clemenceau','Gratuite en 1881, laïque et obligatoire en 1882.'],
+ ['Quel savant met au point le vaccin contre la rage, en 1885 ?','Louis Pasteur','Pierre Curie|Claude Bernard|Alexander Fleming','Il sauve le jeune Joseph Meister, mordu par un chien.'],
+ ['Quel écrivain publie « Les Misérables » en 1862 ?','Victor Hugo','Émile Zola|Honoré de Balzac|Alexandre Dumas','Il écrit ce roman en exil, sous le Second Empire.'],
+ ['Quelle machine est le symbole de la révolution industrielle ?','La machine à vapeur','L’ordinateur|L’imprimerie|Le moulin à vent','Elle fait tourner les usines et rouler les trains.'],
+ ['Qui invente le cinématographe, en 1895 ?','Les frères Lumière','Les frères Montgolfier|Les frères Goncourt|Les frères Michelin','La première séance publique payante a lieu à Paris, en décembre 1895.'],
+ ['Quel neveu de Napoléon Ier devient empereur en 1852 ?','Napoléon III','Napoléon II|Louis-Philippe|Charles X','Louis-Napoléon Bonaparte était président depuis 1848.'],
+ ['En quelle année l’esclavage est-il aboli pour de bon dans les colonies françaises ?','1848','1789|1870|1905','Il avait été aboli en 1794, puis rétabli par Bonaparte en 1802.'],
+ ['Quel préfet transforme Paris sous le Second Empire ?','Haussmann','Eiffel|Viollet-le-Duc|Garnier','Il perce de grands boulevards et crée des parcs et des égouts.'],
+ ['Quelle région la France perd-elle en 1871 ?','L’Alsace-Moselle','La Savoie|La Bretagne|La Corse','Elle redevient française en 1918.']
+],[
+ ['Comment appelle-t-on les trois journées révolutionnaires de juillet 1830 ?','Les Trois Glorieuses','Les Cent-Jours|La Commune|La Semaine sanglante','Les 27, 28 et 29 juillet 1830 : Charles X est renversé.'],
+ ['Quel roi règne de 1830 à 1848 ?','Louis-Philippe','Charles X|Louis XVIII|Napoléon III','C’est la monarchie de Juillet. Il est le dernier roi en France.'],
+ ['Qui fait adopter le décret qui abolit l’esclavage, en 1848 ?','Victor Schœlcher','Jules Ferry|Lamartine|Toussaint Louverture','Le décret est signé le 27 avril 1848.'],
+ ['À quelle bataille Napoléon III est-il fait prisonnier, en 1870 ?','Sedan','Waterloo|Verdun|Solférino','Deux jours plus tard, la République est proclamée à Paris.'],
+ ['Comment s’appelle l’insurrection parisienne de mars à mai 1871 ?','La Commune de Paris','Les Trois Glorieuses|La Fronde|Les Cent-Jours','Elle est écrasée pendant la « Semaine sanglante ».'],
+ ['Quel écrivain publie « J’accuse… ! » pour défendre Dreyfus, en 1898 ?','Émile Zola','Victor Hugo|Anatole France|Jean Jaurès','Le capitaine Dreyfus, accusé à tort de trahison, est reconnu innocent en 1906.'],
+ ['Que sépare la loi de 1905 ?','Les Églises et l’État','Le roi et le Parlement|L’armée et la justice|L’école et la famille','L’État ne reconnaît et ne paie plus aucun culte : c’est la laïcité.'],
+ ['Quelle loi de 1884 autorise les syndicats ?','La loi Waldeck-Rousseau','La loi Le Chapelier|La loi Ferry|La loi Falloux','La loi Le Chapelier les interdisait depuis 1791.'],
+ ['Quel régime est proclamé le 4 septembre 1870 ?','La IIIe République','La IIe République|Le Second Empire|La monarchie de Juillet','Elle dure jusqu’en 1940, soit près de 70 ans.'],
+ ['Quel droit la loi de 1901 reconnaît-elle ?','La liberté d’association','Le droit de grève|Le droit de vote des femmes|La liberté de la presse','On parle encore d’« association loi 1901 ».']
+],[
+ ['Où l’Empire allemand est-il proclamé, le 18 janvier 1871 ?','Dans la galerie des Glaces, à Versailles','Au Reichstag, à Berlin|À Francfort|À Sedan','Une humiliation pour la France vaincue.'],
+ ['Quel roi, renversé en 1830, voulait revenir à l’Ancien Régime ?','Charles X','Louis XVIII|Louis-Philippe|Louis XVI','Il est le frère de Louis XVI et de Louis XVIII.'],
+ ['Quelle liberté est garantie par la loi du 29 juillet 1881 ?','La liberté de la presse','La liberté d’association|La liberté syndicale|La liberté de culte','Cette loi est toujours en vigueur.'],
+ ['Quel droit est reconnu aux ouvriers en 1864 ?','Le droit de grève','Le droit de vote|Le droit de se syndiquer|Les congés payés','Par la loi Ollivier, sous Napoléon III. Les syndicats attendront 1884.'],
+ ['Quelle conférence organise le partage de l’Afrique entre Européens, en 1884 et 1885 ?','La conférence de Berlin','Le congrès de Vienne|La conférence d’Algésiras|La conférence de Londres','Aucun Africain n’y est invité.'],
+ ['Quel général, très populaire vers 1888, menace la IIIe République ?','Le général Boulanger','Le maréchal de Mac Mahon|Le général Cavaignac|Le maréchal Bazaine','Il renonce au coup d’État et s’enfuit en Belgique.'],
+ ['Quel traité de 1871 met fin à la guerre entre la France et la Prusse ?','Le traité de Francfort','Le traité de Prague|Le traité de Paris|Le traité de Vienne','La France perd l’Alsace-Moselle et doit payer cinq milliards de francs-or.'],
+ ['Quelle crise oppose la France et le Royaume-Uni au Soudan, en 1898 ?','Fachoda','Agadir|Tanger|Suez','La France recule. Les deux pays se rapprochent ensuite (Entente cordiale, 1904).'],
+ ['Qui est le premier président de la IIIe République ?','Adolphe Thiers','Le maréchal de Mac Mahon|Jules Grévy|Léon Gambetta','Il est président de 1871 à 1873.'],
+ ['Quelle loi de 1833 oblige chaque commune à ouvrir une école de garçons ?','La loi Guizot','La loi Falloux|La loi Ferry|La loi Duruy','L’école n’est alors ni gratuite ni obligatoire.']
+]],
+H6:[[
+ ['Quel événement déclenche la Première Guerre mondiale, en 1914 ?','L’attentat de Sarajevo','L’invasion de la Pologne|L’attaque de Pearl Harbor|Le krach de Wall Street','Le 28 juin 1914, l’héritier d’Autriche-Hongrie est assassiné.'],
+ ['Quel jour l’armistice de 1918 est-il signé ?','Le 11 novembre','Le 8 mai|Le 14 juillet|Le 6 juin','Le 8 mai rappelle la victoire de 1945.'],
+ ['Qui lance l’appel du 18 juin 1940, depuis Londres ?','Charles de Gaulle','Philippe Pétain|Jean Moulin|Winston Churchill','Il appelle à continuer le combat contre l’Allemagne nazie.'],
+ ['Où a lieu le Débarquement du 6 juin 1944 ?','En Normandie','En Provence|En Bretagne|En Sicile','Un second débarquement a lieu en Provence, le 15 août 1944.'],
+ ['Comment appelle-t-on le génocide des Juifs d’Europe par les nazis ?','La Shoah','L’apartheid|La Terreur|Le Goulag','Près de six millions de Juifs sont assassinés.'],
+ ['Quel mur, symbole de la guerre froide, tombe en 1989 ?','Le mur de Berlin','Le mur d’Hadrien|La ligne Maginot|Le mur de l’Atlantique','Il coupait la ville en deux depuis 1961.'],
+ ['Qui est le premier président de la Ve République ?','Charles de Gaulle','François Mitterrand|Georges Pompidou|René Coty','Il est président de 1959 à 1969.'],
+ ['En quelle année les Françaises votent-elles pour la première fois ?','1945','1918|1936|1968','Le droit de vote leur est accordé en 1944. Elles votent en avril 1945.'],
+ ['Quelle monnaie remplace le franc en 2002 ?','L’euro','L’écu|Le mark|La livre','Les pièces et les billets arrivent le 1er janvier 2002.'],
+ ['Qui est le premier homme à marcher sur la Lune, en 1969 ?','Neil Armstrong','Youri Gagarine|Buzz Aldrin|John Glenn','Gagarine est le premier homme dans l’espace, en 1961.']
+],[
+ ['Quelle bataille de 1916 dure dix mois et devient le symbole de la Grande Guerre ?','Verdun','La Marne|Le Chemin des Dames|Les Dardanelles','Elle fait environ 300 000 morts, français et allemands.'],
+ ['Quel traité de 1919 impose de lourdes réparations à l’Allemagne ?','Le traité de Versailles','Le traité de Rome|Le traité de Maastricht|Le traité de Francfort','Il est signé dans la galerie des Glaces.'],
+ ['Quel gouvernement crée les congés payés, en 1936 ?','Le Front populaire','Le Cartel des gauches|Le régime de Vichy|Le Bloc national','Dirigé par Léon Blum : deux semaines de congés payés et la semaine de 40 heures.'],
+ ['Qui unit les mouvements de Résistance, avant d’être arrêté en 1943 ?','Jean Moulin','Pierre Brossolette|Henri Frenay|Jean Monnet','Envoyé par de Gaulle, il crée le Conseil national de la Résistance.'],
+ ['Quel régime dirige la France de 1940 à 1944 ?','Le régime de Vichy','La IVe République|Le Front populaire|Le Directoire','Dirigé par le maréchal Pétain, il collabore avec l’Allemagne nazie.'],
+ ['Quel traité de 1957 crée la Communauté économique européenne ?','Le traité de Rome','Le traité de Maastricht|Le traité de Lisbonne|Le traité de Versailles','Six pays le signent, dont la France et l’Allemagne de l’Ouest.'],
+ ['Quels accords mettent fin à la guerre d’Algérie, en 1962 ?','Les accords d’Évian','Les accords de Genève|Les accords de Matignon|Les accords de Grenelle','L’Algérie devient indépendante en juillet 1962.'],
+ ['Qui défend la loi de 1975 sur l’interruption volontaire de grossesse ?','Simone Veil','Simone de Beauvoir|Gisèle Halimi|Françoise Giroud','Elle était alors ministre de la Santé. La loi, votée fin 1974, est promulguée en janvier 1975.'],
+ ['Quel ministre fait abolir la peine de mort, en 1981 ?','Robert Badinter','Jack Lang|Pierre Mauroy|Gaston Defferre','Il était ministre de la Justice de François Mitterrand.'],
+ ['Sur quelles villes les États-Unis lancent-ils la bombe atomique, en août 1945 ?','Hiroshima et Nagasaki','Tokyo et Osaka|Kyoto et Kobe|Pearl Harbor et Midway','Les 6 et 9 août 1945. Le Japon capitule peu après.']
+],[
+ ['Quelle défaite de 1954 met fin à la guerre d’Indochine ?','Diên Biên Phu','Alger|Suez|Sétif','Les accords de Genève suivent : la France quitte l’Indochine.'],
+ ['Quelle crise de 1962 mène le monde au bord de la guerre nucléaire ?','La crise des missiles de Cuba','Le blocus de Berlin|La guerre de Corée|La crise de Suez','L’URSS finit par retirer ses missiles de l’île.'],
+ ['Quelle conférence réunit Churchill, Roosevelt et Staline, en février 1945 ?','Yalta','Potsdam|Téhéran|Munich','Ils préparent l’après-guerre. Potsdam a lieu en juillet 1945.'],
+ ['Quel plan américain aide l’Europe à se reconstruire, à partir de 1947 ?','Le plan Marshall','Le plan Schuman|Le plan Dawes|Le New Deal','Les États-Unis veulent aussi freiner le communisme.'],
+ ['Comment s’appelle le programme de la Résistance, écrit en 1944, qui annonce la Sécurité sociale ?','Les Jours heureux','La Charte du travail|Le plan Monnet|Les accords de Matignon','C’est le programme du Conseil national de la Résistance.'],
+ ['Quelle rafle de juillet 1942 voit l’arrestation de plus de 13 000 Juifs à Paris ?','La rafle du Vél’ d’Hiv','La Nuit de cristal|La rafle du billet vert|La Nuit des longs couteaux','Elle est menée par la police française, à la demande des nazis.'],
+ ['Quel traité de 1992 crée l’Union européenne ?','Le traité de Maastricht','Le traité de Rome|Le traité de Lisbonne|Le traité de Nice','Il prévoit aussi la monnaie unique.'],
+ ['Sous quel président a lieu la première cohabitation, en 1986 ?','François Mitterrand','Jacques Chirac|Valéry Giscard d’Estaing|Georges Pompidou','Jacques Chirac est alors son Premier ministre.'],
+ ['Quels accords augmentent fortement le salaire minimum pendant les grèves de mai 1968 ?','Les accords de Grenelle','Les accords de Matignon|Les accords d’Évian|Les accords de Genève','Le salaire minimum augmente de 35 %.'],
+ ['En quelle année le président est-il élu pour la première fois au suffrage universel direct, sous la Ve République ?','1965','1958|1962|1969','Les Français l’ont décidé par référendum en 1962. De Gaulle est élu en 1965.']
+]]
+};
+const yr=y=>y<0?`${-y} av. J.-C.`:String(y);
+const evs=(id,lv)=>DATES[id].filter(e=>e[2]<=lv);
+// Questions fabriquées à partir des dates : quel événement, quelle année, lequel est le plus ancien, remettre dans l'ordre.
+const HT={
+ what(id,lv){const E=evs(id,lv),e=pick(E.filter(x=>!x[1].includes(String(Math.abs(x[0])).slice(-2)))),ap=e[3]?'vers ':'en ';return Q.choice(`Que se passe-t-il ${ap}${yr(e[0])} ?`,'',e[1],shuffle(E.filter(x=>x!==e)).map(x=>x[1]),`${e[1]} : ${ap}${yr(e[0])}.`);},
+ year(id,lv,near){const E=evs(id,lv),ok=E.filter(e=>!e[1].includes(String(Math.abs(e[0])).slice(-2))),e=pick(ok),o=E.filter(x=>x!==e);
+   const w=(near?o.slice().sort((a,b)=>Math.abs(a[0]-e[0])-Math.abs(b[0]-e[0])).slice(0,5):o);
+   const q=Q.choice(e[3]?'Vers quelle date ?':'En quelle année ?',e[1],yr(e[0]),shuffle(w).map(x=>yr(x[0])),`${e[1]} : ${e[3]?'vers ':''}${yr(e[0])}.`);
+   const num=s=>s.includes('av.')?-parseInt(s,10):parseInt(s,10);q.choices.sort((a,b)=>num(a)-num(b));return q;},
+ yearNum(id,lv){const ok=evs(id,lv).filter(e=>e[0]>0&&!e[3]&&!e[1].includes(String(e[0]).slice(-2)));if(!ok.length)return HT.year(id,lv,true);const e=pick(ok);
+   return Q.num('En quelle année ? Écris l’année.',e[1],e[0],`${e[1]} : ${e[0]}.`);},
+ first(id,lv){const p=shuffle(evs(id,lv)).slice(0,3).sort((a,b)=>a[0]-b[0]);return Q.choice('Quel événement est le plus ancien ?','',p[0][1],[p[1][1],p[2][1]],'Dans l’ordre : '+p.map(e=>`${e[1]} (${yr(e[0])})`).join(' ; ')+'.');},
+ order(id,lv,n){const p=shuffle(evs(id,lv)).slice(0,n).sort((a,b)=>a[0]-b[0]);
+   return Q.order('Touche les événements dans l’ordre, du plus ancien au plus récent.',p.map(e=>e[1]),'<ol class="tl">'+p.map(e=>`<li><b>${yr(e[0])}</b> ${e[1]}</li>`).join('')+'</ol>');}
+};
+Object.keys(HQ).forEach(id=>{GEN[id]=lv=>{const r=Math.random();
+  if(lv===1)return r<.6?lineQ(pick(HQ[id][0])):r<.8?HT.what(id,1):r<.9?HT.first(id,1):HT.order(id,1,3);
+  if(lv===2)return r<.55?lineQ(pick(HQ[id][1])):r<.7?HT.year(id,2,false):r<.8?HT.what(id,2):HT.order(id,2,4);
+  return r<.5?lineQ(pick(HQ[id][2])):r<.7?HT.yearNum(id,3):r<.8?HT.year(id,3,true):HT.order(id,3,5);};});
+
+/* ---------- Matières et thèmes ---------- */
+const SUBJ=[
+ {id:'fr',name:'Français',themes:[['F1','Homophones','a ou à, ces ou ses, quoique ou quoi que…'],['F2','Accords','Adjectifs, participes passés, nombres, couleurs'],['F3','Conjugaison','Les formes qui piègent'],
+   ['F4','Orthographe des mots','Les mots que l’on écrit souvent mal'],['F5','Vocabulaire','Sens des mots, expressions, mots qui se ressemblent']]},
+ {id:'ma',name:'Maths',themes:[['M1','Calcul mental','Opérations, priorités, carrés, puissances'],['M2','Pourcentages','Remises, hausses, TVA, évolutions'],['M3','Fractions','Simplifier, comparer, calculer'],
+   ['M4','Proportionnalité','Prix, recettes, vitesses, échelles'],['M5','Géométrie et mesures','Périmètres, aires, volumes, conversions']]},
+ {id:'hi',name:'Histoire',themes:[['H1','L’Antiquité','Égypte, Grèce, Rome, Gaule'],['H2','Le Moyen Âge','De Clovis à Jeanne d’Arc'],['H3','Les Temps modernes','Renaissance, rois, Lumières'],
+   ['H4','La Révolution et l’Empire','De 1789 à 1815'],['H5','Le XIXe siècle','Républiques, empires, industrie'],['H6','De 1914 à nos jours','Guerres mondiales, Ve République, Europe']]}
+];
+const TH={};SUBJ.forEach(s=>s.themes.forEach(t=>{TH[t[0]]={id:t[0],title:t[1],desc:t[2],subj:s};}));
+const ALL=Object.keys(TH);
+
+/* ---------- Sauvegarde sur cet appareil ---------- */
+// Rend toujours un état complet et propre : sert au chargement (nouveaux champs) et à l'import.
+function cleanState(d){
+  d=d&&typeof d==='object'&&!Array.isArray(d)?d:{};
+  const int=(v,a,b,def)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):def;
+  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+  const o={best:{},recent:{},sub:{}},b=obj(d.best),r=obj(d.recent),s=obj(d.sub);
+  ALL.forEach(id=>{const v=Array.isArray(b[id])?b[id]:[];o.best[id]=[0,1,2].map(k=>int(v[k],0,3,0));                       // étoiles par niveau
+    [1,2,3].forEach(l=>{const k=id+'-'+l,x=r[k];if(Array.isArray(x)){const y=x.filter(h=>typeof h==='string'&&/^[a-z0-9]{1,8}$/.test(h)).slice(0,30);if(y.length)o.recent[k]=y;}});});
+  o.points=int(d.points,0,1e9,0);
+  o.sessions=int(d.sessions,0,1e7,0);
+  o.asked=int(d.asked,0,1e8,0);
+  o.right=int(d.right,0,o.asked,0);
+  SUBJ.forEach(x=>{const v=Array.isArray(s[x.id])?s[x.id]:[],a=int(v[1],0,1e8,0);o.sub[x.id]=[int(v[0],0,a,0),a];});                // [justes, posées] par matière
+  o.day=typeof d.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.day)?d.day:'';                                                   // dernier jour joué
+  o.streak=o.day?int(d.streak,1,1e5,1):0;                                                                                    // jours d'affilée
+  o.bestStreak=Math.max(int(d.bestStreak,0,1e5,0),o.streak);
+  o.count=[5,10,15].includes(d.count)?d.count:10;                                                                            // questions par séance
+  o.look=['auto','light','dark'].includes(d.look)?d.look:'auto';                                                             // apparence
+  o.tab=SUBJ.some(x=>x.id===d.tab)?d.tab:SUBJ[0].id;
+  o.lastExport=typeof d.lastExport==='string'?d.lastExport.slice(0,40):'';
+  return o;
+}
+let S={};
+try{const raw=typeof localStorage!=='undefined'&&localStorage.getItem(STORE);if(raw)S=JSON.parse(raw);}catch(e){S={};}
+function ensureFields(){S=cleanState(S);}
+ensureFields();
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+// Code = "ESSENTIEL1-" + JSON en base64 (UTF-8). Le fichier .json contient le même JSON en clair.
+function exportPayload(){const d=JSON.parse(JSON.stringify(S));delete d.lastExport;return {app:'essentiel',v:1,date:new Date().toISOString(),data:d};}
+function toB64(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function fromB64(b64){const s=atob(b64),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder().decode(b);}
+const exportCode=()=>CODE_PREFIX+toB64(JSON.stringify(exportPayload()));
+function parseBackup(text){
+  let t=String(text||'').trim(),obj;
+  if(t.startsWith('{'))obj=JSON.parse(t);
+  else{t=t.replace(/\s+/g,'').replace(/^ESSENTIEL\d+-/i,'');obj=JSON.parse(fromB64(t));}
+  if(obj&&obj.app==='essentiel'&&obj.data)obj=obj.data;
+  if(!obj||typeof obj!=='object'||Array.isArray(obj)||!obj.best||typeof obj.best!=='object')throw new Error('format');
+  return cleanState(obj);
+}
+const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dayStr(new Date());
+const dayBefore=s=>{const [y,m,d]=s.split('-').map(Number);return dayStr(new Date(y,m-1,d-1));};
+// Jours d'affilée : la série tient si l'on a joué aujourd'hui ou hier.
+const curStreak=()=>S.day&&(S.day===today()||S.day===dayBefore(today()))?S.streak:0;
+function touchDay(){const t=today();if(S.day===t)return;S.streak=S.day===dayBefore(t)?S.streak+1:1;S.day=t;S.bestStreak=Math.max(S.bestStreak,S.streak);}
+const starsOf=id=>S.best[id].reduce((a,b)=>a+b,0);
+
+/* ---------- Tirage d'une séance ---------- */
+const keyOf=q=>q.type==='order'?q.items.slice().sort().join('|'):q.p+'|'+q.q+'|'+q.answer;
+// Pas deux fois la même question dans une séance ; on évite aussi celles des séances d'avant.
+function draw(id,lv,keys,rec){let q,k,t=0;do{q=GEN[id](lv);k=keyOf(q);t++;}while((keys.has(k)||(t<=30&&rec.has(hash(k))))&&t<90);keys.add(k);q._id=id;q._lv=lv;return q;}
+function remember(qs){qs.forEach(q=>{const k=q._id+'-'+q._lv;S.recent[k]=[hash(keyOf(q)),...(S.recent[k]||[])].slice(0,30);});}
+function makeMission(id,lv,n){const keys=new Set(),rec=new Set(S.recent[id+'-'+lv]||[]),qs=[];for(let i=0;i<n;i++)qs.push(draw(id,lv,keys,rec));remember(qs);return qs;}
+function makeMixed(lv,n){const keys=new Set(),qs=[],order=shuffle(SUBJ);
+  for(let i=0;i<n;i++){const id=pick(order[i%order.length].themes)[0];qs.push(draw(id,lv,keys,new Set(S.recent[id+'-'+lv]||[])));}
+  remember(qs);return shuffle(qs);}
+
+/* ---------- Affichage ---------- */
+const $=s=>document.querySelector(s);
+const view=()=>document.getElementById('view');
+let M=null;
+function applyLook(){if(S.look==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',S.look);}
+const stars=(n,max)=>`<span class="stars" role="img" aria-label="${n} étoile${n>1?'s':''} sur ${max||3}">${'★'.repeat(n)}<i>${'★'.repeat((max||3)-n)}</i></span>`;
+// Texte d'une question : le trou « ___ » devient un trait, les fractions s'écrivent l'une sur l'autre.
+function fmt(s,q){s=String(s).replace(/« /g,'«\u00a0').replace(/ ([»?!:;])/g,'\u00a0$1').replace(/___/g,'<span class="gap"></span>');if(q&&q.fr)s=s.replace(/(\d+)\/(\d+)/g,'<span class="frac"><span>$1</span><span>$2</span></span>');return s;}
+const filled=q=>fmt(q.q.replace('___','<b>'+q.answer+'</b>'),q);
+
+function renderHome(){
+  M=null;window.scrollTo(0,0);
+  const got=ALL.reduce((a,id)=>a+starsOf(id),0),tot=ALL.length*9,st=curStreak(),sub=SUBJ.find(s=>s.id===S.tab);
+  view().innerHTML=`<header class="top"><div><h1>L’Essentiel</h1><p class="sub">Ce qu’il faut savoir, à ton rythme.</p></div><button class="btn small ghost" id="setBtn">Réglages</button></header>
+    <section class="stats" aria-label="Ta progression">
+      <div class="stat card"><b>${got}<span class="muted"> / ${tot}</span></b><span>étoiles ★</span></div>
+      <div class="stat card"><b>${nf(S.points)}</b><span>point${S.points>1?'s':''}</span></div>
+      <div class="stat card"><b>${st}</b><span>jour${st>1?'s':''} d’affilée</span></div>
+    </section>
+    <section class="mix card"><div><h2>Séance mélangée</h2><p>${S.count} questions, toutes les matières.</p></div>
+      <div class="lvrow">${LV.map((l,k)=>`<button class="btn lv" data-mix="${k+1}">${l}</button>`).join('')}</div></section>
+    <div class="tabs" role="tablist">${SUBJ.map(s=>{const g=s.themes.reduce((a,t)=>a+starsOf(t[0]),0);return `<button class="tab" role="tab" aria-selected="${s.id===S.tab}" data-tab="${s.id}" style="--c:var(--${s.id})">${s.name}<small>${g} / ${s.themes.length*9} ★</small></button>`;}).join('')}</div>
+    <section class="themes" style="--c:var(--${sub.id})">${sub.themes.map(t=>`<article class="theme card"><div class="tt"><h3>${t[1]}</h3><p>${t[2]}</p></div>
+      <div class="lvrow">${LV.map((l,k)=>`<button class="btn lv" data-id="${t[0]}" data-lv="${k+1}" aria-label="${t[1]}, niveau ${l}, ${S.best[t[0]][k]} étoiles sur 3"><span>${l}</span>${stars(S.best[t[0]][k])}</button>`).join('')}</div></article>`).join('')}</section>
+    <p class="foot">Chaque thème a trois niveaux. Tu choisis librement : rien n’est bloqué.</p>`;
+  $('#setBtn').onclick=renderSettings;
+  view().querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;save();const y=window.scrollY;renderHome();window.scrollTo(0,y);});
+  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>start(b.dataset.id,+b.dataset.lv));
+  view().querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>start(null,+b.dataset.mix));
+}
+
+/* ---------- Séance ---------- */
+function start(id,lv){M={id,lv,mix:!id,qs:id?makeMission(id,lv,S.count):makeMixed(lv,S.count),i:0,res:[],locked:false,sel:[]};save();renderQ();}
+function renderQ(){
+  const q=M.qs[M.i],t=TH[q._id],n=M.qs.length,c=`--c:var(--${t.subj.id})`;M.locked=false;M.sel=[];window.scrollTo(0,0);
+  let ans;
+  if(q.type==='choice'){const two=q.choices.length%2===0&&q.choices.every(x=>x.length<=18);
+    ans=`<div class="choices${two?' two':''}">${q.choices.map((x,k)=>`<button class="choice" data-k="${k}"><kbd>${k+1}</kbd><span>${fmt(x,q)}</span></button>`).join('')}</div>`;}
+  else if(q.type==='num')ans=`<div class="numrow"><input id="num" inputmode="numeric" autocomplete="off" maxlength="9" aria-label="Ta réponse"><span class="unit">${q.unit}</span><button class="btn go" id="okBtn">Valider</button></div><p class="note" id="note" aria-live="polite"></p>`;
+  else{let ord;do{ord=shuffle(q.items.map((_,k)=>k));}while(ord.every((v,k)=>v===k));
+    ans=`<ol class="order">${ord.map(k=>`<li><button class="oitem" data-o="${k}"><span class="rank" aria-hidden="true"></span><span>${q.items[k]}</span></button></li>`).join('')}</ol>
+      <div class="row" style="margin-top:14px;justify-content:space-between"><button class="btn small ghost" id="clr">Recommencer</button><button class="btn go" id="okBtn" disabled>Valider</button></div>`;}
+  view().innerHTML=`<div class="bar"><button class="btn small ghost" id="quit">✕ Quitter</button>
+      <div class="prog" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${M.i}"><i style="width:${M.i/n*100}%"></i></div><span class="cnt">${M.i+1} / ${n}</span></div>
+    <p class="crumb" style="${c}"><b>${t.subj.name}</b> · ${t.title} · ${LV[q._lv-1]}</p>
+    <section class="qcard card" style="${c}"><p class="prompt${q.q?'':' main'}">${fmt(q.p,q)}</p>${q.q?`<div class="body${q.q.length>60?' long':''}">${fmt(q.q,q)}</div>`:''}${ans}</section>
+    <section class="fb card" id="fb" aria-live="polite" hidden></section>`;
+  $('#quit').onclick=e=>{if(!e.currentTarget.dataset.armed){e.currentTarget.dataset.armed='1';e.currentTarget.textContent='Quitter ? Touche encore';e.currentTarget.classList.add('warn');return;}renderHome();};
+  if(q.type==='choice')view().querySelectorAll('.choice').forEach(b=>b.onclick=()=>pickChoice(+b.dataset.k));
+  else if(q.type==='num'){const f=$('#num');f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();checkNum();}};$('#okBtn').onclick=checkNum;f.focus();}
+  else{view().querySelectorAll('.oitem').forEach(b=>b.onclick=()=>tapOrder(+b.dataset.o));$('#clr').onclick=()=>{M.sel=[];drawOrder();};$('#okBtn').onclick=checkOrder;}
+}
+function pickChoice(k){
+  if(!M||M.locked)return;const q=M.qs[M.i];if(q.type!=='choice'||!q.choices[k])return;
+  const ok=q.choices[k]===q.answer;
+  view().querySelectorAll('.choice').forEach(b=>{const x=q.choices[+b.dataset.k];b.disabled=true;if(x===q.answer)b.classList.add('right');else if(+b.dataset.k===k)b.classList.add('wrong');else b.classList.add('dim');});
+  settle(ok,q.choices[k]);
+}
+function checkNum(){
+  if(!M||M.locked)return;const q=M.qs[M.i],f=$('#num'),v=f.value.replace(/[\s  ]/g,'');
+  if(!/^\d+$/.test(v)){$('#note').textContent=v?'Écris un nombre entier, sans virgule ni lettre.':'Écris ta réponse dans la case.';f.focus();return;}
+  const ok=String(parseInt(v,10))===q.answer;f.readOnly=true;f.classList.add(ok?'right':'wrong');$('#okBtn').disabled=true;$('#note').textContent='';
+  settle(ok,nf(parseInt(v,10))+(q.unit?' '+q.unit:''));
+}
+function tapOrder(k){if(!M||M.locked)return;const i=M.sel.indexOf(k);if(i>=0)M.sel.splice(i,1);else M.sel.push(k);drawOrder();}
+function drawOrder(){const q=M.qs[M.i];view().querySelectorAll('.oitem').forEach(b=>{const i=M.sel.indexOf(+b.dataset.o);b.classList.toggle('on',i>=0);b.querySelector('.rank').textContent=i>=0?i+1:'';
+    b.setAttribute('aria-label',(i>=0?'Numéro '+(i+1)+' : ':'')+q.items[+b.dataset.o]);});$('#okBtn').disabled=M.sel.length!==q.items.length;}
+function checkOrder(){
+  if(!M||M.locked)return;const q=M.qs[M.i];if(M.sel.length!==q.items.length)return;
+  const ok=M.sel.every((v,k)=>v===k);view().querySelectorAll('.oitem').forEach(b=>{b.disabled=true;});$('#okBtn').disabled=true;$('#clr').disabled=true;
+  settle(ok,M.sel.map(k=>q.items[k]).join(' → '));
+}
+const solution=q=>q.type==='order'?'':q.q.includes('___')?filled(q):'<b>'+fmt(q.answer,q)+(q.unit?' '+q.unit:'')+'</b>';
+function settle(ok,given){
+  M.locked=true;const q=M.qs[M.i],fb=$('#fb'),last=M.i+1>=M.qs.length;M.res.push({ok,given});
+  fb.hidden=false;fb.className='fb card '+(ok?'ok':'ko');
+  fb.innerHTML=`<p class="verdict">${ok?pick(GOOD):'Pas tout à fait.'}</p>${!ok&&q.type!=='order'?`<p class="sol">La bonne réponse : ${solution(q)}</p>`:''}
+    ${q.explain?`<div class="why">${q.type==='order'?'Le bon ordre :':''}${fmt(q.explain,q)}</div>`:''}<button class="btn go" id="next">${last?'Voir le résultat':'Question suivante'} →</button>`;
+  $('#next').onclick=next;$('#next').focus({preventScroll:true});fb.scrollIntoView({block:'nearest'});
+}
+function next(){if(!M||!M.locked)return;M.i++;if(M.i>=M.qs.length)finish();else renderQ();}
+function finish(){
+  const n=M.qs.length,r=M.res.filter(x=>x.ok).length,ratio=r/n,st=ratio>=.9?3:ratio>=.7?2:ratio>=.5?1:0,pts=r*10*M.lv;let rec=false;
+  if(!M.mix&&st>S.best[M.id][M.lv-1]){S.best[M.id][M.lv-1]=st;rec=true;}
+  S.points+=pts;S.sessions++;S.asked+=n;S.right+=r;
+  M.qs.forEach((q,k)=>{const s=S.sub[TH[q._id].subj.id];s[1]++;if(M.res[k].ok)s[0]++;});
+  touchDay();save();
+  const title=ratio>=.9?'Excellent.':ratio>=.7?'Très bien.':ratio>=.5?'C’est correct.':'À retravailler.',
+    line=ratio>=.9?'Tu maîtrises ce niveau.':ratio>=.7?'Encore un peu, et c’est parfait.':ratio>=.5?'Relis les explications ci-dessous, puis rejoue.':'Relis les explications ci-dessous : elles donnent les règles à retenir.',
+    id=M.id,lv=M.lv,mix=M.mix,th=id?TH[id]:null;
+  window.scrollTo(0,0);
+  view().innerHTML=`<section class="result card"><p class="muted">${mix?'Séance mélangée':th.subj.name+' · '+th.title} · ${LV[lv-1]}</p><h2>${title}</h2>
+      <div class="score">${r}<small> / ${n}</small></div>${mix?'':stars(st)}
+      <p>${line}</p><p class="muted">+${pts} point${pts>1?'s':''}${rec?' · Nouveau record pour ce niveau':''}</p>
+      <div class="row" style="justify-content:center;margin-top:6px"><button class="btn" id="again">Rejouer</button>${!mix&&lv<3?`<button class="btn" id="harder">Niveau ${LV[lv].toLowerCase()}</button>`:''}<button class="btn go" id="home">Retour à l’accueil</button></div></section>
+    <section class="recap card"><h3>Le détail</h3><ol>${M.qs.map((q,k)=>{const a=M.res[k],txt=q.type==='order'?q.p:q.q.includes('___')?filled(q):fmt(q.q?q.q:q.p,q);
+      return `<li class="${a.ok?'':'ko'}"><i aria-hidden="true">${a.ok?'✓':'✗'}</i><div><div>${txt}</div>${q.type==='order'?`<div class="a">${a.ok?'Bon ordre.':'Le bon ordre :'}</div>${a.ok?'':q.explain}`
+        :`<div class="a">${a.ok?'':'Ta réponse : '+fmt(esc(a.given),q)+' · '}Réponse : <b>${fmt(q.answer,q)}${q.unit?' '+q.unit:''}</b></div>${a.ok||!q.explain?'':`<div class="a">${fmt(q.explain,q)}</div>`}`}</div></li>`;}).join('')}</ol></section>`;
+  M=null;
+  $('#again').onclick=()=>start(id,lv);$('#home').onclick=renderHome;if($('#harder'))$('#harder').onclick=()=>start(id,lv+1);$('#home').focus({preventScroll:true});
+}
+
+/* ---------- Réglages ---------- */
+function renderSettings(){
+  M=null;window.scrollTo(0,0);
+  const pct=(a,b)=>b?Math.round(a/b*100)+' %':'—',press=(v,cur)=>`aria-pressed="${v===cur}"`;
+  view().innerHTML=`<div class="bar"><button class="btn small ghost" id="back">← Retour</button></div><section class="set card"><h2>Réglages</h2>
+    <h3 style="border:0;padding:0;margin:0">Longueur d’une séance</h3>
+    <div class="row">${[5,10,15].map(n=>`<button class="btn small" data-count="${n}" ${press(n,S.count)}>${n} questions</button>`).join('')}</div>
+    <h3>Apparence</h3>
+    <div class="row">${[['auto','Automatique'],['light','Claire'],['dark','Sombre']].map(([v,t])=>`<button class="btn small" data-look="${v}" ${press(v,S.look)}>${t}</button>`).join('')}</div>
+    <h3>Tes chiffres</h3>
+    <table class="nums"><tr><td>Séances terminées</td><td>${nf(S.sessions)}</td></tr><tr><td>Questions répondues</td><td>${nf(S.asked)}</td></tr><tr><td>Bonnes réponses</td><td>${pct(S.right,S.asked)}</td></tr>
+      ${SUBJ.map(s=>`<tr><td>${s.name}</td><td>${pct(S.sub[s.id][0],S.sub[s.id][1])}</td></tr>`).join('')}<tr><td>Meilleure série de jours</td><td>${S.bestStreak}</td></tr></table>
+    <h3>Sauvegarde</h3>
+    <p class="muted">Ta progression reste sur cet appareil, dans ce navigateur. Rien n’est envoyé sur Internet. Pour changer d’appareil : copie le code ici, puis importe-le là-bas.</p>
+    <p class="muted"><b>Dernière sauvegarde :</b> ${S.lastExport?new Date(S.lastExport).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'jamais'}</p>
+    <div class="row"><button class="btn small" id="expCopy">Copier le code</button><button class="btn small" id="expFile">Enregistrer un fichier</button></div>
+    <textarea class="savebox" id="expOut" rows="3" readonly hidden aria-label="Code de sauvegarde"></textarea>
+    <textarea class="savebox" id="impIn" rows="3" placeholder="Pour importer : colle le code ici" aria-label="Code à importer"></textarea>
+    <div class="row"><button class="btn small" id="impBtn">Importer le code</button><button class="btn small" id="impFile">Importer un fichier</button><input type="file" id="impPick" accept=".json,.txt,application/json,text/plain" hidden></div>
+    <div class="muted" id="saveMsg" aria-live="polite"></div>
+    <h3>Remise à zéro</h3>
+    <p class="muted">Efface les étoiles, les points et les chiffres. Garde tes réglages.</p>
+    <div class="row"><button class="btn small" id="rst">Tout remettre à zéro</button></div>
+    <h3>Aide</h3>
+    <ul>
+      <li>Chaque thème a trois niveaux : Facile, Moyen, Difficile. Tout est ouvert : commence où tu veux.</li>
+      <li>Après chaque réponse, une explication donne la règle ou le repère à retenir. C’est là que l’on apprend.</li>
+      <li>Étoiles : 1 étoile à partir de la moitié de bonnes réponses, 2 à partir de 70 %, 3 à partir de 90 %. Le jeu garde ton meilleur résultat.</li>
+      <li>Points : 10 par bonne réponse en Facile, 20 en Moyen, 30 en Difficile.</li>
+      <li>La séance mélangée pioche dans toutes les matières. Elle donne des points, pas d’étoiles.</li>
+      <li>Au clavier : les touches 1 à 4 choisissent une réponse, Entrée valide et passe à la suite.</li>
+      <li>Il n’y a pas de chronomètre. Les maths sont tirées au hasard : les questions changent à chaque séance.</li>
+      <li>Hors ligne : la page marche sans Internet une fois ouverte. Sur téléphone, « Sur l’écran d’accueil » ajoute une icône.</li>
+    </ul></section>`;
+  $('#back').onclick=renderHome;
+  const redraw=()=>{const y=window.scrollY;renderSettings();window.scrollTo(0,y);};
+  view().querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{S.count=+b.dataset.count;save();redraw();});
+  view().querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{S.look=b.dataset.look;save();applyLook();redraw();});
+  const msg=h=>{$('#saveMsg').innerHTML=h;},stamp=()=>{S.lastExport=new Date().toISOString();save();};
+  $('#expCopy').onclick=async()=>{const code=exportCode(),out=$('#expOut');out.hidden=false;out.value=code;stamp();
+    try{await navigator.clipboard.writeText(code);msg('Code copié ✓ Colle-le dans un message ou dans une note.');}catch(e){out.focus();out.select();msg('Le code est dans la case : copie-le.');}};
+  $('#expFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(exportPayload())],{type:'application/json'}));a.download='essentiel-'+today()+'.json';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);stamp();msg('Fichier de sauvegarde enregistré ✓');};
+  const tryImport=text=>{let d;try{d=parseBackup(text);}catch(e){msg('Ce code ou ce fichier n’est pas une sauvegarde valide.');return;}
+    const g=ALL.reduce((a,id)=>a+d.best[id].reduce((x,y)=>x+y,0),0);
+    msg(`<p style="margin:0 0 8px">Sauvegarde trouvée : <b>${g}</b> étoile${g>1?'s':''}, <b>${nf(d.points)}</b> point${d.points>1?'s':''}, <b>${nf(d.sessions)}</b> séance${d.sessions>1?'s':''}.<br>Elle va <b>remplacer</b> la progression de cet appareil.</p><button class="btn small warn" id="impOk">Oui, remplacer</button> <button class="btn small" id="impNo">Annuler</button>`);
+    $('#impNo').onclick=()=>msg('');
+    $('#impOk').onclick=()=>{S=Object.assign(d,{lastExport:S.lastExport});ensureFields();applyLook();save();renderSettings();$('#saveMsg').textContent='Sauvegarde importée ✓';};};
+  $('#impBtn').onclick=()=>{const v=$('#impIn').value;if(!v.trim()){msg('Colle d’abord un code dans la case.');return;}tryImport(v);};
+  $('#impFile').onclick=()=>$('#impPick').click();
+  $('#impPick').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>tryImport(r.result);r.onerror=()=>msg('Impossible de lire ce fichier.');r.readAsText(f);e.target.value='';};
+  $('#rst').onclick=e=>{if(!e.currentTarget.dataset.armed){e.currentTarget.dataset.armed='1';e.currentTarget.textContent='Sûr ? Touche encore pour tout effacer';e.currentTarget.classList.add('warn');return;}
+    S=cleanState({count:S.count,look:S.look,tab:S.tab,lastExport:S.lastExport});save();renderSettings();};
+}
+
+if(typeof document!=='undefined'&&document.getElementById('view')){
+  applyLook();renderHome();
+  // Clavier : 1 à 4 pour choisir une réponse.
+  document.addEventListener('keydown',e=>{if(!M||M.locked||e.ctrlKey||e.metaKey||e.altKey)return;const q=M.qs[M.i];if(q.type==='choice'&&/^[1-9]$/.test(e.key)){e.preventDefault();pickChoice(+e.key-1);}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
+  window.addEventListener('pagehide',save);
+  // Hors ligne (version en ligne seulement : pas de service worker en double-clic / file://).
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
