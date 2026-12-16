@@ -20,7 +20,7 @@ La télé affiche les jeux, les téléphones servent de manettes. Rien à instal
 | 🔮 **La bille** | 2+ | On incline le téléphone (ou joystick tactile) pour pousser les autres hors du plateau qui rétrécit. 3 manches. | 3 / 2 / 1 |
 | 🕵️ **L'imposteur** | 3+ | Le mot secret s'affiche en maintenant le doigt appuyé. Indices à voix haute, puis vote sur le téléphone. | Innocents : 2 chacun. Imposteur : 3 s'il s'en sort, 2 s'il est démasqué mais devine le mot. |
 | 🎨 **Le dessin** | 2+ | Le dessinateur dessine avec le doigt, les autres écrivent leurs propositions. | 3 / 2 / 1 |
-| 🤫 **À demi-mot** | 4+ | Deux camps. Le souffleur voit la carte secrète et écrit un mot-indice et un nombre ; son équipe touche les mots de la grille (une fois pour proposer, deux fois pour valider). Un mot piégé 💣 fait perdre. | 2 par joueur du camp gagnant. |
+| 🤫 **À demi-mot** | 2+ | **À 4 et plus** : deux camps. Le souffleur voit la carte secrète et écrit un mot-indice et un nombre ; son équipe touche les mots de la grille (une fois pour proposer, deux fois pour valider). Un mot piégé 💣 fait perdre. **À 2 ou 3 (mode duo)** : tout le monde joue ensemble. Chacun a ses mots à faire deviner et ses pièges à faire éviter, on souffle à tour de rôle, et il faut trouver les 12 mots en 9 indices. | Deux camps : 2 par joueur du camp gagnant. Duo : 2 chacun en cas de victoire, 3 s'il reste au moins 2 indices. |
 
 Les étoiles s'additionnent toute la soirée (bouton « Nouvelle soirée » pour repartir de zéro).
 

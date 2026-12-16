@@ -407,7 +407,7 @@
 .dmp-card[data-s='c1'] { background: #22d3ee; border-color: #22d3ee; color: #1b0b33; }
 .dmp-card[data-s='n'] { background: transparent; border-style: dashed; color: rgba(255, 255, 255, 0.35); }
 .dmp-card[data-s='x'] { background: #0a0414; border-color: #ff4d6d; color: #ff4d6d; }
-.dmpad[data-role='coach'] .dmp-card:not([data-s='']) { opacity: 0.4; text-decoration: line-through; }
+.dmpad[data-role='coach']:not([data-stage='end']) .dmp-card:not([data-s='']) { opacity: 0.4; text-decoration: line-through; }
 /* la carte secrète du souffleur : ses mots en plein, ceux de l'adversaire en contour, le piège en noir */
 .dmp-card[data-k='c0'] { border-color: #ff4fa3; color: #ff9fd0; }
 .dmp-card[data-k='c1'] { border-color: #22d3ee; color: #9beefb; }
@@ -424,3 +424,15 @@
 .dmp-num { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: rgba(255, 255, 255, 0.1); color: var(--ink); font: 700 1.2rem var(--body); }
 .dmp-num.on { background: var(--yellow); border-color: #fff; color: #1b0b33; }
 .dmp-err { min-height: 1.2em; color: #ffb3c1; font-weight: 600; }
+
+/* ---------- À demi-mot, mode duo (2 ou 3 joueurs) ---------- */
+.dm-card[data-s='f'] { background: #3ddc97; border-color: #3ddc97; color: #1b0b33; }
+.dm-card[data-k='t'] { border-color: #3ddc97; color: #3ddc97; }
+.dm-card.missed { opacity: 0.45; }
+.dm-card.missed::after { content: '🚫'; position: absolute; right: 8px; bottom: 4px; font-size: 0.7em; }
+.duo-tokens { grid-area: members; font-size: clamp(1rem, 1.6vw, 1.5rem); letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; }
+.dmp-card[data-s='f'] { background: #3ddc97; border-color: #3ddc97; color: #1b0b33; }
+.dmpad[data-mode='duo'] .dmp-card[data-k='t'] { background: var(--team); border-color: #fff; color: var(--team-text, #1b0b33); }
+.dmp-card.blocked { opacity: 0.35; }
+.dmp-legend { font-size: 0.82rem; color: var(--muted); }
+.dmp-legend[hidden] { display: none; }

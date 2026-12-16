@@ -1006,8 +1006,9 @@ function renderMini() {
     const list = participants();
     $('#miEmoji').textContent = meta.emoji;
     $('#miName').textContent = meta.name;
-    $('#miTag').textContent = meta.tagline;
-    $('#miRules').innerHTML = meta.rules.map((r) => `<li>${F.esc(r)}</li>`).join('');
+    const v = meta.variant?.(list.length) || meta; // certains jeux changent de règles selon le nombre de joueurs
+    $('#miTag').textContent = v.tagline;
+    $('#miRules').innerHTML = v.rules.map((r) => `<li>${F.esc(r)}</li>`).join('');
     $('#miCount').textContent = list.length;
     $('#miChips').innerHTML = list.map((t) => `<span class="pchip" style="--c:${t.color}"><span class="av" style="--c:${t.color}">${F.esc(t.emoji)}</span><b>${F.esc(t.name)}</b></span>`).join('')
       || '<span class="empty">Personne n\'est connecté pour l\'instant…</span>';

@@ -453,8 +453,9 @@ function renderMiniZone(mini, teams, me) {
     destroyPad();
     let html = '';
     if (mini.stage === 'intro') {
-      html = `<p class="mi-big">${meta.emoji}</p><h2>${F.esc(meta.name)}</h2><p>${F.esc(meta.tagline)}</p>
-        <ul>${meta.rules.slice(0, 3).map((r) => `<li>${F.esc(r)}</li>`).join('')}</ul>
+      const v = meta.variant?.(state?.np || 0) || meta;
+      html = `<p class="mi-big">${meta.emoji}</p><h2>${F.esc(meta.name)}</h2><p>${F.esc(v.tagline)}</p>
+        <ul>${v.rules.slice(0, 3).map((r) => `<li>${F.esc(r)}</li>`).join('')}</ul>
         <p class="mi-small">Les règles sont aussi sur la télé 📺</p>`;
     } else if (mini.stage === 'play') {
       html = '<p class="mi-big">⏳</p><h2>Partie en cours…</h2><p>Tu es arrivé en route : tu joueras à la prochaine !</p>';
