@@ -13,7 +13,7 @@
 :root{
   /* Version adulte : sobre, lisible, sans police à télécharger (tout marche hors ligne). */
   --bg:#f5f3ee; --card:#ffffff; --ink:#1c2330; --muted:#5c6573; --line:#dedad0; --soft:#ece9e1; --on:#ffffff;
-  --fr:#3f51b5; --ma:#0d8377; --hi:#b0502c; --mix:#6b4fa0;
+  --fr:#3f51b5; --ma:#0d8377; --hi:#b0502c; --en:#a3357d; --mix:#6b4fa0;
   --ok:#187a4e; --ok-soft:#dcf1e5; --bad:#bf3a40; --bad-soft:#fae1e2; --gold:#d99a00; --focus:#3f51b5;
   --display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
   --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -21,13 +21,13 @@
 }
 html[data-theme="dark"]{
   --bg:#12161c; --card:#1b212a; --ink:#edf0f4; --muted:#a2acb9; --line:#2f3845; --soft:#232a35; --on:#12161c;
-  --fr:#9aa8ff; --ma:#4fc3b5; --hi:#f0906a; --mix:#b79df0;
+  --fr:#9aa8ff; --ma:#4fc3b5; --hi:#f0906a; --en:#f08cc8; --mix:#b79df0;
   --ok:#5fd09a; --ok-soft:#173528; --bad:#f08a8f; --bad-soft:#3d1f22; --gold:#f2c14e; --focus:#9aa8ff;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]){
   --bg:#12161c; --card:#1b212a; --ink:#edf0f4; --muted:#a2acb9; --line:#2f3845; --soft:#232a35; --on:#12161c;
-  --fr:#9aa8ff; --ma:#4fc3b5; --hi:#f0906a; --mix:#b79df0;
+  --fr:#9aa8ff; --ma:#4fc3b5; --hi:#f0906a; --en:#f08cc8; --mix:#b79df0;
   --ok:#5fd09a; --ok-soft:#173528; --bad:#f08a8f; --bad-soft:#3d1f22; --gold:#f2c14e; --focus:#9aa8ff;
   color-scheme:dark;
 }}
@@ -94,6 +94,8 @@ button{cursor:pointer}
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .18em;font-size:.86em}
 .frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 .3em}
 .frac span:last-child{padding:0 .3em}
+.hearrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.hearrow .btn.main{background:var(--soft);font-size:18px;padding:12px 18px}
 .choices{display:grid;gap:10px;margin-top:18px}
 .choices.two{grid-template-columns:1fr 1fr}
 .choice{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:18px;line-height:1.3}
@@ -125,6 +127,7 @@ button{cursor:pointer}
 .tl li{display:contents}
 .tl b{font-variant-numeric:tabular-nums}
 .fb .btn{margin-top:14px}
+.fb .row{gap:10px;flex-wrap:nowrap}
 
 /* Résultat */
 .result{padding:26px 20px;text-align:center;display:grid;gap:10px;justify-items:center}
@@ -157,9 +160,11 @@ table.nums td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   .stat{padding:10px}
   .theme .lvrow,.mix .lvrow{width:100%}
   .lv{flex:1;min-width:0}
-  .tab{font-size:18px}
+  .tab{font-size:16px;padding:10px 2px}
+  .tab small{font-size:12px}
   .body{font-size:23px}
   .choices.two{grid-template-columns:1fr}
+  #hearA .lbl{display:none}
 }
 @media (prefers-reduced-motion:no-preference){.prog i{transition:width .25s}}
 </style>
@@ -169,7 +174,7 @@ table.nums td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 'use strict';
 /* =====================================================================
-   L'Essentiel : réviser ce qu'il faut savoir (français, maths, histoire).
+   L'Essentiel : réviser ce qu'il faut savoir (français, maths, histoire, anglais).
    Trois niveaux par thème : Facile, Moyen, Difficile. Une explication après chaque réponse.
    Un seul fichier, qui marche hors ligne en double-clic. Aucune boîte de dialogue du navigateur.
    ===================================================================== */
@@ -194,6 +199,8 @@ const Q={
   order(p,items,explain){return {type:'order',p,q:'',items:items.slice(),answer:items.join(' → '),explain:explain||''};}
 };
 const GEN={};
+// Voix anglaise : c'est celle de l'appareil (synthèse vocale du navigateur).
+const canSpeak=typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 
 /* ===================== MATHS : toutes les questions sont tirées au hasard ===================== */
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
@@ -972,6 +979,337 @@ Object.keys(HQ).forEach(id=>{GEN[id]=lv=>{const r=Math.random();
   if(lv===2)return r<.55?lineQ(pick(HQ[id][1])):r<.7?HT.year(id,2,false):r<.8?HT.what(id,2):HT.order(id,2,4);
   return r<.5?lineQ(pick(HQ[id][2])):r<.7?HT.yearNum(id,3):r<.8?HT.year(id,3,true):HT.order(id,3,5);};});
 
+/* ===================== ANGLAIS =====================
+   VOC : mots par petits groupes (les mauvaises réponses viennent du même groupe). IRR : verbes irréguliers.
+   EN : lignes rédigées [question ou phrase, bonne réponse, 'mauvaise|mauvaise', explication, voix].
+        voix : 'q' = la voix peut lire le mot anglais de la question ; 'a' = elle lit la réponse après coup. */
+const VOC=[[
+ [['a spoon','une cuillère'],['a fork','une fourchette'],['a knife','un couteau'],['a plate','une assiette'],['a glass','un verre'],['a cup','une tasse']],
+ [['a husband','un mari'],['a wife','une épouse'],['a nephew','un neveu'],['a niece','une nièce'],['an uncle','un oncle'],['an aunt','une tante']],
+ [['the shoulder','l’épaule'],['the knee','le genou'],['the elbow','le coude'],['the neck','le cou'],['the chest','la poitrine'],['the back','le dos']],
+ [['yesterday','hier'],['tomorrow','demain'],['today','aujourd’hui'],['tonight','ce soir'],['last week','la semaine dernière'],['next week','la semaine prochaine']],
+ [['the roof','le toit'],['the stairs','l’escalier'],['the bedroom','la chambre'],['the kitchen','la cuisine'],['the bathroom','la salle de bains'],['the garden','le jardin']],
+ [['bread','du pain'],['butter','du beurre'],['cheese','du fromage'],['an egg','un œuf'],['chicken','du poulet'],['rice','du riz']],
+ [['to eat','manger'],['to drink','boire'],['to sleep','dormir'],['to read','lire'],['to write','écrire'],['to listen','écouter']],
+ [['cheap','bon marché'],['expensive','cher'],['heavy','lourd'],['light','léger'],['empty','vide'],['full','plein']],
+ [['the rain','la pluie'],['the snow','la neige'],['the wind','le vent'],['a cloud','un nuage'],['a storm','un orage'],['the fog','le brouillard']],
+ [['Monday','lundi'],['Tuesday','mardi'],['Wednesday','mercredi'],['Thursday','jeudi'],['Friday','vendredi'],['Sunday','dimanche']]
+],[
+ [['a meeting','une réunion'],['a deadline','une date limite'],['a schedule','un emploi du temps'],['an invoice','une facture'],['a receipt','un reçu'],['a refund','un remboursement']],
+ [['a flight','un vol'],['luggage','les bagages'],['a delay','un retard'],['customs','la douane'],['a platform','un quai'],['a seat','un siège']],
+ [['to borrow','emprunter'],['to lend','prêter'],['to remind','rappeler quelque chose à quelqu’un'],['to remember','se souvenir'],['to forget','oublier'],['to miss','rater, manquer']],
+ [['to improve','améliorer'],['to avoid','éviter'],['to reach','atteindre'],['to allow','permettre'],['to afford','avoir les moyens de payer'],['to wonder','se demander']],
+ [['reliable','fiable'],['stubborn','têtu'],['shy','timide'],['proud','fier'],['selfish','égoïste'],['lazy','paresseux']],
+ [['a headache','un mal de tête'],['a cough','une toux'],['a cold','un rhume'],['the flu','la grippe'],['a sore throat','un mal de gorge'],['a fever','de la fièvre']],
+ [['worried','inquiet'],['upset','contrarié'],['relieved','soulagé'],['disappointed','déçu'],['ashamed','honteux'],['grateful','reconnaissant']],
+ [['however','cependant'],['although','bien que'],['unless','à moins que'],['whereas','tandis que'],['therefore','par conséquent'],['meanwhile','pendant ce temps']],
+ [['a neighbour','un voisin'],['a customer','un client'],['a stranger','un inconnu'],['a foreigner','un étranger (d’un autre pays)'],['a guest','un invité'],['a landlord','un propriétaire (qui loue)']]
+],[
+ [['to postpone','reporter à plus tard'],['to undertake','entreprendre'],['to overcome','surmonter'],['to withdraw','retirer'],['to acknowledge','reconnaître, admettre'],['to fulfil','accomplir']],
+ [['to strive','s’efforcer'],['to hinder','gêner, freiner'],['to thrive','prospérer'],['to dwindle','diminuer peu à peu'],['to mislead','induire en erreur'],['to overlook','ne pas voir, négliger']],
+ [['thorough','minutieux'],['reluctant','réticent'],['straightforward','simple et direct'],['overwhelming','écrasant'],['accurate','exact'],['likely','probable']],
+ [['ruthless','impitoyable'],['wary','méfiant'],['weary','las, très fatigué'],['blunt','brusque, sans détour'],['shallow','peu profond'],['stale','rassis']],
+ [['a loophole','une faille (dans une loi)'],['a setback','un revers'],['a breakthrough','une percée'],['a shortage','une pénurie'],['a bias','un parti pris'],['a drawback','un inconvénient']],
+ [['an outcome','un résultat'],['a burden','un fardeau'],['a threshold','un seuil'],['an asset','un atout'],['a flaw','un défaut'],['a hint','un indice']],
+ [['nevertheless','néanmoins'],['hence','d’où, de là'],['albeit','quoique'],['furthermore','de plus'],['otherwise','sinon'],['whereby','par lequel']]
+]];
+// [base, prétérit, participe passé, français, complément pour une phrase (facultatif)]
+const IRR=[[
+ ['be','was / were','been','être'],['have','had','had','avoir'],['do','did','done','faire','her homework'],['go','went','gone','aller','to the bank'],['come','came','come','venir','to the office'],
+ ['see','saw','seen','voir','that film'],['take','took','taken','prendre','the bus'],['make','made','made','faire, fabriquer','a cake'],['give','gave','given','donner','him the keys'],['say','said','said','dire','goodbye'],
+ ['eat','ate','eaten','manger','an apple'],['drink','drank','drunk','boire','a coffee'],['buy','bought','bought','acheter','a new car'],['think','thought','thought','penser','about it'],['know','knew','known','savoir, connaître'],
+ ['find','found','found','trouver','her keys'],['tell','told','told','dire, raconter','him the truth'],['write','wrote','written','écrire','a letter'],['read','read','read','lire','the book'],['speak','spoke','spoken','parler','to the manager'],
+ ['sleep','slept','slept','dormir'],['run','ran','run','courir','ten kilometres'],['sit','sat','sat','s’asseoir'],['put','put','put','mettre','the keys on the table'],['cut','cut','cut','couper','the bread']
+],[
+ ['bring','brought','brought','apporter','some flowers'],['catch','caught','caught','attraper','the train'],['teach','taught','taught','enseigner','English'],['feel','felt','felt','ressentir, se sentir'],['keep','kept','kept','garder, tenir','her promise'],
+ ['leave','left','left','partir, laisser','the office'],['lose','lost','lost','perdre','her keys'],['meet','met','met','rencontrer','the new manager'],['pay','paid','paid','payer','the bill'],['sell','sold','sold','vendre','the house'],
+ ['send','sent','sent','envoyer','an email'],['spend','spent','spent','dépenser, passer (du temps)','a lot of money'],['stand','stood','stood','être debout'],['understand','understood','understood','comprendre','the question'],
+ ['wear','wore','worn','porter (un vêtement)','that dress'],['win','won','won','gagner','the match'],['begin','began','begun','commencer','the meeting'],['break','broke','broken','casser','a glass'],['choose','chose','chosen','choisir','a present'],
+ ['drive','drove','driven','conduire','to work'],['fall','fell','fallen','tomber'],['fly','flew','flown','voler (dans les airs)','to New York'],['draw','drew','drawn','dessiner','a picture'],['grow','grew','grown','grandir, pousser'],
+ ['hide','hid','hidden','cacher','the presents'],['ride','rode','ridden','monter (à cheval, à vélo)','a horse'],['ring','rang','rung','sonner, téléphoner'],['sing','sang','sung','chanter','a song'],['swim','swam','swum','nager','across the lake'],
+ ['throw','threw','thrown','lancer','the ball'],['build','built','built','construire','a house'],['hear','heard','heard','entendre','the news'],['hold','held','held','tenir','a meeting']
+],[
+ ['bind','bound','bound','lier, attacher'],['bleed','bled','bled','saigner'],['cling','clung','clung','s’accrocher'],['deal','dealt','dealt','distribuer, traiter'],
+ ['dig','dug','dug','creuser','a hole'],['flee','fled','fled','fuir','the country'],['freeze','froze','frozen','geler'],['grind','ground','ground','moudre','the coffee'],['lay','laid','laid','poser, mettre (la table)','the table'],
+ ['lie','lay','lain','être allongé, et non mentir'],['seek','sought','sought','chercher','advice'],['shake','shook','shaken','secouer','the bottle'],['slide','slid','slid','glisser'],['spread','spread','spread','étaler, répandre','the news'],
+ ['steal','stole','stolen','voler (dérober)','a car'],['stick','stuck','stuck','coller'],['sting','stung','stung','piquer'],['swear','swore','sworn','jurer'],['sweep','swept','swept','balayer','the floor'],
+ ['tear','tore','torn','déchirer','her dress'],['withdraw','withdrew','withdrawn','retirer','some money'],['wring','wrung','wrung','tordre, essorer'],['arise','arose','arisen','survenir'],['forgive','forgave','forgiven','pardonner','him'],
+ ['undertake','undertook','undertaken','entreprendre','the work'],['overcome','overcame','overcome','surmonter','her fear'],['mistake','mistook','mistaken','confondre'],['shoot','shot','shot','tirer (avec une arme)'],['weep','wept','wept','pleurer'],
+ ['feed','fed','fed','nourrir','the cat'],['lead','led','led','mener','the team']
+]];
+const EN={
+E2:[[ // ---------- Grammaire ----------
+ ['She ___ in London. (to live)','lives','live|living|is lives','Au présent, à la 3e personne du singulier (he, she, it), le verbe prend un « s » : she lives.'],
+ ['They ___ football every Saturday. (to play)','play','plays|playing|are play','Habitude : présent simple. Pas de « s » avec « they ».'],
+ ['I ___ a student.','am','is|are|be','To be au présent : I am, you are, he / she / it is, we are, they are.'],
+ ['He ___ like coffee.','doesn’t','don’t|isn’t|not','Négation au présent : doesn’t + verbe avec he, she, it. Avec les autres personnes : don’t.'],
+ ['___ you speak English?','Do','Does|Are|Is','Question au présent : Do + sujet + verbe. Avec he, she, it : Does.'],
+ ['Look! It ___ now.','is raining','rains|rain|raining','Action en train de se passer : be + verbe en -ing.'],
+ ['There ___ two books on the table.','are','is|be|have','« Il y a » : there is + singulier, there are + pluriel.'],
+ ['She is ___ engineer.','an','a','« an » devant un son de voyelle (an engineer, an hour), « a » devant un son de consonne.'],
+ ['This is ___ car. (à moi)','my','me|mine|I','Devant un nom : my, your, his, her, our, their. « mine » s’emploie seul : this car is mine.'],
+ ['I was born ___ 1990.','in','on|at|to','in + année ou mois ; on + jour ; at + heure.'],
+ ['The meeting is ___ Monday.','on','in|at|to','on + jour ; in + mois ou année ; at + heure.'],
+ ['The train leaves ___ six o’clock.','at','on|in|to','at + heure ; on + jour ; in + mois ou année.'],
+ ['I ___ go to the cinema yesterday.','didn’t','don’t|wasn’t|not','Négation au passé : didn’t + verbe à la base.'],
+ ['She ___ TV last night. (to watch)','watched','watch|watches|watching','Action passée et terminée : prétérit. Verbe régulier : + ed.'],
+ ['How ___ brothers do you have?','many','much|more|lot','How many + nom que l’on peut compter ; how much + nom que l’on ne compte pas.'],
+ ['How ___ water do you drink?','much','many','How much + nom que l’on ne compte pas (water, money) ; how many + nom que l’on compte.'],
+ ['He is ___ than his brother. (tall)','taller','more tall|tallest|tall','Adjectif court : + er … than. Adjectif long : more … than.'],
+ ['She can ___ very well.','swim','swims|to swim|swimming','Après can, must, will, should : le verbe à la base, sans « to » ni « s ».'],
+ ['These ___ my shoes.','are','is|am|be','« these » est un pluriel : these are. Au singulier : this is.']
+],[
+ ['I have lived here ___ 2010.','since','for|from|during','since + point de départ (since 2010) ; for + durée (for ten years).'],
+ ['I have lived here ___ ten years.','for','since|during|from','for + durée (for ten years) ; since + point de départ (since 2010).'],
+ ['I ___ to Spain last year.','went','have gone|have been|go','Avec une date passée précise (last year, in 2019, yesterday), on emploie le prétérit, pas le present perfect.'],
+ ['I have never ___ sushi. (to eat)','eaten','ate|eat|eating','Present perfect : have + participe passé. Il parle d’une expérience, sans date.'],
+ ['If it rains, we ___ at home.','will stay','would stay|stayed|staying','Condition possible : if + présent, will + verbe.'],
+ ['If I had more time, I ___ more.','would read','will read|read|had read','Condition imaginaire : if + prétérit, would + verbe.'],
+ ['She is the ___ student in the class. (good)','best','better|goodest|most good','good, better, the best : comparatif et superlatif irréguliers.'],
+ ['This film is ___ than the first one.','more interesting','interestinger|most interesting|interesting','Adjectif long : more … than. Adjectif court : + er … than.'],
+ ['I’m looking forward to ___ you.','seeing','see|saw|seen','Après « look forward to », le verbe se met en -ing : ici, « to » est une préposition.'],
+ ['He ___ smoke, but he stopped.','used to','uses to|is used to|was used to','used to + verbe : une habitude du passé, terminée. « be used to + -ing » veut dire « être habitué à ».'],
+ ['You ___ wear a seat belt. It’s the law.','must','can|might|would','must : obligation. can : possibilité. might : peut-être.'],
+ ['I don’t have ___ money.','any','some|no|none','En général : any dans une phrase négative ou une question, some dans une phrase affirmative.'],
+ ['There isn’t ___ milk left.','much','many|few|several','much + nom que l’on ne compte pas (milk) ; many + nom que l’on compte.'],
+ ['The man ___ lives next door is a doctor.','who','which|whose|whom','who pour une personne, which pour une chose. whose = dont (possession).'],
+ ['This is the book ___ I told you about.','that','who|whose|what','that (ou which) pour une chose. « what » ne s’emploie pas après un nom.'],
+ ['I’m not interested ___ politics.','in','by|at|for','On dit « interested in ».'],
+ ['It depends ___ the weather.','on','of|from|to','On dit « to depend on » (dépendre de).'],
+ ['He is good ___ maths.','at','of|on|for','On dit « good at », « bad at ».'],
+ ['She ___ when I called.','was sleeping','is sleeping|sleeps|has slept','Action en cours dans le passé, interrompue par une autre : was / were + -ing.'],
+ ['Do you mind ___ the window?','opening','to open|open|opened','Après « mind », « enjoy », « avoid », « finish » : le verbe en -ing.']
+],[
+ ['If I ___ known, I would have come.','had','have|would have|has','Regret sur le passé : if + had + participe passé, would have + participe passé.'],
+ ['I wish I ___ more time.','had','have|would have|will have','Après « I wish » (souhait pour le présent), on emploie le prétérit : I wish I had.'],
+ ['By the time we arrive, the film ___.','will have started','is starting|started|has start','Action qui sera finie avant un moment du futur : will have + participe passé.'],
+ ['She suggested ___ a taxi.','taking','to take|took|takes','Après « suggest », le verbe se met en -ing (jamais « to »).'],
+ ['It’s high time we ___.','left','leave|will leave|leaving','Après « it’s (high) time » + sujet, on emploie le prétérit : it’s time we left.'],
+ ['Hardly ___ arrived when the phone rang.','had I','I had|have I|did I','Après « hardly », « never », « not only » en tête de phrase, on inverse le sujet et l’auxiliaire.'],
+ ['Not only ___ late, but he also forgot the documents.','was he','he was|did he|he is','Après « not only » en tête de phrase, on inverse le sujet et l’auxiliaire.'],
+ ['She is used to ___ early.','getting up','get up|got up|gets up','be used to + -ing = être habitué à. À ne pas confondre avec used to + verbe (habitude passée).'],
+ ['He denied ___ the money.','taking','to take|take|took','Après « deny », « admit », « avoid » : le verbe en -ing.'],
+ ['The report ___ by the manager yesterday.','was written','wrote|has written|is writing','Passif : be + participe passé. Ici au prétérit : was written.'],
+ ['She had her car ___ last week.','repaired','repair|repairing|to repair','have + objet + participe passé : faire faire quelque chose par quelqu’un.'],
+ ['I can’t help ___ about it.','thinking','to think|think|thought','can’t help + -ing = ne pas pouvoir s’empêcher de.'],
+ ['You ___ have told me earlier!','should','shall|ought|did','should have + participe passé : un reproche ou un regret (tu aurais dû).'],
+ ['The more you practise, ___ you get.','the better','better|the best|more good','Plus… plus… : the + comparatif, the + comparatif.'],
+ ['Despite ___ tired, she went to work.','being','be|to be|was','Après « despite » : un nom ou un verbe en -ing.'],
+ ['He made me ___ for an hour.','wait','to wait|waiting|waited','make + personne + verbe à la base (sans « to ») : obliger à.'],
+ ['I would like you ___ this form.','to fill in','fill in|filling in|filled in','want / would like + personne + to + verbe.'],
+ ['There’s no point ___ about it.','in worrying','to worry|worry|of worrying','there’s no point in + -ing = ça ne sert à rien de.'],
+ ['Had I known, I ___ differently at the time.','would have acted','would act|had acted|will act','« Had I known » = « If I had known ». Suite : would have + participe passé.'],
+ ['It’s the first time I ___ this dish.','have eaten','eat|eating|ate','Après « it’s the first time », on emploie le present perfect.']
+]],
+E4:[[ // ---------- Faux amis ----------
+ ['Que veut dire « a library » ?','une bibliothèque','une librairie|un livre|une lecture','Une librairie = a bookshop.','q'],
+ ['Que veut dire « actually » ?','en fait','actuellement|activement|bientôt','Actuellement = currently, at the moment.','q'],
+ ['Que veut dire « a coin » ?','une pièce de monnaie','un coin|un billet|une poche','Un coin = a corner.','q'],
+ ['Que veut dire « a car » ?','une voiture','un car|un camion|un train','Un car = a coach.','q'],
+ ['Que veut dire « to rest » ?','se reposer','rester|réserver|finir','Rester = to stay.','q'],
+ ['Que veut dire « large » ?','grand','large|long|lourd','Large (en français) = wide.','q'],
+ ['Que veut dire « a journey » ?','un voyage','une journée|un journal|un jour','Une journée = a day.','q'],
+ ['Que veut dire « to attend a meeting » ?','assister à une réunion','attendre une réunion|atteindre une réunion|organiser une réunion','Attendre = to wait.','q'],
+ ['Que veut dire « a cave » ?','une grotte','une cave|un café|une cage','Une cave = a cellar.','q'],
+ ['Que veut dire « a photograph » ?','une photo','un photographe|un tableau|un appareil photo','Un photographe = a photographer.','q'],
+ ['Que veut dire « pain » ?','la douleur','le pain|le pin|la paix','Le pain = bread.','q'],
+ ['Que veut dire « a novel » ?','un roman','une nouvelle|un nouveau|un journal','Une nouvelle (récit court) = a short story.','q'],
+ ['Que veut dire « to demand » ?','exiger','demander|commander|attendre','Demander = to ask.','q'],
+ ['Que veut dire « the location » ?','l’emplacement','la location|le loyer|les vacances','La location = renting, hire.','q'],
+ ['Que veut dire « a lecture » ?','un cours, une conférence','une lecture|un lecteur|une lettre','La lecture = reading.','q']
+],[
+ ['Que veut dire « sympathetic » ?','compatissant','sympathique|pathétique|simple','Sympathique = nice, friendly.','q'],
+ ['Que veut dire « to pass an exam » ?','réussir un examen','passer un examen|rater un examen|corriger un examen','Passer un examen = to take an exam.','q'],
+ ['Que veut dire « eventually » ?','finalement','éventuellement|évidemment|rapidement','Éventuellement = possibly.','q'],
+ ['Que veut dire « sensible » ?','raisonnable, sensé','sensible|sensuel|visible','Sensible (en français) = sensitive.','q'],
+ ['Que veut dire « currently » ?','actuellement','couramment|en courant|récemment','Couramment = fluently.','q'],
+ ['Que veut dire « to assist » ?','aider','assister à|insister|attendre','Assister à = to attend.','q'],
+ ['Que veut dire « a delay » ?','un retard','un délai|une durée|une date','Un délai = a time limit, a deadline.','q'],
+ ['Que veut dire « comprehensive » ?','complet, détaillé','compréhensif|compréhensible|compliqué','Compréhensif = understanding.','q'],
+ ['Que veut dire « to achieve » ?','réussir, accomplir','achever|acheter|arriver','Achever = to finish, to complete.','q'],
+ ['Que veut dire « to resume » ?','reprendre, recommencer','résumer|réussir|renoncer','Résumer = to summarise.','q'],
+ ['Que veut dire « an issue » ?','un problème, une question','une issue|une idée|une sortie','Une issue = an exit, a way out.','q'],
+ ['Que veut dire « to pretend » ?','faire semblant','prétendre|prévoir|préférer','Prétendre = to claim.','q'],
+ ['Que veut dire « fabric » ?','du tissu','une fabrique|une façade|un fabricant','Une fabrique, une usine = a factory.','q'],
+ ['Que veut dire « to support » ?','soutenir','supporter (tolérer)|porter|supposer','Supporter (tolérer) = to stand, to bear.','q'],
+ ['Que veut dire « rude » ?','impoli','rude|rouge|rapide','Rude (en français) = harsh, rough.','q'],
+ ['Que veut dire « a grape » ?','un grain de raisin','une grappe|une groseille|un pamplemousse','Une grappe = a bunch.','q'],
+ ['Que veut dire « raisins » ?','des raisins secs','du raisin frais|des raisons|des racines','Du raisin = grapes.','q'],
+ ['Que veut dire « a prune » ?','un pruneau','une prune|un prunier|une pêche','Une prune = a plum.','q']
+],[
+ ['Que veut dire « to deceive » ?','tromper','décevoir|décider|recevoir','Décevoir = to disappoint.','q'],
+ ['Que veut dire « a deception » ?','une tromperie','une déception|une décision|une réception','Une déception = a disappointment.','q'],
+ ['Que veut dire « to injure » ?','blesser','injurier|juger|enfermer','Injurier = to insult.','q'],
+ ['Que veut dire « an injury » ?','une blessure','une injure|une injustice|une injection','Une injure = an insult.','q'],
+ ['Que veut dire « versatile » ?','polyvalent','versatile|bavard|fragile','Versatile (en français) = fickle.','q'],
+ ['Que veut dire « to dispose of something » ?','se débarrasser de quelque chose','disposer de quelque chose|déposer quelque chose|exposer quelque chose','Disposer de = to have at one’s disposal.','q'],
+ ['Que veut dire « consistent » ?','cohérent, régulier','consistant|épais|considérable','Consistant = substantial, thick.','q'],
+ ['Que veut dire « to commend » ?','féliciter, louer','commander|commenter|commencer','Commander = to order.','q'],
+ ['Que veut dire « candid » ?','franc, sincère','candide|caché|bref','Candide (en français) = naive.','q'],
+ ['Que veut dire « petulant » ?','irritable, boudeur','pétulant|pétillant|patient','Pétulant (en français) = exuberant, lively.','q'],
+ ['Que veut dire « to retire » ?','prendre sa retraite','retirer|retenir|réparer','Retirer = to withdraw, to remove.','q'],
+ ['Que veut dire « a surname » ?','un nom de famille','un surnom|un prénom|un pseudonyme','Un surnom = a nickname.','q'],
+ ['Que veut dire « an agenda » ?','un ordre du jour','un agenda|une agence|un calendrier','Un agenda = a diary, a planner.','q'],
+ ['Que veut dire « a bachelor » ?','un célibataire','un bachelier|un bûcheron|un bricoleur','Un bachelier = someone who has passed the baccalauréat.','q'],
+ ['Que veut dire « a physician » ?','un médecin','un physicien|un pharmacien|un musicien','Un physicien = a physicist.','q'],
+ ['Que veut dire « luxury » ?','le luxe','la luxure|la lumière|la lessive','La luxure = lust.','q'],
+ ['Que veut dire « inhabited » ?','habité','inhabité|inhabituel|interdit','Inhabité = uninhabited.','q'],
+ ['Que veut dire « invaluable » ?','très précieux, inestimable','sans valeur|invalide|variable','Sans valeur = worthless.','q']
+]],
+E5:[[ // ---------- Expressions ----------
+ ['Comment dit-on « De rien » ?','You’re welcome','Of nothing|Please|No thing','Après « thank you », on répond « You’re welcome ».','a'],
+ ['« How are you? » veut dire…','Comment vas-tu ?','Quel âge as-tu ?|Où es-tu ?|Qui es-tu ?','Quel âge as-tu ? = How old are you?','q'],
+ ['« I’m sorry » veut dire…','Je suis désolé','Je suis sûr|Je suis sorti|Je suis sourd','Je suis sûr = I’m sure.','q'],
+ ['Comment dit-on « S’il vous plaît » ?','Please','Thanks|Sorry|Welcome','Please = s’il vous plaît. Thanks = merci.','a'],
+ ['« See you tomorrow » veut dire…','À demain','À bientôt|À plus tard|À hier','À bientôt = See you soon. À plus tard = See you later.','q'],
+ ['Comment dit-on « J’ai faim » ?','I’m hungry','I have hungry|I’m angry|I have hunger','En anglais, on « est » affamé : I am hungry. « Angry » veut dire « en colère ».','a'],
+ ['Comment dit-on « J’ai 30 ans » ?','I am 30','I have 30 years|I am 30 years|I have 30','On dit « I am 30 » ou « I am 30 years old ». Jamais « I have ».','a'],
+ ['« What time is it? » veut dire…','Quelle heure est-il ?','Quel temps fait-il ?|Combien de temps ?|C’est quand ?','Quel temps fait-il ? = What’s the weather like?','q'],
+ ['« Nice to meet you » veut dire…','Ravi de vous rencontrer','Content de vous revoir|Bon appétit|À votre santé','On le dit à la première rencontre. Ensuite : Nice to see you again.','q'],
+ ['Comment dit-on « J’ai froid » ?','I’m cold','I have cold|I’m a cold|I make cold','En anglais, on « est » froid : I am cold. « I have a cold » veut dire « j’ai un rhume ».','a'],
+ ['Comment dit-on « Il y a deux chats » ?','There are two cats','It has two cats|There is two cats|They are two cats','Il y a : there is + singulier, there are + pluriel.','a'],
+ ['« How much is it? » veut dire…','Combien ça coûte ?','Combien y en a-t-il ?|Comment ça va ?|C’est à quelle distance ?','Combien y en a-t-il ? = How many are there?','q'],
+ ['« I don’t understand » veut dire…','Je ne comprends pas','Je ne sais pas|Je ne veux pas|Je n’entends pas','Je ne sais pas = I don’t know.','q'],
+ ['Comment dit-on « Excusez-moi » pour passer ?','Excuse me','Sorry me|Pardon you|Forgive','« Excuse me » pour demander le passage ou l’attention. « Sorry » pour s’excuser après coup.','a'],
+ ['« Could you repeat that, please? » veut dire…','Pouvez-vous répéter ?','Pouvez-vous parler plus fort ?|Pouvez-vous m’aider ?|Pouvez-vous venir ?','Pouvez-vous m’aider ? = Could you help me?','q'],
+ ['Comment dit-on « Je suis d’accord » ?','I agree','I am agree|I am OK with|I accord','« agree » est un verbe : I agree, sans « am ».','a']
+],[
+ ['Que veut dire « to give up » ?','abandonner','donner|rendre|offrir','He gave up smoking = il a arrêté de fumer.','q'],
+ ['Que veut dire « to look for » ?','chercher','regarder|trouver|surveiller','I’m looking for my keys = je cherche mes clés.','q'],
+ ['Que veut dire « to look after » ?','s’occuper de','regarder derrière|chercher|ressembler à','She looks after her mother = elle s’occupe de sa mère.','q'],
+ ['Que veut dire « to find out » ?','découvrir, apprendre','sortir|perdre|inventer','I found out the truth = j’ai découvert la vérité.','q'],
+ ['Que veut dire « to pick someone up at the station » ?','aller chercher quelqu’un à la gare','choisir quelqu’un à la gare|laisser quelqu’un à la gare|appeler quelqu’un de la gare','I’ll pick you up at six = je passe te prendre à six heures.','q'],
+ ['Que veut dire « to turn down an offer » ?','refuser une offre','accepter une offre|faire une offre|négocier une offre','She turned down the job = elle a refusé le poste.','q'],
+ ['Que veut dire « to put off a meeting » ?','reporter une réunion','annuler une réunion|organiser une réunion|oublier une réunion','Annuler = to call off, to cancel.','q'],
+ ['Que veut dire « to run out of petrol » ?','ne plus avoir d’essence','faire le plein d’essence|sentir l’essence|économiser l’essence','We’ve run out of milk = nous n’avons plus de lait.','q'],
+ ['Que veut dire « to get along with someone » ?','bien s’entendre avec quelqu’un','partir avec quelqu’un|se disputer avec quelqu’un|suivre quelqu’un','I get along with my neighbours = je m’entends bien avec mes voisins.','q'],
+ ['The plane « takes off ». Que fait-il ?','Il décolle','Il atterrit|Il arrive|Il fait demi-tour','Atterrir = to land.','takes off'],
+ ['Que veut dire « to carry on » ?','continuer','porter|arrêter|transporter','Carry on! = Continuez !','q'],
+ ['The car « broke down ». Que s’est-il passé ?','Elle est tombée en panne','Elle a démarré|Elle a ralenti|Elle s’est garée','A breakdown = une panne.','broke down'],
+ ['Que veut dire « to set up a company » ?','créer une entreprise','fermer une entreprise|vendre une entreprise|quitter une entreprise','She set up her own business = elle a créé sa propre entreprise.','q'],
+ ['Que veut dire « to bring up a child » ?','élever un enfant','amener un enfant|gronder un enfant|porter un enfant','He was brought up in Scotland = il a été élevé en Écosse.','q'],
+ ['Que veut dire « to come across an old photo » ?','tomber sur une vieille photo','jeter une vieille photo|perdre une vieille photo|ranger une vieille photo','I came across an old friend = je suis tombé sur un vieil ami.','q'],
+ ['Que veut dire « to call off a match » ?','annuler un match','reporter un match|gagner un match|siffler un match','Reporter = to put off, to postpone.','q'],
+ ['Que veut dire « to figure out » ?','comprendre, trouver','dessiner|oublier|cacher','I can’t figure it out = je n’arrive pas à comprendre.','q']
+],[
+ ['« It’s raining cats and dogs » veut dire…','Il pleut des cordes','Il fait très froid|C’est la pagaille|Il y a du brouillard','Mot à mot : il pleut des chats et des chiens.','q'],
+ ['« To be over the moon » veut dire…','être fou de joie','être dans la lune|être en retard|être fatigué','Mot à mot : être au-dessus de la lune.','q'],
+ ['The exam was « a piece of cake ». L’examen était…','très facile','très long|très cher|très sucré','Mot à mot : une part de gâteau.','a piece of cake'],
+ ['« To break the ice » veut dire…','détendre l’atmosphère','casser l’ambiance|prendre froid|faire une gaffe','Comme en français : briser la glace.','q'],
+ ['« Once in a blue moon » veut dire…','très rarement','la nuit|une fois par mois|très souvent','Mot à mot : une fois par lune bleue.','q'],
+ ['« To beat around the bush » veut dire…','tourner autour du pot','battre la campagne|jardiner|chercher la bagarre','Mot à mot : battre autour du buisson.','q'],
+ ['« To cost an arm and a leg » veut dire…','coûter les yeux de la tête','être dangereux|faire mal|coûter peu','Mot à mot : coûter un bras et une jambe.','q'],
+ ['« To let the cat out of the bag » veut dire…','vendre la mèche','libérer un animal|faire une bêtise|vider son sac','Mot à mot : laisser le chat sortir du sac.','q'],
+ ['« To hit the nail on the head » veut dire…','mettre dans le mille','se faire mal|bricoler|taper trop fort','Mot à mot : frapper le clou sur la tête.','q'],
+ ['« To be under the weather » veut dire…','ne pas être en forme','être dehors|avoir de la chance|être sous la pluie','On le dit quand on est un peu malade.','q'],
+ ['« To pull someone’s leg » veut dire…','faire marcher quelqu’un','aider quelqu’un|faire tomber quelqu’un|suivre quelqu’un','Mot à mot : tirer la jambe de quelqu’un.','q'],
+ ['« To call it a day » veut dire…','s’arrêter pour aujourd’hui','fixer une date|appeler le matin|fêter un anniversaire','Let’s call it a day = on s’arrête là pour aujourd’hui.','q'],
+ ['« The last straw » veut dire…','la goutte d’eau qui fait déborder le vase','la dernière chance|le dernier verre|la fin des vacances','Mot à mot : la dernière paille (celle qui casse le dos du chameau).','q'],
+ ['« To bite the bullet » veut dire…','serrer les dents et y aller','se tromper|tirer le premier|manger trop vite','Mot à mot : mordre la balle.','q'],
+ ['« A blessing in disguise » veut dire…','un mal pour un bien','un cadeau empoisonné|un déguisement réussi|une prière','Mot à mot : une bénédiction déguisée.','q'],
+ ['« To see eye to eye » veut dire…','être du même avis','se regarder dans les yeux|se disputer|se rencontrer','We don’t see eye to eye = nous ne sommes pas d’accord.','q'],
+ ['« Out of the blue » veut dire…','sans prévenir','en pleine mer|par temps clair|très triste','He called me out of the blue = il m’a appelé sans prévenir.','q'],
+ ['« To get cold feet » veut dire…','avoir peur au dernier moment','avoir froid|tomber malade|partir en courant','Mot à mot : avoir les pieds froids.','q']
+]]
+};
+// Pour l'écoute : paires de mots proches, phrases à comprendre, phrases où il manque un mot.
+const PAIRS=[['ship','un bateau','sheep','un mouton'],['sit','s’asseoir','seat','un siège'],['full','plein','fool','un idiot'],['bad','mauvais','bed','un lit'],['cat','un chat','cut','couper'],['walk','marcher','work','travailler'],
+ ['three','trois','tree','un arbre'],['think','penser','sink','couler'],['pen','un stylo','pan','une poêle'],['hat','un chapeau','heart','le cœur'],['price','le prix','prize','la récompense'],['right','juste, à droite','light','la lumière'],
+ ['glass','un verre','grass','l’herbe'],['vest','un maillot de corps (GB)','west','l’ouest'],['hair','les cheveux','air','l’air'],['quite','assez','quiet','calme'],['hit','frapper','heat','la chaleur'],['thirteen','treize','thirty','trente'],
+ ['fourteen','quatorze','forty','quarante'],['fifteen','quinze','fifty','cinquante'],['sixteen','seize','sixty','soixante'],['eighteen','dix-huit','eighty','quatre-vingts'],['nineteen','dix-neuf','ninety','quatre-vingt-dix']];
+const HEAR=[
+ ['Where is the nearest station?','Où est la gare la plus proche ?','Quand part le prochain train ?|La gare est-elle loin d’ici ?|Où puis-je acheter un billet ?'],
+ ['Could you speak more slowly, please?','Pourriez-vous parler plus lentement ?','Pourriez-vous parler plus fort ?|Pourriez-vous répéter ?|Parlez-vous français ?'],
+ ['I’d like a table for two, please.','Je voudrais une table pour deux.','Je voudrais deux cafés.|J’ai réservé pour deux nuits.|Il y a deux tables libres.'],
+ ['How long does it take to get there?','Combien de temps faut-il pour y aller ?','À quelle distance est-ce ?|À quelle heure ça ouvre ?|Combien ça coûte pour y aller ?'],
+ ['I’m afraid I can’t come tomorrow.','Je crains de ne pas pouvoir venir demain.','J’ai peur de venir demain.|Je viendrai demain sans faute.|Je ne suis pas venu hier.'],
+ ['What do you do for a living?','Que faites-vous dans la vie ?','Où habitez-vous ?|Comment allez-vous ?|Que faites-vous ce soir ?'],
+ ['Can I pay by card?','Puis-je payer par carte ?','Puis-je voir la carte ?|Puis-je payer plus tard ?|Avez-vous de la monnaie ?'],
+ ['The meeting has been postponed until Monday.','La réunion est reportée à lundi.','La réunion est annulée lundi.|La réunion a eu lieu lundi.|La réunion commence lundi matin.'],
+ ['Do you mind if I open the window?','Ça vous dérange si j’ouvre la fenêtre ?','Pouvez-vous fermer la fenêtre ?|La fenêtre est-elle ouverte ?|Voulez-vous que je ferme la porte ?'],
+ ['I haven’t seen him for ages.','Je ne l’ai pas vu depuis une éternité.','Je ne l’ai jamais vu.|Je le vois tous les jours.|Je ne connais pas son âge.'],
+ ['Let me know if you need anything.','Dis-moi si tu as besoin de quelque chose.','Je ne sais pas ce dont tu as besoin.|Tu n’as besoin de rien.|Je sais ce qu’il te faut.'],
+ ['We’re running late.','Nous sommes en retard.','Nous courons vite.|Nous arrivons en avance.|Nous courons tard le soir.'],
+ ['It’s up to you.','C’est à toi de décider.','C’est au-dessus de toi.|C’est grâce à toi.|C’est fini pour toi.'],
+ ['I’ll get back to you as soon as possible.','Je reviens vers vous dès que possible.','Je rentre chez moi dès que possible.|Je vous rends cela bientôt.|Je ne pourrai pas vous répondre.'],
+ ['Would you like something to drink?','Voulez-vous boire quelque chose ?','Voulez-vous manger quelque chose ?|Aimez-vous cette boisson ?|Avez-vous déjà bu ?'],
+ ['I’m just looking, thank you.','Je regarde seulement, merci.','Je cherche quelqu’un, merci.|Je viens d’arriver, merci.|Je n’ai besoin de rien d’autre.']
+];
+const GAPS=[
+ ['I ___ to the shop yesterday.','went','want|when|won’t','Je suis allé au magasin hier.'],
+ ['They ___ in a small flat.','live','leave|love|laugh','Ils vivent dans un petit appartement.'],
+ ['I’d like to ___ a table for two.','book','look|cook|took','Je voudrais réserver une table pour deux.'],
+ ['We ___ the bus every morning.','catch','cash|match|watch','Nous prenons le bus chaque matin.'],
+ ['Could you ___ the door, please?','close','lose|choose|cross','Pourriez-vous fermer la porte ?'],
+ ['She ___ her job last month.','left','lived|laughed|lift','Elle a quitté son travail le mois dernier.'],
+ ['He ___ me a very long email.','sent','send|said|set','Il m’a envoyé un très long e-mail.'],
+ ['It’s ___ colder today.','much','March|match|must','Il fait beaucoup plus froid aujourd’hui.'],
+ ['I ___ I could help you.','wish','wash|which|watch','J’aimerais pouvoir t’aider.'],
+ ['We ___ to leave early.','ought','out|ate|hot','Nous devrions partir tôt.'],
+ ['He ___ his keys again.','lost','last|list|least','Il a encore perdu ses clés.'],
+ ['The ___ was delayed by two hours.','flight','light|flat|fright','Le vol a été retardé de deux heures.'],
+ ['She ___ a letter to her sister.','wrote','rot|rode|route','Elle a écrit une lettre à sa sœur.'],
+ ['I ___ your help.','need','meet|neat|knee','J’ai besoin de ton aide.'],
+ ['They ___ the match two–one.','won','want|wine|when','Ils ont gagné le match deux à un.'],
+ ['He ___ the news on the radio.','heard','hard|hat|hurt','Il a entendu la nouvelle à la radio.'],
+ ['Please ___ your name here.','sign','sing|sin|shine','Signez ici, s’il vous plaît.'],
+ ['I can’t ___ to buy a new car.','afford','offered|effort|order','Je n’ai pas les moyens d’acheter une voiture neuve.']
+];
+// Nombres et années en toutes lettres, à l'anglaise (c'est ce que la voix lit).
+const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),TENS=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
+function enNum(n){if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');
+  if(n<1000)return ONES[Math.floor(n/100)]+' hundred'+(n%100?' and '+enNum(n%100):'');
+  const t=Math.floor(n/1000),r=n%1000;return enNum(t)+' thousand'+(r?(r<100?' and ':' ')+enNum(r):'');}
+function enYear(y){const c=Math.floor(y/100),r=y%100;if(y>=2000&&y<2010)return 'two thousand'+(r?' and '+ONES[r]:'');return enNum(c)+' '+(r===0?'hundred':r<10?'oh '+ONES[r]:enNum(r));}
+const cap1=s=>s[0].toUpperCase()+s.slice(1);
+// Formes fausses mais plausibles d'un verbe irrégulier : « buyed », « taked », « cutted »…
+const cvc=b=>/[^aeiou][aeiou][^aeiouwxy]$/.test(b);
+const regular=b=>b==='be'?'beed':/e$/.test(b)?b+'d':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ied':cvc(b)?b+b.slice(-1)+'ed':b+'ed';
+const ingForm=b=>b==='be'?'being':/ie$/.test(b)?b.slice(0,-2)+'ying':/[^e]e$/.test(b)?b.slice(0,-1)+'ing':cvc(b)?b+b.slice(-1)+'ing':b+'ing';
+const forms=v=>`to ${v[0]} (${v[3]}) : ${v[0]}, ${v[1]}, ${v[2]}.`+(v[0]==='read'?' Au prétérit et au participe passé, « read » se prononce « rèd ».':'');
+const EV={
+ form(v){const ps=ri(0,1),ans=v[ps?1:2],b=v[0];
+   const q=Q.choice(`Quel est le ${ps?'prétérit':'participe passé'} de « to ${b} » (${v[3]}) ?`,'',ans,[regular(b),v[ps?2:1],b,/e$/.test(b)?b+'n':b+'en',ingForm(b)],'Les trois formes : '+forms(v));
+   q.say='to '+b;q.sayAfter=b==='read'?'read, red, red':`${b}, ${v[1].replace(' / ',', ')}, ${v[2]}`;return q;},
+ sent(v){const ps=ri(0,1),b=v[0],s=ps?`Yesterday, she ___ ${v[4]}. (to ${b})`:`She has already ___ ${v[4]}. (to ${b})`,ans=v[ps?1:2];
+   const q=Q.choice('Choisis la bonne forme.',s,ans,ps?[v[2],regular(b),b,'has '+v[2]]:[v[1],regular(b),b,ingForm(b)],
+     (ps?'Avec « yesterday », l’action est terminée et datée : on emploie le prétérit. ':'Après « has » ou « have », on emploie le participe passé. ')+cap1(forms(v)));
+   q.sayAfter=s.replace('___',ans).replace(/ \(to [^)]*\)/,'');return q;}
+};
+const EL={
+ pair(){const p=pick(PAIRS),first=ri(0,1),w=first?p[0]:p[2];const q=Q.choice('Écoute. Quel mot entends-tu ?','',w,[first?p[2]:p[0]],`« ${p[0]} » = ${p[1]}. « ${p[2]} » = ${p[3]}.`);q.say=w;q.listen=1;return q;},
+ number(lo,hi){const n=ri(lo,hi),w=enNum(n);const q=Q.num('Écoute. Écris en chiffres le nombre que tu entends.','',n,`Tu as entendu « ${w} » : ${nf(n)}.`);q.say=w;q.listen=1;return q;},
+ year(){const y=ri(0,3)?ri(1901,1999):ri(2000,2029),w=enYear(y);const q=Q.num('Écoute. Écris en chiffres l’année que tu entends.','',y,`Tu as entendu « ${w} » : ${y}. Les années se lisent souvent en deux nombres.`);q.say=w;q.listen=1;return q;},
+ time(){const T=[[0,'o’clock'],[5,'five past'],[10,'ten past'],[15,'a quarter past'],[20,'twenty past'],[25,'twenty-five past'],[30,'half past'],[35,'twenty-five to'],[40,'twenty to'],[45,'a quarter to'],[50,'ten to'],[55,'five to']],[m,t]=pick(T),h=ri(1,12);
+   const said=m>30?h%12+1:h,phrase=m===0?`${ONES[h]} o’clock`:`${t} ${ONES[said]}`,f=(H,M)=>`${(H+11)%12+1} h ${String(M).padStart(2,'0')}`;
+   const q=Q.choice('Écoute. Quelle heure est-il ?','',f(h,m),m===0?[f(h+1,0),f(h,30),f(h-1,0)]:m===30?[f(h+1,30),f(h-1,30),f(h,15)]:[f(said,m),f(h,60-m),f(said,60-m),f(h+1,m),f(h-1,m),f(h+1,60-m)],
+     `« ${cap1(phrase)} » = ${f(h,m)}. « past » = et (après l’heure) ; « to » = moins (avant l’heure suivante).`);q.say='It’s '+phrase+'.';q.listen=1;return q;},
+ meaning(){const it=pick(HEAR);const q=Q.choice('Écoute. Que veut dire cette phrase ?','',it[1],it[2].split('|'),`Tu as entendu : « ${it[0]} »`);q.say=it[0];q.listen=1;return q;},
+ gap(){const it=pick(GAPS),full=it[0].replace('___',it[1]);const q=Q.choice('Écoute. Quel mot manque dans la phrase ?',it[0],it[1],it[2].split('|'),`« ${full} » = ${it[3]}`);q.say=full;q.listen=1;return q;}
+};
+// Ligne rédigée + ce que la voix peut lire.
+function enLine(it,prompt){const q=lineQ(it,prompt),m=it[4];
+  if(it[0].includes('___'))q.sayAfter=it[0].replace('___',it[1]).replace(/\s*\([^)]*\)/g,'');
+  else if(m==='q'){const x=it[0].match(/« ([^»]+) »/);if(x)q.say=x[1];}
+  else if(m==='a')q.sayAfter=it[1];
+  else if(m)q.say=m;
+  return q;}
+GEN.E1=lv=>{const g=pick(VOC[lv-1]),w=pick(g),o=shuffle(g.filter(x=>x!==w));let q;
+  if(ri(0,1)){q=Q.choice(`Que veut dire « ${w[0]} » ?`,'',w[1],o.map(x=>x[1]),`« ${w[0]} » = ${w[1]}.`);q.say=w[0];}
+  else{q=Q.choice(`Comment dit-on « ${w[1]} » en anglais ?`,'',w[0],o.map(x=>x[0]),`${cap1(w[1])} = « ${w[0]} ».`);q.sayAfter=w[0];}
+  return q;};
+GEN.E2=lv=>enLine(pick(EN.E2[lv-1]),'Complète la phrase.');
+GEN.E3=lv=>{const withObj=l=>IRR[l].filter(v=>v[4]);
+  if(lv===1)return EV.form(pick(IRR[0]));
+  if(lv===2)return ri(0,1)?EV.form(pick(IRR[1])):EV.sent(pick(withObj(0).concat(withObj(1))));
+  return ri(0,1)?EV.form(pick(IRR[2])):EV.sent(pick(withObj(1).concat(withObj(2))));};
+GEN.E4=lv=>enLine(pick(EN.E4[lv-1]));
+GEN.E5=lv=>enLine(pick(EN.E5[lv-1]));
+GEN.E6=lv=>{const r=Math.random();
+  if(lv===1)return r<.5?EL.pair():EL.number(11,99);
+  if(lv===2)return r<.3?EL.number(100,9999):r<.5?EL.year():r<.7?EL.time():EL.meaning();
+  return r<.4?EL.number(10000,999999):EL.gap();};
+
 /* ---------- Matières et thèmes ---------- */
 const SUBJ=[
  {id:'fr',name:'Français',themes:[['F1','Homophones','a ou à, ces ou ses, quoique ou quoi que…'],['F2','Accords','Adjectifs, participes passés, nombres, couleurs'],['F3','Conjugaison','Les formes qui piègent'],
@@ -979,8 +1317,11 @@ const SUBJ=[
  {id:'ma',name:'Maths',themes:[['M1','Calcul mental','Opérations, priorités, carrés, puissances'],['M2','Pourcentages','Remises, hausses, TVA, évolutions'],['M3','Fractions','Simplifier, comparer, calculer'],
    ['M4','Proportionnalité','Prix, recettes, vitesses, échelles'],['M5','Géométrie et mesures','Périmètres, aires, volumes, conversions']]},
  {id:'hi',name:'Histoire',themes:[['H1','L’Antiquité','Égypte, Grèce, Rome, Gaule'],['H2','Le Moyen Âge','De Clovis à Jeanne d’Arc'],['H3','Les Temps modernes','Renaissance, rois, Lumières'],
-   ['H4','La Révolution et l’Empire','De 1789 à 1815'],['H5','Le XIXe siècle','Républiques, empires, industrie'],['H6','De 1914 à nos jours','Guerres mondiales, Ve République, Europe']]}
+   ['H4','La Révolution et l’Empire','De 1789 à 1815'],['H5','Le XIXe siècle','Républiques, empires, industrie'],['H6','De 1914 à nos jours','Guerres mondiales, Ve République, Europe']]},
+ {id:'en',name:'Anglais',themes:[['E1','Vocabulaire','Les mots de tous les jours, puis des mots plus rares'],['E2','Grammaire','Temps, prépositions, tournures'],['E3','Verbes irréguliers','go, went, gone…'],
+   ['E4','Faux amis','Les mots qui ressemblent au français, mais qui trompent'],['E5','Expressions','Phrases utiles, verbes à particule, images'],['E6','Écoute','Tu entends un mot, un nombre ou une phrase']]}
 ];
+const LISTEN='E6';   // thème qui a besoin de la voix de l'appareil
 const TH={};SUBJ.forEach(s=>s.themes.forEach(t=>{TH[t[0]]={id:t[0],title:t[1],desc:t[2],subj:s};}));
 const ALL=Object.keys(TH);
 
@@ -1002,7 +1343,8 @@ function cleanState(d){
   o.streak=o.day?int(d.streak,1,1e5,1):0;                                                                                    // jours d'affilée
   o.bestStreak=Math.max(int(d.bestStreak,0,1e5,0),o.streak);
   o.count=[5,10,15].includes(d.count)?d.count:10;                                                                            // questions par séance
-  o.look=['auto','light','dark'].includes(d.look)?d.look:'auto';                                                             // apparence
+  o.look=['auto','light','dark'].includes(d.look)?d.look:'auto';
+  o.accent=d.accent==='us'?'us':'gb';                                                                                        // voix anglaise : britannique ou américaine                                                             // apparence
   o.tab=SUBJ.some(x=>x.id===d.tab)?d.tab:SUBJ[0].id;
   o.lastExport=typeof d.lastExport==='string'?d.lastExport.slice(0,40):'';
   return o;
@@ -1033,6 +1375,12 @@ const curStreak=()=>S.day&&(S.day===today()||S.day===dayBefore(today()))?S.strea
 function touchDay(){const t=today();if(S.day===t)return;S.streak=S.day===dayBefore(t)?S.streak+1:1;S.day=t;S.bestStreak=Math.max(S.bestStreak,S.streak);}
 const starsOf=id=>S.best[id].reduce((a,b)=>a+b,0);
 
+function enVoice(){try{const want=S.accent==='us'?'en-us':'en-gb',vs=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)),a=vs.filter(v=>v.lang.replace('_','-').toLowerCase()===want);
+  return a.find(v=>/natural|neural|google|enhanced|premium/i.test(v.name))||a[0]||null;}catch(e){return null;}}
+function speakEn(t,slow){if(!canSpeak||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/’/g,"'").replace(/[«»]/g,'')),v=enVoice();if(v)u.voice=v;
+  u.lang=S.accent==='us'?'en-US':'en-GB';u.rate=slow?.6:.9;speechSynthesis.speak(u);}catch(e){}}
+function hush(){if(canSpeak)try{speechSynthesis.cancel();}catch(e){}}
+
 /* ---------- Tirage d'une séance ---------- */
 const keyOf=q=>q.type==='order'?q.items.slice().sort().join('|'):q.p+'|'+q.q+'|'+q.answer;
 // Pas deux fois la même question dans une séance ; on évite aussi celles des séances d'avant.
@@ -1040,7 +1388,7 @@ function draw(id,lv,keys,rec){let q,k,t=0;do{q=GEN[id](lv);k=keyOf(q);t++;}while
 function remember(qs){qs.forEach(q=>{const k=q._id+'-'+q._lv;S.recent[k]=[hash(keyOf(q)),...(S.recent[k]||[])].slice(0,30);});}
 function makeMission(id,lv,n){const keys=new Set(),rec=new Set(S.recent[id+'-'+lv]||[]),qs=[];for(let i=0;i<n;i++)qs.push(draw(id,lv,keys,rec));remember(qs);return qs;}
 function makeMixed(lv,n){const keys=new Set(),qs=[],order=shuffle(SUBJ);
-  for(let i=0;i<n;i++){const id=pick(order[i%order.length].themes)[0];qs.push(draw(id,lv,keys,new Set(S.recent[id+'-'+lv]||[])));}
+  for(let i=0;i<n;i++){const id=pick(order[i%order.length].themes.filter(t=>t[0]!==LISTEN||canSpeak))[0];qs.push(draw(id,lv,keys,new Set(S.recent[id+'-'+lv]||[])));}
   remember(qs);return shuffle(qs);}
 
 /* ---------- Affichage ---------- */
@@ -1054,7 +1402,7 @@ function fmt(s,q){s=String(s).replace(/« /g,'«\u00a0').replace(/ ([»?!:;])/g,
 const filled=q=>fmt(q.q.replace('___','<b>'+q.answer+'</b>'),q);
 
 function renderHome(){
-  M=null;window.scrollTo(0,0);
+  M=null;hush();window.scrollTo(0,0);
   const got=ALL.reduce((a,id)=>a+starsOf(id),0),tot=ALL.length*9,st=curStreak(),sub=SUBJ.find(s=>s.id===S.tab);
   view().innerHTML=`<header class="top"><div><h1>L’Essentiel</h1><p class="sub">Ce qu’il faut savoir, à ton rythme.</p></div><button class="btn small ghost" id="setBtn">Réglages</button></header>
     <section class="stats" aria-label="Ta progression">
@@ -1065,8 +1413,8 @@ function renderHome(){
     <section class="mix card"><div><h2>Séance mélangée</h2><p>${S.count} questions, toutes les matières.</p></div>
       <div class="lvrow">${LV.map((l,k)=>`<button class="btn lv" data-mix="${k+1}">${l}</button>`).join('')}</div></section>
     <div class="tabs" role="tablist">${SUBJ.map(s=>{const g=s.themes.reduce((a,t)=>a+starsOf(t[0]),0);return `<button class="tab" role="tab" aria-selected="${s.id===S.tab}" data-tab="${s.id}" style="--c:var(--${s.id})">${s.name}<small>${g} / ${s.themes.length*9} ★</small></button>`;}).join('')}</div>
-    <section class="themes" style="--c:var(--${sub.id})">${sub.themes.map(t=>`<article class="theme card"><div class="tt"><h3>${t[1]}</h3><p>${t[2]}</p></div>
-      <div class="lvrow">${LV.map((l,k)=>`<button class="btn lv" data-id="${t[0]}" data-lv="${k+1}" aria-label="${t[1]}, niveau ${l}, ${S.best[t[0]][k]} étoiles sur 3"><span>${l}</span>${stars(S.best[t[0]][k])}</button>`).join('')}</div></article>`).join('')}</section>
+    <section class="themes" style="--c:var(--${sub.id})">${sub.themes.map(t=>{const off=t[0]===LISTEN&&!canSpeak;return `<article class="theme card"><div class="tt"><h3>${t[1]}</h3><p>${off?'Ce thème a besoin d’une voix anglaise. Cet appareil n’en a pas.':t[2]}</p></div>
+      <div class="lvrow">${LV.map((l,k)=>`<button class="btn lv" data-id="${t[0]}" data-lv="${k+1}" ${off?'disabled':''} aria-label="${t[1]}, niveau ${l}, ${S.best[t[0]][k]} étoiles sur 3"><span>${l}</span>${stars(S.best[t[0]][k])}</button>`).join('')}</div></article>`;}).join('')}</section>
     <p class="foot">Chaque thème a trois niveaux. Tu choisis librement : rien n’est bloqué.</p>`;
   $('#setBtn').onclick=renderSettings;
   view().querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;save();const y=window.scrollY;renderHome();window.scrollTo(0,y);});
@@ -1088,12 +1436,15 @@ function renderQ(){
   view().innerHTML=`<div class="bar"><button class="btn small ghost" id="quit">✕ Quitter</button>
       <div class="prog" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${M.i}"><i style="width:${M.i/n*100}%"></i></div><span class="cnt">${M.i+1} / ${n}</span></div>
     <p class="crumb" style="${c}"><b>${t.subj.name}</b> · ${t.title} · ${LV[q._lv-1]}</p>
-    <section class="qcard card" style="${c}"><p class="prompt${q.q?'':' main'}">${fmt(q.p,q)}</p>${q.q?`<div class="body${q.q.length>60?' long':''}">${fmt(q.q,q)}</div>`:''}${ans}</section>
+    <section class="qcard card" style="${c}"><p class="prompt${q.q?'':' main'}">${fmt(q.p,q)}</p>${q.q?`<div class="body${q.q.length>60?' long':''}">${fmt(q.q,q)}</div>`:''}
+      ${q.say&&canSpeak?`<div class="hearrow"><button class="btn main" id="hear">🔊 ${q.listen?'Réécouter':'Écouter'}</button><button class="btn" id="hearSlow">🐢 Lentement</button></div>`:''}${ans}</section>
     <section class="fb card" id="fb" aria-live="polite" hidden></section>`;
   $('#quit').onclick=e=>{if(!e.currentTarget.dataset.armed){e.currentTarget.dataset.armed='1';e.currentTarget.textContent='Quitter ? Touche encore';e.currentTarget.classList.add('warn');return;}renderHome();};
+  if($('#hear')){const back=()=>{const f=$('#num');if(f&&!f.readOnly)f.focus();};$('#hear').onclick=()=>{speakEn(q.say);back();};$('#hearSlow').onclick=()=>{speakEn(q.say,true);back();};}
   if(q.type==='choice')view().querySelectorAll('.choice').forEach(b=>b.onclick=()=>pickChoice(+b.dataset.k));
   else if(q.type==='num'){const f=$('#num');f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();checkNum();}};$('#okBtn').onclick=checkNum;f.focus();}
   else{view().querySelectorAll('.oitem').forEach(b=>b.onclick=()=>tapOrder(+b.dataset.o));$('#clr').onclick=()=>{M.sel=[];drawOrder();};$('#okBtn').onclick=checkOrder;}
+  hush();if(q.listen)speakEn(q.say);   // question d'écoute : la voix parle tout de suite
 }
 function pickChoice(k){
   if(!M||M.locked)return;const q=M.qs[M.i];if(q.type!=='choice'||!q.choices[k])return;
@@ -1120,16 +1471,18 @@ function settle(ok,given){
   M.locked=true;const q=M.qs[M.i],fb=$('#fb'),last=M.i+1>=M.qs.length;M.res.push({ok,given});
   fb.hidden=false;fb.className='fb card '+(ok?'ok':'ko');
   fb.innerHTML=`<p class="verdict">${ok?pick(GOOD):'Pas tout à fait.'}</p>${!ok&&q.type!=='order'?`<p class="sol">La bonne réponse : ${solution(q)}</p>`:''}
-    ${q.explain?`<div class="why">${q.type==='order'?'Le bon ordre :':''}${fmt(q.explain,q)}</div>`:''}<button class="btn go" id="next">${last?'Voir le résultat':'Question suivante'} →</button>`;
+    ${q.explain?`<div class="why">${q.type==='order'?'Le bon ordre :':''}${fmt(q.explain,q)}</div>`:''}<div class="row"><button class="btn go" id="next">${last?'Voir le résultat':'Question suivante'} →</button>${canSpeak&&(q.sayAfter||q.say)?'<button class="btn" id="hearA" aria-label="Écouter en anglais">🔊<span class="lbl"> Écouter</span></button>':''}</div>`;
+  if($('#hearA'))$('#hearA').onclick=()=>speakEn(q.sayAfter||q.say);
   $('#next').onclick=next;$('#next').focus({preventScroll:true});fb.scrollIntoView({block:'nearest'});
 }
-function next(){if(!M||!M.locked)return;M.i++;if(M.i>=M.qs.length)finish();else renderQ();}
+function next(){if(!M||!M.locked)return;hush();M.i++;if(M.i>=M.qs.length)finish();else renderQ();}
 function finish(){
   const n=M.qs.length,r=M.res.filter(x=>x.ok).length,ratio=r/n,st=ratio>=.9?3:ratio>=.7?2:ratio>=.5?1:0,pts=r*10*M.lv;let rec=false;
   if(!M.mix&&st>S.best[M.id][M.lv-1]){S.best[M.id][M.lv-1]=st;rec=true;}
   S.points+=pts;S.sessions++;S.asked+=n;S.right+=r;
   M.qs.forEach((q,k)=>{const s=S.sub[TH[q._id].subj.id];s[1]++;if(M.res[k].ok)s[0]++;});
   touchDay();save();
+  hush();
   const title=ratio>=.9?'Excellent.':ratio>=.7?'Très bien.':ratio>=.5?'C’est correct.':'À retravailler.',
     line=ratio>=.9?'Tu maîtrises ce niveau.':ratio>=.7?'Encore un peu, et c’est parfait.':ratio>=.5?'Relis les explications ci-dessous, puis rejoue.':'Relis les explications ci-dessous : elles donnent les règles à retenir.',
     id=M.id,lv=M.lv,mix=M.mix,th=id?TH[id]:null;
@@ -1147,13 +1500,17 @@ function finish(){
 
 /* ---------- Réglages ---------- */
 function renderSettings(){
-  M=null;window.scrollTo(0,0);
+  M=null;hush();window.scrollTo(0,0);
   const pct=(a,b)=>b?Math.round(a/b*100)+' %':'—',press=(v,cur)=>`aria-pressed="${v===cur}"`;
   view().innerHTML=`<div class="bar"><button class="btn small ghost" id="back">← Retour</button></div><section class="set card"><h2>Réglages</h2>
     <h3 style="border:0;padding:0;margin:0">Longueur d’une séance</h3>
     <div class="row">${[5,10,15].map(n=>`<button class="btn small" data-count="${n}" ${press(n,S.count)}>${n} questions</button>`).join('')}</div>
     <h3>Apparence</h3>
     <div class="row">${[['auto','Automatique'],['light','Claire'],['dark','Sombre']].map(([v,t])=>`<button class="btn small" data-look="${v}" ${press(v,S.look)}>${t}</button>`).join('')}</div>
+    <h3>Voix anglaise</h3>
+    ${canSpeak?`<p class="muted">En anglais, le bouton « Écouter » fait parler la voix de l’appareil. Elle change d’un appareil à l’autre.</p>
+    <div class="row">${[['gb','Accent britannique'],['us','Accent américain']].map(([v,t])=>`<button class="btn small" data-accent="${v}" ${press(v,S.accent)}>${t}</button>`).join('')}<button class="btn small" id="voiceTest">🔊 Écouter un essai</button></div>`
+      :'<p class="muted">Cet appareil n’a pas de voix : les boutons « Écouter » et le thème « Écoute » sont désactivés. Essaie avec Chrome, Edge ou Safari.</p>'}
     <h3>Tes chiffres</h3>
     <table class="nums"><tr><td>Séances terminées</td><td>${nf(S.sessions)}</td></tr><tr><td>Questions répondues</td><td>${nf(S.asked)}</td></tr><tr><td>Bonnes réponses</td><td>${pct(S.right,S.asked)}</td></tr>
       ${SUBJ.map(s=>`<tr><td>${s.name}</td><td>${pct(S.sub[s.id][0],S.sub[s.id][1])}</td></tr>`).join('')}<tr><td>Meilleure série de jours</td><td>${S.bestStreak}</td></tr></table>
@@ -1175,7 +1532,9 @@ function renderSettings(){
       <li>Étoiles : 1 étoile à partir de la moitié de bonnes réponses, 2 à partir de 70 %, 3 à partir de 90 %. Le jeu garde ton meilleur résultat.</li>
       <li>Points : 10 par bonne réponse en Facile, 20 en Moyen, 30 en Difficile.</li>
       <li>La séance mélangée pioche dans toutes les matières. Elle donne des points, pas d’étoiles.</li>
-      <li>Au clavier : les touches 1 à 4 choisissent une réponse, Entrée valide et passe à la suite.</li>
+      <li>En anglais, « Écouter » lit le mot ou la phrase. Après chaque réponse, tu peux entendre la bonne phrase : répète-la à voix haute.</li>
+      <li>Le thème « Écoute » entraîne l’oreille : mots qui se ressemblent, nombres, heures, phrases.</li>
+      <li>Au clavier : les touches 1 à 4 choisissent une réponse, Entrée valide et passe à la suite, la touche E fait écouter.</li>
       <li>Il n’y a pas de chronomètre. Les maths sont tirées au hasard : les questions changent à chaque séance.</li>
       <li>Hors ligne : la page marche sans Internet une fois ouverte. Sur téléphone, « Sur l’écran d’accueil » ajoute une icône.</li>
     </ul></section>`;
@@ -1183,6 +1542,8 @@ function renderSettings(){
   const redraw=()=>{const y=window.scrollY;renderSettings();window.scrollTo(0,y);};
   view().querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{S.count=+b.dataset.count;save();redraw();});
   view().querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{S.look=b.dataset.look;save();applyLook();redraw();});
+  view().querySelectorAll('[data-accent]').forEach(b=>b.onclick=()=>{S.accent=b.dataset.accent;save();redraw();});
+  if($('#voiceTest'))$('#voiceTest').onclick=()=>speakEn('Hello! Nice to meet you. How are you today?');
   const msg=h=>{$('#saveMsg').innerHTML=h;},stamp=()=>{S.lastExport=new Date().toISOString();save();};
   $('#expCopy').onclick=async()=>{const code=exportCode(),out=$('#expOut');out.hidden=false;out.value=code;stamp();
     try{await navigator.clipboard.writeText(code);msg('Code copié ✓ Colle-le dans un message ou dans une note.');}catch(e){out.focus();out.select();msg('Le code est dans la case : copie-le.');}};
@@ -1197,13 +1558,14 @@ function renderSettings(){
   $('#impFile').onclick=()=>$('#impPick').click();
   $('#impPick').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>tryImport(r.result);r.onerror=()=>msg('Impossible de lire ce fichier.');r.readAsText(f);e.target.value='';};
   $('#rst').onclick=e=>{if(!e.currentTarget.dataset.armed){e.currentTarget.dataset.armed='1';e.currentTarget.textContent='Sûr ? Touche encore pour tout effacer';e.currentTarget.classList.add('warn');return;}
-    S=cleanState({count:S.count,look:S.look,tab:S.tab,lastExport:S.lastExport});save();renderSettings();};
+    S=cleanState({count:S.count,look:S.look,accent:S.accent,tab:S.tab,lastExport:S.lastExport});save();renderSettings();};
 }
 
 if(typeof document!=='undefined'&&document.getElementById('view')){
   applyLook();renderHome();
   // Clavier : 1 à 4 pour choisir une réponse.
-  document.addEventListener('keydown',e=>{if(!M||M.locked||e.ctrlKey||e.metaKey||e.altKey)return;const q=M.qs[M.i];if(q.type==='choice'&&/^[1-9]$/.test(e.key)){e.preventDefault();pickChoice(+e.key-1);}});
+  document.addEventListener('keydown',e=>{if(!M||M.locked||e.ctrlKey||e.metaKey||e.altKey)return;const q=M.qs[M.i];if(q.type==='choice'&&/^[1-9]$/.test(e.key)){e.preventDefault();pickChoice(+e.key-1);}
+    else if(q.type!=='num'&&/^e$/i.test(e.key)&&q.say&&canSpeak){e.preventDefault();speakEn(q.say);}});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
   window.addEventListener('pagehide',save);
   // Hors ligne (version en ligne seulement : pas de service worker en double-clic / file://).

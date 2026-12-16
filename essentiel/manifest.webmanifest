@@ -1,7 +1,7 @@
 {
   "name": "L’Essentiel",
   "short_name": "L’Essentiel",
-  "description": "Réviser ce qu’il faut savoir : français, maths, histoire. Trois niveaux de difficulté.",
+  "description": "Réviser ce qu’il faut savoir : français, maths, histoire, anglais. Trois niveaux de difficulté.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
