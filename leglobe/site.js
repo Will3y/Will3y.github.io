@@ -330,6 +330,20 @@
   $('f-pay').hidden = !pay;
   $('annee').textContent = new Date().getFullYear();
 
+  // Menu ☰ (téléphone) : s'ouvre et se ferme avec le bouton, un lien, Échap ou un clic à côté
+  const entete = document.querySelector('.top'), burger = $('burger');
+  const menuOuvert = o => {
+    entete.classList.toggle('open', o);
+    burger.setAttribute('aria-expanded', String(o));
+    burger.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu');
+  };
+  burger.addEventListener('click', () => menuOuvert(!entete.classList.contains('open')));
+  $('nav').addEventListener('click', e => { if (e.target.closest('a')) menuOuvert(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('.top')) menuOuvert(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && entete.classList.contains('open')) { menuOuvert(false); burger.focus(); }
+  });
+
   // Histoire et photos
   $('histoire-txt').innerHTML = (C.histoire || []).map(p => `<p>${esc(p)}</p>`).join('');
   const photos = C.photos || [];
