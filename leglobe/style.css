@@ -75,7 +75,21 @@ a{color:inherit}
 .nav a:hover{background:rgba(255,255,255,.14)}
 .top .btn{min-height:44px;padding:.4em 1.1em;font-size:16px}
 .top .lg{display:none}
-@media (min-width:880px){.nav{display:flex}.brand{margin-right:16px}.top .lg{display:inline}.top .sm{display:none}}
+/* Bouton menu (téléphone) : trois traits qui deviennent une croix */
+.burger{display:grid;place-content:center;gap:5px;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:#fff;cursor:pointer}
+.burger:hover{background:rgba(255,255,255,.14)}
+.burger span{display:block;width:24px;height:3px;border-radius:2px;background:currentColor;transition:transform .2s,opacity .2s}
+.top.open .burger span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.top.open .burger span:nth-child(2){opacity:0}
+.top.open .burger span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){.burger span{transition:none}}
+@media (max-width:879px){
+  .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;margin:0;padding:4px max(4vw,12px) 12px;background:var(--ocean);border-top:1px solid rgba(255,255,255,.15);box-shadow:0 16px 28px rgba(3,20,60,.4)}
+  .top.open .nav{display:flex}
+  .nav a{padding:14px 10px;border-radius:0;font-size:19px}
+  .nav a+a{border-top:1px solid rgba(255,255,255,.14)}
+}
+@media (min-width:880px){.nav{display:flex}.brand{margin-right:16px}.top .lg{display:inline}.top .sm{display:none}.burger{display:none}}
 
 /* Accueil */
 .hero{position:relative;color:#fff;padding-bottom:0;background:radial-gradient(ellipse at 78% 38%,rgba(64,150,230,.55),transparent 60%),linear-gradient(180deg,#0b3b8c 0%,#0d47a1 62%,#1863c0 100%)}
@@ -216,3 +230,12 @@ dialog form{display:grid;gap:14px;padding:20px 22px 24px}
 .lines .empty{display:block;color:var(--muted)}
 .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:900;margin:0}
 .when{margin:0;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px}
+.cmd-in{display:grid;gap:14px}
+.pot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{margin:0;padding:12px 14px;border-radius:14px;font-weight:700;font-size:15px;background:var(--ko-bg);color:var(--ko)}
+.msg.info{background:var(--wait-bg);color:var(--wait)}
+.ok-num{margin:0;padding:14px 18px;border-radius:16px;background:var(--ok-bg);color:var(--ok);font:900 24px/1.2 var(--sans)}
+.ok-num span{font-size:34px}
+#ok-txt{margin:0;font-size:18px}
+.t-cmd{margin-top:12px!important;padding:10px 12px;border-radius:12px;background:var(--ok-bg);color:var(--ok);font-weight:800;font-size:15px}
+button:disabled{opacity:.6;cursor:default}

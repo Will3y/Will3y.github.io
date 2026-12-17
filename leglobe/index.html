@@ -23,13 +23,14 @@
 
 <header class="top">
   <a class="brand" href="#main"><img src="img/logo-360.webp" alt="" width="46" height="46">Le Globe</a>
-  <nav class="nav" aria-label="Rubriques">
+  <nav class="nav" id="nav" aria-label="Rubriques">
     <a href="#ou">Où nous trouver</a>
     <a href="#menu">Menu</a>
     <a href="#evenements" id="nav-ev">Événements</a>
     <a href="#contact">Contact</a>
   </nav>
   <a class="btn red" id="top-call" href="#contact"><span class="sm">Appeler</span><span class="lg" id="top-num">Appeler</span></a>
+  <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
 </header>
 <p class="annonce" id="annonce" hidden></p>
 
@@ -71,7 +72,7 @@
         <h2 id="menu-t">Le menu</h2>
         <ul class="steps" id="steps" hidden>
           <li>Choisissez avec le bouton +</li>
-          <li>Envoyez par WhatsApp ou SMS</li>
+          <li id="etape-envoi">Envoyez par WhatsApp ou SMS</li>
           <li>Récupérez au camion, payez sur place</li>
         </ul>
       </div>
@@ -171,7 +172,7 @@
       </div>
       <dl class="facts">
         <div id="f-pay"><dt>Paiement</dt><dd id="c-pay"></dd></div>
-        <div><dt>Commande à l'avance</dt><dd>Par téléphone, WhatsApp ou SMS. À retirer au camion, à l'heure choisie.</dd></div>
+        <div><dt>Commande à l'avance</dt><dd id="f-cmd">Par téléphone, WhatsApp ou SMS. À retirer au camion, à l'heure choisie.</dd></div>
         <div><dt>Allergènes</dt><dd>La liste est disponible au camion : demandez-nous.</dd></div>
       </dl>
     </div>
@@ -190,23 +191,40 @@
 </div>
 
 <dialog id="cmd" aria-labelledby="cmd-t">
-  <form id="cmd-form">
+  <form id="cmd-form" novalidate>
     <div class="dh">
       <h2 id="cmd-t">Ma commande</h2>
       <button type="button" class="x" id="cmd-x" aria-label="Fermer">×</button>
     </div>
-    <ul class="lines" id="cmd-list"></ul>
-    <p class="tot">Total <span id="cmd-tot"></span></p>
-    <p class="when" id="cmd-when"></p>
-    <label>Votre prénom <input id="cmd-nom" autocomplete="given-name"></label>
-    <label>Heure de retrait <select id="cmd-heure"></select></label>
-    <label>Une précision ? <textarea id="cmd-note" rows="2" placeholder="Allergie, couverts…"></textarea></label>
-    <div class="send">
-      <a class="btn wa" id="cmd-wa" href="#" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
-      <a class="btn ghost" id="cmd-sms" href="#">Envoyer par SMS</a>
+    <div class="cmd-in" id="cmd-saisie">
+      <ul class="lines" id="cmd-list"></ul>
+      <p class="tot">Total <span id="cmd-tot"></span></p>
+      <p class="when" id="cmd-when"></p>
+      <div class="cmd-in" id="cmd-champs">
+        <label>Heure de retrait <select id="cmd-heure"></select></label>
+        <label>Votre prénom <input id="cmd-nom" autocomplete="given-name" maxlength="40"></label>
+        <label id="cmd-tel-l" hidden>Votre téléphone <input type="tel" id="cmd-phone" autocomplete="tel" inputmode="tel" maxlength="20"></label>
+        <label>Une précision ? <textarea id="cmd-note" rows="2" maxlength="300" placeholder="Allergie, couverts…"></textarea></label>
+        <label class="pot" aria-hidden="true">Ne pas remplir <input id="cmd-site" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <p class="msg" id="cmd-msg" role="alert" hidden></p>
+      <div class="send" id="cmd-envoi-site" hidden>
+        <button type="submit" class="btn red" id="cmd-valider">Valider la commande</button>
+      </div>
+      <div class="send" id="cmd-envoi-msg">
+        <a class="btn wa" id="cmd-wa" href="#" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
+        <a class="btn ghost" id="cmd-sms" href="#">Envoyer par SMS</a>
+      </div>
+      <p class="fine" id="cmd-fine-site" hidden>Paiement sur place. Pour modifier ou annuler, appelez le <a class="tel-lien" href="#"></a>.</p>
+      <p class="fine" id="cmd-fine-msg">La commande est confirmée quand Le Globe vous répond. Paiement sur place. Vous pouvez aussi appeler le <a class="tel-lien" href="#"></a>.</p>
+      <button type="button" class="link" id="cmd-clear">Vider la commande</button>
     </div>
-    <p class="fine">La commande est confirmée quand Le Globe vous répond. Paiement sur place. Vous pouvez aussi appeler le <a id="cmd-tel" href="#"></a>.</p>
-    <button type="button" class="link" id="cmd-clear">Vider la commande</button>
+    <div class="cmd-in" id="cmd-ok" hidden>
+      <p class="ok-num">Commande n° <span id="ok-num"></span></p>
+      <p id="ok-txt"></p>
+      <p class="fine">Paiement sur place. Pour modifier ou annuler, appelez le <a class="tel-lien" href="#"></a>.</p>
+      <button type="button" class="btn red" id="ok-fermer">Fermer</button>
+    </div>
   </form>
 </dialog>
 
