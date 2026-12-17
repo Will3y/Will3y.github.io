@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentions légales · Le Globe</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b3b8c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="stylesheet" href="style.css">
+<style>
+  .legal{max-width:46em;margin:0 auto}
+  .legal h1{font:400 clamp(34px,5vw,48px)/1.05 var(--script);color:var(--head)}
+  .legal h2{font:900 21px/1.3 var(--sans);color:var(--ink);margin:1.8em 0 .4em}
+  .legal dl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 16px;margin:0}
+  .legal dt{font-weight:900}
+  .legal dd{margin:0}
+  .legal .vide{color:var(--link);font-style:italic}
+  @media (max-width:520px){.legal dl{grid-template-columns:minmax(0,1fr)}.legal dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="img/logo-360.webp" alt="" width="46" height="46">Le Globe</a>
+  <a class="btn red" href="./">Retour au site</a>
+</header>
+
+<main class="band">
+  <article class="legal">
+    <h1>Mentions légales</h1>
+
+    <h2>Éditeur du site</h2>
+    <dl id="editeur"></dl>
+
+    <h2>Hébergement</h2>
+    <p>GitHub Pages, service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+
+    <h2>Données personnelles</h2>
+    <p>Ce site ne dépose aucun cookie et ne mesure pas l'audience. Les polices de caractères sont hébergées sur le site lui-même.</p>
+    <p>Les commandes et les demandes de devis ne passent pas par le site : le message est préparé sur votre appareil, puis c'est vous qui l'envoyez avec votre application (WhatsApp, SMS ou e-mail). Le Globe utilise ces informations uniquement pour répondre à votre demande et ne les transmet à personne.</p>
+    <p>Une commande en cours de préparation est gardée sur votre appareil (stockage local du navigateur) jusqu'à ce que vous la vidiez.</p>
+    <p>L'hébergeur peut enregistrer des données techniques de connexion, comme l'adresse IP, pour la sécurité de son service.</p>
+    <p>Pour toute question sur vos données, ou pour en demander la consultation, la correction ou la suppression, contactez Le Globe aux coordonnées ci-dessus.</p>
+
+    <h2>Allergènes</h2>
+    <p>La liste des allergènes de chaque plat est disponible au camion, sur simple demande.</p>
+
+    <h2>Propriété</h2>
+    <p>Le logo, les textes et les photos de ce site appartiennent à Le Globe. Merci de ne pas les reproduire sans accord.</p>
+  </article>
+</main>
+
+<footer class="band foot">
+  <p><a href="./">Le Globe</a> · Les saveurs de La Réunion · Caen et alentours</p>
+</footer>
+
+<script src="infos.js"></script>
+<script>
+{
+  const C = window.LE_GLOBE || {}, L = C.legal || {};
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const val = v => v ? esc(v) : '<span class="vide">à compléter</span>';
+  const lignes = [
+    ['Nom', L.editeur],
+    ['Statut', L.statut],
+    ['SIRET', L.siret],
+    ['Adresse du siège', L.adresse],
+    ['Téléphone', C.telephone],
+    ['E-mail', C.email],
+    ['Directeur de la publication', L.responsable]
+  ];
+  document.getElementById('editeur').innerHTML = lignes.map(([k, v]) => `<dt>${k}</dt><dd>${val(v)}</dd>`).join('');
+}
+</script>
+</body>
+</html>
