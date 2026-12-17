@@ -38,8 +38,9 @@
 
     <h2>Données personnelles</h2>
     <p>Ce site ne dépose aucun cookie et ne mesure pas l'audience. Les polices de caractères sont hébergées sur le site lui-même.</p>
-    <p>Les commandes et les demandes de devis ne passent pas par le site : le message est préparé sur votre appareil, puis c'est vous qui l'envoyez avec votre application (WhatsApp, SMS ou e-mail). Le Globe utilise ces informations uniquement pour répondre à votre demande et ne les transmet à personne.</p>
-    <p>Une commande en cours de préparation est gardée sur votre appareil (stockage local du navigateur) jusqu'à ce que vous la vidiez.</p>
+    <p id="p-msg">Les commandes et les demandes de devis ne passent pas par le site : le message est préparé sur votre appareil, puis c'est vous qui l'envoyez avec votre application (WhatsApp, SMS ou e-mail). Le Globe utilise ces informations uniquement pour répondre à votre demande et ne les transmet à personne.</p>
+    <p id="p-ligne" hidden>Quand vous commandez sur le site, votre prénom, votre téléphone et votre commande sont enregistrés dans un tableur de Le Globe, hébergé par Google (Google Sheets). Ils servent uniquement à préparer votre commande et à vous joindre à son sujet, ne sont transmis à personne d'autre, et sont effacés automatiquement 30 jours après la date de retrait. Les demandes de devis, elles, sont préparées sur votre appareil, puis c'est vous qui les envoyez avec votre application (WhatsApp, SMS ou e-mail).</p>
+    <p>Sur votre appareil (stockage local du navigateur), le site garde votre commande en cours et, après une commande en ligne, votre prénom et votre téléphone pour la fois suivante. Vous pouvez les effacer depuis les réglages de votre navigateur.</p>
     <p>L'hébergeur peut enregistrer des données techniques de connexion, comme l'adresse IP, pour la sécurité de son service.</p>
     <p>Pour toute question sur vos données, ou pour en demander la consultation, la correction ou la suppression, contactez Le Globe aux coordonnées ci-dessus.</p>
 
@@ -70,6 +71,8 @@
     ['E-mail', C.email],
     ['Directeur de la publication', L.responsable]
   ];
+  document.getElementById('p-ligne').hidden = !C.commandeScript;
+  document.getElementById('p-msg').hidden = !!C.commandeScript;
   document.getElementById('editeur').innerHTML = lignes.map(([k, v]) => `<dt>${k}</dt><dd>${val(v)}</dd>`).join('');
 }
 </script>

@@ -108,7 +108,8 @@
         (s.note ? `<p class="t-note">${esc(s.note)}</p>` : '') +
         (plus ? `<p class="t-note">${esc(plus)}</p>` : '') +
         `<div class="t-act"><a class="btn blue small" href="${esc(gmaps(s))}" target="_blank" rel="noopener">Itinéraire</a><a class="btn ghost small" href="${esc(waze(s))}" target="_blank" rel="noopener">Waze</a></div>`
-        : `<p class="t-when">Le planning arrive bientôt. Appelez-nous pour savoir où trouver le camion.</p>`);
+        : `<p class="t-when">Le planning arrive bientôt. Appelez-nous pour savoir où trouver le camion.</p>`) +
+      maCommande(now);
   }
 
   function afficherSemaine(now) {
@@ -210,31 +211,50 @@
     $('lexique').innerHTML = (C.lexique || []).map(([m, d]) => `<div><dt>${esc(m)}</dt><dd>${esc(d)}</dd></div>`).join('');
   }
 
-  /* ---------- Commande ---------- */
+  /* ---------- Commande ----------
+     Deux façons de commander :
+     - commandeScript rempli dans infos.js : la commande est enregistrée en ligne sur un créneau
+       libre et s'affiche sur la tablette du camion (dossier camion/) ;
+     - sinon, ou si ce service ne répond pas : message WhatsApp ou SMS déjà rédigé. */
+  const SCRIPT = String(C.commandeScript || '').trim();
+  const CLE_DERNIERE = 'leglobe-derniere-commande-v1', CLE_CLIENT = 'leglobe-client-v1';
+  let enLigne = !!SCRIPT;   // false si le service ne répond pas
+  let serveur = null;       // réponse « creneaux » : { date, pause, capacite, delai, pris }
+  let delai = 20, requete = 0;
+  const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const premier = (s, i, now) => i === 0 ? Math.max(s.debut, Math.ceil((now.min + delai) / 15) * 15) : s.debut;
+  const lire = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
+
   function retrait() {
     const now = parisNow();
     for (let i = 0; i <= 30; i++) {
       for (const s of jour(dayAt(now, i)).slots) {
-        if (i > 0 || s.fin - 15 > now.min) return { i, d: dayAt(now, i), s, now };
+        if (premier(s, i, now) <= s.fin - 15) return { i, d: dayAt(now, i), s, now };
       }
     }
     return null;
   }
 
   function heures() {
-    const r = retrait(), sel = $('cmd-heure'), avant = sel.value;
-    let opts = [['asap', 'Dès que possible']];
+    const r = retrait(), sel = $('cmd-heure'), avant = sel.value, opts = [];
+    const places = enLigne && serveur && r && serveur.date === iso(r.d) ? serveur : null;
     if (r) {
-      const s = r.s;
-      let t = r.i === 0 ? Math.max(s.debut, Math.ceil((r.now.min + 20) / 15) * 15) : s.debut;
-      for (; t <= s.fin - 15; t += 15) opts.push([fmtH(t), fmtH(t)]);
-      $('cmd-when').textContent = `Retrait ${quand(r.i, r.d)} à ${s.lieu}${s.adresse ? ' (' + s.adresse + ')' : ''}, entre ${fmtH(s.debut)} et ${fmtH(s.fin)}.`;
+      for (let t = premier(r.s, r.i, r.now); t <= r.s.fin - 15; t += 15) {
+        const v = hhmm(t), plein = !!places && (places.pris[v] || 0) >= places.capacite;
+        opts.push({ v, l: fmtH(t) + (plein ? ' · complet' : ''), off: plein });
+      }
+      $('cmd-when').textContent = `Retrait ${quand(r.i, r.d)} à ${r.s.lieu}${r.s.adresse ? ' (' + r.s.adresse + ')' : ''}, entre ${fmtH(r.s.debut)} et ${fmtH(r.s.fin)}.`;
     } else {
-      opts = [['asap', 'À convenir']];
-      $('cmd-when').textContent = 'Pas de passage prévu pour le moment : on vous dira quand et où retirer la commande.';
+      $('cmd-when').textContent = enLigne
+        ? 'Pas de passage prévu pour le moment : appelez-nous pour commander.'
+        : 'Pas de passage prévu pour le moment : on vous dira quand et où retirer la commande.';
     }
-    sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
-    if (opts.some(([v]) => v === avant)) sel.value = avant;
+    if (!enLigne) opts.unshift({ v: 'asap', l: r ? 'Dès que possible' : 'À convenir' });
+    else if (!opts.some(o => !o.off)) opts.unshift({ v: '', l: r ? 'Plus de créneau libre' : 'Aucun créneau', off: true });
+    sel.innerHTML = opts.map(o => `<option value="${esc(o.v)}"${o.off ? ' disabled' : ''}>${esc(o.l)}</option>`).join('');
+    const choix = opts.find(o => o.v === avant && !o.off) || opts.find(o => !o.off);
+    sel.value = choix ? choix.v : '';
     liens();
   }
 
@@ -245,7 +265,7 @@
       `Bonjour ${NOM} ! Je voudrais commander :`,
       ...Object.entries(panier).map(([id, q]) => `- ${q} × ${plats[id].nom}`),
       `Total : ${euros2(total())}`,
-      r ? `Retrait ${quand(r.i, r.d)} à ${r.s.lieu}, ${h === 'asap' ? 'dès que possible' : 'vers ' + h}` : '',
+      r ? `Retrait ${quand(r.i, r.d)} à ${r.s.lieu}, ${h && h !== 'asap' ? 'vers ' + fmtH(toMin(h)) : 'dès que possible'}` : '',
       note ? `Précision : ${note}` : '',
       nom ? `Prénom : ${nom}` : ''
     ].filter(Boolean).join('\n');
@@ -257,6 +277,117 @@
     $('cmd-sms').href = smsHref(t);
     $('cmd-wa').hidden = !wa || vide;
     $('cmd-sms').hidden = vide;
+  }
+
+  function msg(texte, genre, champ) {
+    const m = $('cmd-msg');
+    m.textContent = texte || '';
+    m.className = 'msg' + (genre === 'info' ? ' info' : '');
+    m.hidden = !texte;
+    if (champ) $(champ).focus();
+  }
+
+  // Affiche ce qui va avec le mode : validation en ligne, pause, ou envoi par message.
+  function modeUI() {
+    const pause = enLigne && !!serveur && serveur.pause, vide = !nb();
+    $('cmd-champs').hidden = pause;
+    $('cmd-tel-l').hidden = !enLigne;
+    $('cmd-envoi-msg').hidden = enLigne;
+    $('cmd-fine-msg').hidden = enLigne;
+    $('cmd-fine-site').hidden = !enLigne;
+    $('cmd-envoi-site').hidden = !enLigne || pause || vide;
+    const b = $('cmd-valider');
+    if (b.dataset.envoi !== '1') {
+      b.disabled = enLigne && !serveur;
+      b.textContent = enLigne && !serveur ? 'Chargement des créneaux…' : 'Valider la commande';
+    }
+    if (pause) msg(`Les commandes en ligne sont en pause pour le moment. Appelez-nous au ${tel}.`, 'info');
+  }
+
+  function horsLigne() {
+    enLigne = false; serveur = null;
+    heures(); modeUI();
+    msg(`Le service de commande en ligne ne répond pas : envoyez plutôt votre commande par ${wa ? 'WhatsApp ou ' : ''}SMS.`, 'info');
+  }
+
+  async function appel(donnees) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(SCRIPT, { method: 'POST', body: JSON.stringify(donnees), signal: ctl.signal });
+      return await r.json();
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  async function chargerCreneaux(essai = 0) {
+    const r = retrait();
+    if (!enLigne || !r) { heures(); modeUI(); return; }
+    const n = ++requete;
+    let rep = null;
+    try { rep = await appel({ action: 'creneaux', date: iso(r.d) }); } catch (e) { rep = null; }
+    if (n !== requete) return;
+    if (!rep || !rep.ok) { horsLigne(); return; }
+    serveur = rep; delai = Number(rep.delai) || 0;
+    // Le délai du camion peut repousser le retrait à un autre jour : on recharge ce jour-là.
+    const r2 = retrait();
+    if (r2 && iso(r2.d) !== rep.date && essai < 1) return chargerCreneaux(essai + 1);
+    heures(); modeUI();
+  }
+
+  async function valider() {
+    if (!enLigne || !nb()) return;
+    const r = retrait(), heure = $('cmd-heure').value;
+    const prenom = $('cmd-nom').value.trim(), telephone = $('cmd-phone').value.trim();
+    if (!prenom) return msg('Indiquez votre prénom.', 'err', 'cmd-nom');
+    if (telephone.replace(/\D/g, '').length < 10) return msg("Indiquez votre numéro de téléphone, pour qu'on puisse vous joindre.", 'err', 'cmd-phone');
+    if (!r || !heure) return msg('Choisissez une heure de retrait.', 'err', 'cmd-heure');
+    const b = $('cmd-valider');
+    b.dataset.envoi = '1'; b.disabled = true; b.textContent = 'Envoi…';
+    let rep = null;
+    try {
+      rep = await appel({
+        action: 'commander', date: iso(r.d), heure, lieu: r.s.lieu, prenom, telephone,
+        articles: Object.entries(panier).map(([id, q]) => ({ nom: plats[id].nom, q })),
+        total: Math.round(total() * 100) / 100, precision: $('cmd-note').value.trim(), site_web: $('cmd-site').value
+      });
+    } catch (e) { rep = null; }
+    b.dataset.envoi = ''; b.disabled = false; b.textContent = 'Valider la commande';
+    if (!rep) return horsLigne();
+    if (rep.ok) return confirmer(rep, r, prenom, telephone);
+    const textes = {
+      complet: "Ce créneau vient d'être pris. Choisissez une autre heure.",
+      trop_tard: 'Cette heure est trop proche maintenant. Choisissez une autre heure.',
+      limite: `Vous avez déjà deux commandes en cours. Pour en ajouter, appelez-nous au ${tel}.`,
+      invalide: "Vérifiez votre prénom, votre téléphone et l'heure choisie."
+    };
+    if (rep.erreur === 'pause') { serveur = Object.assign({}, serveur, { pause: true }); modeUI(); return; }
+    msg(textes[rep.erreur] || `Le service de commande a un souci. Réessayez, ou appelez-nous au ${tel}.`, 'err');
+    if (rep.erreur === 'complet' || rep.erreur === 'trop_tard') chargerCreneaux();
+  }
+
+  function confirmer(rep, r, prenom, telephone) {
+    ecrire(CLE_DERNIERE, { numero: rep.numero, date: rep.date, heure: rep.heure, lieu: r.s.lieu });
+    ecrire(CLE_CLIENT, { prenom, telephone });
+    panier = {}; garder(); afficherPanier();
+    $('cmd-note').value = '';
+    $('ok-num').textContent = rep.numero;
+    $('ok-txt').textContent = `Merci ${prenom} ! Votre commande est à retirer ${quand(r.i, r.d)} à ${fmtH(toMin(rep.heure))}, à ${r.s.lieu}${r.s.adresse ? ' (' + r.s.adresse + ')' : ''}.`;
+    $('cmd-t').textContent = "C'est noté !";
+    $('cmd-saisie').hidden = true;
+    $('cmd-ok').hidden = false;
+    $('ok-fermer').focus();
+    afficherPlanning();
+  }
+
+  // Rappel de la dernière commande dans l'encadré du jour
+  function maCommande(now) {
+    const c = lire(CLE_DERNIERE);
+    if (!c || !c.date || !c.heure || !c.numero) return '';
+    const auj = iso(dayAt(now, 0)), jourMs = Date.parse(c.date + 'T00:00:00Z');
+    if (c.date < auj || (c.date === auj && toMin(c.heure) + 60 < now.min)) return '';
+    const i = Math.round((jourMs - now.day) / JOUR_MS);
+    return `<p class="t-cmd">Votre commande n° ${esc(c.numero)} : retrait ${esc(quand(i, new Date(jourMs)))} à ${esc(fmtH(toMin(c.heure)))}, à ${esc(c.lieu)}.</p>`;
   }
 
   function afficherPanier() {
@@ -271,13 +402,20 @@
     $('cmd-tot').textContent = euros2(total());
     for (const el of document.querySelectorAll('#carte .qty')) el.innerHTML = qty(plats[el.dataset.id]);
     liens();
+    modeUI();
   }
 
   function ouvrir() {
+    enLigne = !!SCRIPT; serveur = null;
+    $('cmd-t').textContent = 'Ma commande';
+    $('cmd-saisie').hidden = false;
+    $('cmd-ok').hidden = true;
+    msg('');
     heures();
     afficherPanier();
     const d = $('cmd');
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    chargerCreneaux();
   }
 
   /* ---------- Devis événement ---------- */
@@ -314,11 +452,12 @@
   }
 
   // Contact
-  for (const a of [$('top-call'), $('hero-call'), $('c-tel'), $('cmd-tel')]) if (num) a.href = telHref;
+  const liensTel = [...document.querySelectorAll('.tel-lien')];
+  for (const a of [$('top-call'), $('hero-call'), $('c-tel'), ...liensTel]) if (num) a.href = telHref;
   $('top-num').textContent = tel || 'Contact';
   $('hero-call').textContent = tel ? 'Appeler le ' + tel : 'Nous contacter';
   $('c-tel').textContent = tel;
-  $('cmd-tel').textContent = tel;
+  for (const a of liensTel) a.textContent = tel;
   $('c-wa').href = waHref('');
   $('c-wa').hidden = !wa;
   $('ev-wa').hidden = !wa;
@@ -379,10 +518,18 @@
     $('bar-open').addEventListener('click', ouvrir);
     const fermer = () => { const d = $('cmd'); if (d.close) d.close(); else d.removeAttribute('open'); };
     $('cmd-x').addEventListener('click', fermer);
-    $('cmd-form').addEventListener('submit', e => e.preventDefault());
+    $('ok-fermer').addEventListener('click', fermer);
+    $('cmd-form').addEventListener('submit', e => { e.preventDefault(); valider(); });
     $('cmd-form').addEventListener('input', liens);
     $('cmd-form').addEventListener('change', liens);
     $('cmd-clear').addEventListener('click', () => { panier = {}; garder(); afficherPanier(); fermer(); });
+    const client = lire(CLE_CLIENT) || {};
+    $('cmd-nom').value = client.prenom || '';
+    $('cmd-phone').value = client.telephone || '';
+    if (SCRIPT) {
+      $('etape-envoi').textContent = "Choisissez l'heure de retrait et validez";
+      $('f-cmd').textContent = "Sur ce site, avec le bouton + du menu, ou par téléphone. À retirer au camion à l'heure choisie.";
+    }
     afficherPanier();
   }
 

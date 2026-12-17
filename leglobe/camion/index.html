@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commandes · Le Globe</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b3b8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="../style.css">
+<style>
+  body{background:var(--soft)}
+  .top{padding-top:max(8px,env(safe-area-inset-top,0px));flex-wrap:wrap}
+  .top .brand{font-size:26px}
+  .jour{display:flex;align-items:center;gap:6px;margin:0 auto}
+  .jour p{margin:0;min-width:9.5em;text-align:center;font-weight:900;font-size:19px}
+  .jour button{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:900 26px/1 var(--sans);cursor:pointer;position:relative}
+  .jour button b{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--curcuma);color:#2a1706;font-size:13px;line-height:22px}
+  .etat{margin:0;font-size:14px;font-weight:700;color:#d3def3;min-width:11em;text-align:right}
+  .etat.ko{color:#ffb4ae}
+  main,.ecran{padding:16px max(2.5vw,12px) 40px}
+  .barre{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+  .barre .btn{min-height:52px}
+  .ouvert{background:#1d6b25;color:#fff}
+  .ferme{background:var(--hibiscus);color:#fff}
+  .cap{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 16px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:800}
+  .cap button{width:44px;height:44px;border-radius:50%;border:2px solid var(--btn);background:transparent;color:var(--btn);font:900 22px/1 var(--sans);cursor:pointer}
+  .cap output{min-width:1.6em;text-align:center;font-size:20px;font-weight:900}
+  .prep{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px;padding:14px;border-radius:18px;background:var(--sun);color:var(--sun-ink)}
+  .prep h2{width:100%;margin:0 0 2px;font:900 17px var(--sans);color:inherit}
+  .prep span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.6);font-weight:700}
+  :root[data-theme=dark] .prep span{background:rgba(255,255,255,.08)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .prep span{background:rgba(255,255,255,.08)}}
+  .prep b{font-size:19px;margin-right:4px}
+  .resume{margin:10px 2px 14px;color:var(--muted);font-weight:700}
+  .creneau{margin-bottom:18px}
+  .creneau h2{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;font:900 24px var(--sans);color:var(--ink)}
+  .creneau h2 span{font-size:15px;font-weight:700;color:var(--muted)}
+  .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+  .cmd{display:grid;gap:8px;align-content:start;padding:14px 16px;border-radius:18px;background:var(--card);border:2px solid var(--line);border-left:10px solid var(--line)}
+  .cmd p{margin:0}
+  .cmd header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .num{font:900 26px/1 var(--sans)}
+  .badge{padding:4px 10px;border-radius:999px;font-size:14px;font-weight:900;background:var(--soft);color:var(--muted)}
+  .src{font-size:14px;font-weight:700;color:var(--muted)}
+  .s-nouvelle{border-left-color:var(--hibiscus)}
+  .s-nouvelle .badge{background:var(--hibiscus);color:#fff}
+  .s-en-preparation{border-left-color:var(--curcuma)}
+  .s-en-preparation .badge{background:var(--wait-bg);color:var(--wait)}
+  .s-prete{border-left-color:#2e7d32}
+  .s-prete .badge{background:var(--ok-bg);color:var(--ok)}
+  .neuve{box-shadow:0 0 0 4px var(--curcuma)}
+  .s-retiree,.s-annulee{opacity:.7}
+  .s-annulee .art{text-decoration:line-through}
+  .art{list-style:none;margin:0;padding:0;font-size:19px;line-height:1.35}
+  .art b{display:inline-block;min-width:1.6em}
+  .prec{padding:8px 10px;border-radius:10px;background:var(--wait-bg);color:var(--wait);font-weight:700}
+  .qui{color:var(--muted);font-size:15px}
+  .qui a{color:var(--link);font-weight:800}
+  .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .act .btn{min-height:46px;font-size:16px;padding:.4em 1em}
+  .act .link{padding:10px 4px}
+  .vide{padding:28px;border-radius:18px;background:var(--card);text-align:center;color:var(--muted);font-size:18px}
+  details{margin-top:20px}
+  summary{cursor:pointer;font-weight:900;font-size:18px;padding:8px 0}
+  .code-box{display:grid;place-items:center;min-height:70vh}
+  .code-box form{display:grid;gap:14px;width:min(420px,100%);padding:26px;border-radius:24px;background:var(--card);text-align:center}
+  .code-box img{width:110px;height:110px;margin:0 auto}
+  .code-box h1{font:400 34px/1.1 var(--script);color:var(--head);margin:0}
+  .code-box input{font-size:28px;text-align:center;letter-spacing:.2em}
+  .mini{list-style:none;margin:0;padding:0;max-height:42vh;overflow:auto}
+  .mini li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  @media (max-width:520px){.deux{grid-template-columns:minmax(0,1fr)}.etat{text-align:left}}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;padding:12px 18px;border-radius:14px;background:var(--night);color:#fff;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  #ajout{width:min(640px,calc(100% - 24px))}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand"><img src="../img/logo-360.webp" alt="" width="46" height="46">Commandes</span>
+  <div class="jour" id="jour" hidden>
+    <button type="button" id="j-prec" aria-label="Jour précédent">‹</button>
+    <p id="j-nom">Aujourd'hui</p>
+    <button type="button" id="j-suiv" aria-label="Jour suivant">›</button>
+  </div>
+  <p class="etat" id="etat" aria-live="polite"></p>
+</header>
+
+<section class="ecran" id="ecran-install" hidden>
+  <p class="vide">Le service de commandes n'est pas encore installé. Il faut remplir <b>commandeScript</b> dans infos.js : les étapes sont dans le README du site.</p>
+</section>
+
+<section class="ecran code-box" id="ecran-code" hidden>
+  <form id="f-code" novalidate>
+    <img src="../img/logo-360.webp" alt="" width="110" height="110">
+    <h1>Tablette du camion</h1>
+    <label>Code de la tablette <input id="code" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+    <p class="msg" id="code-msg" hidden></p>
+    <button class="btn red" type="submit" id="code-ok">Valider</button>
+    <p class="fine">Le code est dans l'onglet « Réglages » du Google Sheet des commandes.</p>
+  </form>
+</section>
+
+<main id="ecran-liste" hidden>
+  <div class="barre">
+    <button type="button" class="btn" id="b-pause">Commandes en ligne</button>
+    <div class="cap"><span>Par quart d'heure</span>
+      <button type="button" id="cap-moins" aria-label="Une commande de moins par quart d'heure">−</button>
+      <output id="cap">4</output>
+      <button type="button" id="cap-plus" aria-label="Une commande de plus par quart d'heure">+</button>
+    </div>
+    <button type="button" class="btn blue" id="b-ajout">+ Commande téléphone</button>
+    <button type="button" class="btn ghost" id="b-son">Son</button>
+    <button type="button" class="btn ghost" id="b-ecran" hidden>Écran</button>
+  </div>
+  <section class="prep" id="prep" hidden></section>
+  <p class="resume" id="resume"></p>
+  <div id="liste"></div>
+  <details id="finies" hidden><summary id="finies-t">Terminées</summary><div class="grille" id="liste-finies"></div></details>
+  <p class="fine" style="margin-top:28px"><button type="button" class="link" id="b-sortir">Changer de code</button></p>
+</main>
+
+<dialog id="ajout" aria-labelledby="ajout-t">
+  <form id="f-ajout" class="cmd-in" novalidate>
+    <div class="dh">
+      <h2 id="ajout-t">Commande téléphone</h2>
+      <button type="button" class="x" id="ajout-x" aria-label="Fermer">×</button>
+    </div>
+    <ul class="mini" id="ajout-menu"></ul>
+    <p class="tot">Total <span id="ajout-tot">0,00 €</span></p>
+    <div class="deux">
+      <label>Heure de retrait <select id="ajout-heure"></select></label>
+      <label>Prénom <input id="ajout-nom" maxlength="40" autocomplete="off"></label>
+      <label>Téléphone <input type="tel" id="ajout-tel" maxlength="20" autocomplete="off"></label>
+      <label>Précision <input id="ajout-note" maxlength="300" autocomplete="off"></label>
+    </div>
+    <p class="msg" id="ajout-msg" hidden></p>
+    <div class="send"><button type="submit" class="btn red" id="ajout-ok">Ajouter la commande</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../infos.js"></script>
+<script>
+{
+  const C = window.LE_GLOBE || {};
+  const SCRIPT = String(C.commandeScript || '').trim();
+  const NOM = C.nom || 'Le Globe';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const CLE_CODE = 'leglobe-camion-code', CLE_SON = 'leglobe-camion-son', CLE_ECRAN = 'leglobe-camion-ecran';
+  const lire = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const ecrire = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } };
+  const fmtH = h => { const [a, b] = String(h).split(':'); return +a + ' h' + (+b ? ' ' + b : ''); };
+  const euros = n => n.toFixed(2).replace('.', ',') + '\u00a0€';
+  const telLisible = t => /^0\d{9}$/.test(t) ? t.replace(/(\d{2})(?=\d)/g, '$1 ') : t;
+  const telIntl = t => /^0\d{9}$/.test(t) ? '33' + t.slice(1) : t.replace(/\D/g, '');
+  const decaler = (date, j) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + j); return d.toISOString().slice(0, 10); };
+  const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+
+  let code = lire(CLE_CODE) || '';
+  let etat = null;            // dernière réponse « liste »
+  let date = '';              // jour affiché ('' = aujourd'hui côté serveur)
+  let vus = null;             // identifiants déjà vus, pour sonner aux nouvelles
+  let enCours = false, dernier = 0;
+
+  function ecran(nom) {
+    for (const e of ['ecran-install', 'ecran-code', 'ecran-liste']) $(e).hidden = e !== nom;
+    $('jour').hidden = nom !== 'ecran-liste';
+  }
+  function toast(t) {
+    const el = $('toast'); el.textContent = t; el.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 4000);
+  }
+  function msg(id, t) { $(id).textContent = t || ''; $(id).hidden = !t; }
+
+  async function api(d, avecCode = code) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(SCRIPT, { method: 'POST', body: JSON.stringify(Object.assign({ code: avecCode }, d)), signal: ctl.signal });
+      return await r.json();
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(t);
+    }
+  }
+  function refus(r) {
+    if (r && r.erreur === 'code') { ecrire(CLE_CODE, null); code = ''; ecran('ecran-code'); msg('code-msg', 'Ce code ne marche pas. Vérifiez-le dans l\u2019onglet « Réglages ».'); return true; }
+    if (r && r.erreur === 'bloque') { ecran('ecran-code'); msg('code-msg', 'Trop d\u2019essais de code : réessayez dans 15 minutes.'); return true; }
+    return false;
+  }
+
+  /* ---------- Chargement ---------- */
+  async function charger() {
+    if (enCours || !code) return;
+    enCours = true;
+    const r = await api({ action: 'liste', date });
+    enCours = false;
+    if (!r) { $('etat').textContent = 'Pas de réseau · nouvel essai dans 15 s'; $('etat').className = 'etat ko'; return; }
+    if (refus(r)) return;
+    if (!r.ok) { $('etat').textContent = 'Le service a un souci · nouvel essai dans 15 s'; $('etat').className = 'etat ko'; return; }
+    dernier = Date.now();
+    $('etat').className = 'etat';
+    $('etat').textContent = 'À jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (!date) date = r.date;
+    if (r.date !== date) return;   // réponse d'un autre jour (on a changé de jour entre-temps)
+    const neuves = vus ? r.commandes.filter(c => !vus.has(c.id) && c.statut === 'nouvelle') : [];
+    vus = vus || new Set();
+    r.commandes.forEach(c => vus.add(c.id));
+    etat = r;
+    ecran('ecran-liste');
+    rendre(neuves.map(c => c.id));
+    if (neuves.length) { bip(); toast(neuves.length > 1 ? neuves.length + ' nouvelles commandes' : 'Nouvelle commande n° ' + neuves[0].numero); }
+  }
+
+  /* ---------- Affichage ---------- */
+  const FINIES = ['retirée', 'annulée'];
+  const classe = s => 's-' + slug(s);
+  const libelle = { 'nouvelle': 'Nouvelle', 'en préparation': 'En préparation', 'prête': 'Prête', 'retirée': 'Retirée', 'annulée': 'Annulée' };
+  const lignes = c => String(c.articles || '').split('\n').filter(Boolean).map(l => {
+    const m = l.match(/^(\d+)\s*×\s*(.+)$/);
+    return m ? { q: +m[1], nom: m[2] } : { q: 1, nom: l };
+  });
+
+  function carte(c, neuves) {
+    const tel = c.telephone || '', prete = `Bonjour ${c.prenom}, votre commande n° ${c.numero} est prête au camion ${NOM} !`;
+    const b = (statut, texte, genre = 'blue') => `<button type="button" class="btn ${genre}" data-id="${esc(c.id)}" data-statut="${esc(statut)}">${texte}</button>`;
+    let act = '';
+    if (c.statut === 'nouvelle') act = b('en préparation', 'En préparation', 'ghost') + b('prête', 'Prête', 'blue');
+    else if (c.statut === 'en préparation') act = b('prête', 'Prête', 'blue');
+    else if (c.statut === 'prête') act = b('retirée', 'Retirée', 'blue') +
+      (tel ? `<a class="btn wa" href="https://wa.me/${esc(telIntl(tel))}?text=${encodeURIComponent(prete)}" target="_blank" rel="noopener">Prévenir</a><a class="btn ghost" href="sms:${esc(tel)}?&body=${encodeURIComponent(prete)}">SMS</a>` : '');
+    if (FINIES.includes(c.statut)) act = b(c.statut === 'retirée' ? 'prête' : 'nouvelle', 'Remettre en cours', 'ghost');
+    else act += `<button type="button" class="link" data-annuler="${esc(c.id)}">Annuler</button>`;
+    const recu = String(c.recu || '').slice(11, 16);
+    return `<article class="cmd ${classe(c.statut)}${neuves.includes(c.id) ? ' neuve' : ''}">` +
+      `<header><p class="num">N° ${esc(c.numero)}</p><span class="badge">${esc(libelle[c.statut] || c.statut)}</span>` +
+      `<span class="src">${c.source === 'site' ? 'Site' : 'Téléphone'}${recu ? ' · reçue à ' + esc(fmtH(recu)) : ''}</span></header>` +
+      `<ul class="art">${lignes(c).map(l => `<li><b>${l.q}</b> ${esc(l.nom)}</li>`).join('')}</ul>` +
+      (c.precision ? `<p class="prec">${esc(c.precision)}</p>` : '') +
+      `<p class="qui">${esc(c.prenom)}${tel ? ` · <a href="tel:${esc(tel)}">${esc(telLisible(tel))}</a>` : ''} · ${esc(c.total)}</p>` +
+      `<div class="act">${act}</div></article>`;
+  }
+
+  function rendre(neuves = []) {
+    const r = etat, cap = r.reglages.capacite;
+    // Jour affiché
+    const j = r.date === r.aujourdhui ? "Aujourd'hui" : r.date === decaler(r.aujourdhui, 1) ? 'Demain' : r.date === decaler(r.aujourdhui, -1) ? 'Hier'
+      : new Date(r.date + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+    $('j-nom').textContent = j.charAt(0).toUpperCase() + j.slice(1);
+    const plus = Object.entries(r.aVenir || {}).filter(([d]) => d > r.date).reduce((a, [, n]) => a + n, 0);
+    $('j-suiv').innerHTML = '›' + (plus ? `<b>${plus}</b>` : '');
+    $('j-suiv').setAttribute('aria-label', 'Jour suivant' + (plus ? ` (${plus} commande${plus > 1 ? 's' : ''} à venir)` : ''));
+    // Réglages
+    const p = r.reglages.pause;
+    $('b-pause').textContent = p ? 'Commandes en ligne : en pause' : 'Commandes en ligne : ouvertes';
+    $('b-pause').className = 'btn ' + (p ? 'ferme' : 'ouvert');
+    $('b-pause').setAttribute('aria-pressed', String(p));
+    $('cap').textContent = cap;
+    // Commandes
+    const actives = r.commandes.filter(c => !FINIES.includes(c.statut)), finies = r.commandes.filter(c => FINIES.includes(c.statut));
+    const aFaire = actives.filter(c => c.statut !== 'prête');
+    const total = {};
+    aFaire.forEach(c => lignes(c).forEach(l => { total[l.nom] = (total[l.nom] || 0) + l.q; }));
+    const t = Object.entries(total).sort((a, b) => b[1] - a[1]);
+    $('prep').hidden = !t.length;
+    $('prep').innerHTML = '<h2>À préparer</h2>' + t.map(([n, q]) => `<span><b>${q}</b>${esc(n)}</span>`).join('');
+    $('resume').textContent = `${r.commandes.length - finies.filter(c => c.statut === 'annulée').length} commande${r.commandes.length > 1 ? 's' : ''} · ${aFaire.length} à préparer · ${actives.length - aFaire.length} prête${actives.length - aFaire.length > 1 ? 's' : ''} · ${finies.filter(c => c.statut === 'retirée').length} retirée${finies.filter(c => c.statut === 'retirée').length > 1 ? 's' : ''}`;
+    const parHeure = {};
+    actives.forEach(c => { (parHeure[c.heure] = parHeure[c.heure] || []).push(c); });
+    const occupe = h => r.commandes.filter(c => c.heure === h && c.statut !== 'annulée').length;
+    $('liste').innerHTML = Object.keys(parHeure).sort().map(h => `<section class="creneau"><h2>${esc(fmtH(h))} <span>${occupe(h)}/${cap} réservées</span></h2>` +
+      `<div class="grille">${parHeure[h].map(c => carte(c, neuves)).join('')}</div></section>`).join('') ||
+      `<p class="vide">Aucune commande en cours ${r.date === r.aujourdhui ? "aujourd'hui" : 'ce jour-là'}.</p>`;
+    $('finies').hidden = !finies.length;
+    $('finies-t').textContent = `Terminées (${finies.length})`;
+    $('liste-finies').innerHTML = finies.map(c => carte(c, neuves)).join('');
+    const n = r.commandes.filter(c => c.statut === 'nouvelle').length;
+    document.title = (n ? `(${n}) ` : '') + 'Commandes · Le Globe';
+  }
+
+  /* ---------- Actions ---------- */
+  async function changerStatut(id, statut) {
+    const c = etat && etat.commandes.find(x => x.id === id);
+    if (!c) return;
+    const avant = c.statut;
+    c.statut = statut; rendre();
+    const r = await api({ action: 'statut', id, statut });
+    if (refus(r)) return;
+    if (!r || !r.ok) { c.statut = avant; rendre(); toast('Pas enregistré : vérifiez le réseau et réessayez.'); return; }
+    charger();
+  }
+
+  async function reglage(d) {
+    const r = await api(Object.assign({ action: 'reglages' }, d));
+    if (refus(r)) return;
+    if (!r || !r.ok) { toast('Pas enregistré : vérifiez le réseau et réessayez.'); return; }
+    etat.reglages = r.reglages; rendre();
+  }
+
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-statut]');
+    if (s) { changerStatut(s.dataset.id, s.dataset.statut); return; }
+    const a = e.target.closest('[data-annuler]');
+    if (a) {
+      if (a.dataset.ok === '1') { changerStatut(a.dataset.annuler, 'annulée'); return; }
+      a.dataset.ok = '1'; a.textContent = 'Confirmer l\u2019annulation';
+      setTimeout(() => { if (a.isConnected) { a.dataset.ok = ''; a.textContent = 'Annuler'; } }, 4000);
+    }
+  });
+  $('b-pause').addEventListener('click', () => etat && reglage({ pause: !etat.reglages.pause }));
+  $('cap-moins').addEventListener('click', () => etat && reglage({ capacite: Math.max(1, etat.reglages.capacite - 1) }));
+  $('cap-plus').addEventListener('click', () => etat && reglage({ capacite: etat.reglages.capacite + 1 }));
+  const changerJour = j => { if (!etat) return; date = decaler(date, j); vus = null; etat.commandes = []; charger(); };
+  $('j-prec').addEventListener('click', () => changerJour(-1));
+  $('j-suiv').addEventListener('click', () => changerJour(1));
+  $('b-sortir').addEventListener('click', () => { ecrire(CLE_CODE, null); code = ''; msg('code-msg', ''); ecran('ecran-code'); });
+
+  $('f-code').addEventListener('submit', async e => {
+    e.preventDefault();
+    const essai = $('code').value.trim();
+    if (!essai) return;
+    $('code-ok').disabled = true; msg('code-msg', '');
+    const r = await api({ action: 'liste' }, essai);
+    $('code-ok').disabled = false;
+    if (!r) { msg('code-msg', 'Pas de réseau : réessayez.'); return; }
+    if (r.ok) { code = essai; ecrire(CLE_CODE, code); $('code').value = ''; vus = null; date = ''; charger(); return; }
+    refus(r);
+  });
+
+  /* ---------- Commande téléphone ---------- */
+  const plats = [];
+  (C.menu || []).forEach(g => (g.plats || []).forEach(p => plats.push({ nom: p.nom, prix: Number(p.prix) || 0, q: 0 })));
+  function rendreAjout() {
+    $('ajout-menu').innerHTML = plats.map((p, i) => `<li><span>${esc(p.nom)} <small class="fine">${euros(p.prix)}</small></span><div class="qty">` +
+      (p.q ? `<button type="button" data-moins="${i}" aria-label="Retirer : ${esc(p.nom)}">−</button><output>${p.q}</output>` : '') +
+      `<button type="button" class="${p.q ? '' : 'first'}" data-plus="${i}" aria-label="Ajouter : ${esc(p.nom)}">+</button></div></li>`).join('');
+    $('ajout-tot').textContent = euros(plats.reduce((a, p) => a + p.q * p.prix, 0));
+  }
+  $('ajout-menu').addEventListener('click', e => {
+    const b = e.target.closest('[data-plus],[data-moins]');
+    if (!b) return;
+    const plus = b.hasAttribute('data-plus'), i = +(plus ? b.dataset.plus : b.dataset.moins);
+    plats[i].q = Math.max(0, plats[i].q + (plus ? 1 : -1));
+    rendreAjout();
+    const f = $('ajout-menu').querySelector(`[data-${plus ? 'plus' : 'moins'}="${i}"]`) || $('ajout-menu').querySelector(`[data-plus="${i}"]`);
+    if (f) f.focus();
+  });
+  function ouvrirAjout() {
+    plats.forEach(p => { p.q = 0; });
+    rendreAjout();
+    const occupe = h => etat.commandes.filter(c => c.heure === h && c.statut !== 'annulée').length;
+    const maintenant = new Date(), aujourdhui = etat.date === etat.aujourdhui;
+    const depart = aujourdhui ? Math.ceil((maintenant.getHours() * 60 + maintenant.getMinutes() + 15) / 15) * 15 : 12 * 60;
+    let html = '';
+    for (let m = 6 * 60; m < 24 * 60; m += 15) {
+      const h = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), n = occupe(h);
+      html += `<option value="${h}"${m === Math.min(depart, 23 * 60 + 45) ? ' selected' : ''}>${fmtH(h)}${n ? ` (${n}/${etat.reglages.capacite})` : ''}</option>`;
+    }
+    $('ajout-heure').innerHTML = html;
+    for (const id of ['ajout-nom', 'ajout-tel', 'ajout-note']) $(id).value = '';
+    msg('ajout-msg', '');
+    $('ajout-t').textContent = 'Commande téléphone · ' + $('j-nom').textContent.toLowerCase();
+    $('ajout').showModal();
+  }
+  $('b-ajout').addEventListener('click', () => etat && ouvrirAjout());
+  $('ajout-x').addEventListener('click', () => $('ajout').close());
+  $('f-ajout').addEventListener('submit', async e => {
+    e.preventDefault();
+    const articles = plats.filter(p => p.q).map(p => ({ nom: p.nom, q: p.q }));
+    const prenom = $('ajout-nom').value.trim();
+    if (!articles.length) { msg('ajout-msg', 'Ajoutez au moins un plat.'); return; }
+    if (!prenom) { msg('ajout-msg', 'Indiquez le prénom du client.'); $('ajout-nom').focus(); return; }
+    $('ajout-ok').disabled = true;
+    const r = await api({
+      action: 'ajouter', date: etat.date, heure: $('ajout-heure').value, prenom, telephone: $('ajout-tel').value.trim(),
+      precision: $('ajout-note').value.trim(), articles, total: Math.round(plats.reduce((a, p) => a + p.q * p.prix, 0) * 100) / 100
+    });
+    $('ajout-ok').disabled = false;
+    if (refus(r)) { $('ajout').close(); return; }
+    if (!r || !r.ok) { msg('ajout-msg', 'Pas enregistrée : vérifiez le réseau et réessayez.'); return; }
+    $('ajout').close();
+    toast('Commande n° ' + r.numero + ' ajoutée');
+    if (vus && r.id) vus.add(r.id);   // une commande ajoutée à la main ne fait pas sonner
+    charger();
+  });
+
+  /* ---------- Son et écran ---------- */
+  let audio = null, son = lire(CLE_SON) !== 'non';
+  function debloquerSon() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!audio && AC) audio = new AC();
+    if (audio && audio.state === 'suspended') audio.resume().then(majSon, majSon);
+    majSon();
+  }
+  function majSon() {
+    const pret = audio && audio.state === 'running';
+    $('b-son').textContent = !son ? 'Son coupé' : pret ? 'Son activé' : 'Son : touchez pour activer';
+    $('b-son').setAttribute('aria-pressed', String(son && !!pret));
+  }
+  function bip() {
+    if (!son || !audio || audio.state !== 'running') return;
+    [0, 0.2, 0.4].forEach((t, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + t;
+      o.frequency.value = i === 2 ? 1047 : 784;
+      o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+      o.start(t0); o.stop(t0 + 0.2);
+    });
+  }
+  document.addEventListener('pointerdown', debloquerSon);
+  $('b-son').addEventListener('click', () => {
+    if (son && audio && audio.state === 'running') son = false; else { son = true; debloquerSon(); bip(); }
+    ecrire(CLE_SON, son ? 'oui' : 'non'); majSon();
+  });
+
+  let verrouEcran = null, ecranVoulu = lire(CLE_ECRAN) === 'oui';
+  const peutGarder = 'wakeLock' in navigator;
+  function majEcran() { $('b-ecran').textContent = verrouEcran ? 'Écran toujours allumé' : 'Garder l\u2019écran allumé'; $('b-ecran').setAttribute('aria-pressed', String(!!verrouEcran)); }
+  async function garderEcran() {
+    if (!peutGarder || verrouEcran || document.hidden) return;
+    try {
+      verrouEcran = await navigator.wakeLock.request('screen');
+      verrouEcran.addEventListener('release', () => { verrouEcran = null; majEcran(); });
+    } catch (e) { verrouEcran = null; }
+    majEcran();
+  }
+  $('b-ecran').hidden = !peutGarder;
+  $('b-ecran').addEventListener('click', () => {
+    ecranVoulu = !verrouEcran;
+    ecrire(CLE_ECRAN, ecranVoulu ? 'oui' : 'non');
+    if (ecranVoulu) garderEcran(); else if (verrouEcran) verrouEcran.release();
+  });
+
+  /* ---------- Démarrage ---------- */
+  majSon(); majEcran();
+  if (!SCRIPT) ecran('ecran-install');
+  else if (!code) ecran('ecran-code');
+  else { $('etat').textContent = 'Chargement…'; charger(); }
+  if (ecranVoulu) garderEcran();
+  setInterval(() => { if (!document.hidden && code) charger(); }, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (ecranVoulu) garderEcran();
+    if (code && Date.now() - dernier > 5000) charger();
+  });
+}
+</script>
+</body>
+</html>

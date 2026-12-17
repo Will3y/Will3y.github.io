@@ -230,3 +230,12 @@ dialog form{display:grid;gap:14px;padding:20px 22px 24px}
 .lines .empty{display:block;color:var(--muted)}
 .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:900;margin:0}
 .when{margin:0;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px}
+.cmd-in{display:grid;gap:14px}
+.pot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{margin:0;padding:12px 14px;border-radius:14px;font-weight:700;font-size:15px;background:var(--ko-bg);color:var(--ko)}
+.msg.info{background:var(--wait-bg);color:var(--wait)}
+.ok-num{margin:0;padding:14px 18px;border-radius:16px;background:var(--ok-bg);color:var(--ok);font:900 24px/1.2 var(--sans)}
+.ok-num span{font-size:34px}
+#ok-txt{margin:0;font-size:18px}
+.t-cmd{margin-top:12px!important;padding:10px 12px;border-radius:12px;background:var(--ok-bg);color:var(--ok);font-weight:800;font-size:15px}
+button:disabled{opacity:.6;cursor:default}

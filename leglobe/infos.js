@@ -21,8 +21,12 @@ window.LE_GLOBE = {
 
   paiements: ["Carte bancaire", "Espèces"],   // EXEMPLE
 
-  // Bouton + sur le menu et commande envoyée par WhatsApp ou SMS
+  // Bouton + sur le menu pour préparer une commande
   commande: true,
+  // Adresse du script Google des commandes (se termine par /exec, voir README.md).
+  // Rempli : la commande est validée sur le site, sur un créneau libre, et arrive sur la tablette.
+  // Vide : la commande part en message WhatsApp ou SMS.
+  commandeScript: "",
   // Rubrique « Le Globe à votre fête » (privatisation, devis)
   evenements: true,
 
