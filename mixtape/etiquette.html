@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mixtape — L'étiquette et le QR code</title>
-  <meta name="description" content="Fabrique l'étiquette de ta cassette : un QR code à imprimer qui lance ta playlist.">
+  <title>Mixtape — Les étiquettes et les QR codes</title>
+  <meta name="description" content="Fabrique les étiquettes de ta cassette : un QR code par face, à imprimer.">
   <meta name="theme-color" content="#131924">
   <meta name="robots" content="noindex">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
@@ -16,8 +16,8 @@
   <main class="wrap">
     <header class="top screen-only">
       <p class="brand">Mixtape</p>
-      <h1>L'étiquette et le QR code</h1>
-      <p class="lede">Un QR code à coller sur une vieille cassette : on le scanne, la bande démarre.</p>
+      <h1>Les étiquettes et les QR codes</h1>
+      <p class="lede">Un QR code par face, à coller sur une vieille cassette : face A les sons, face B la vidéo.</p>
     </header>
 
     <form class="card screen-only" id="form" autocomplete="off">
@@ -27,41 +27,65 @@
         <p class="hint" id="linkStatus" role="status" aria-live="polite">Laisse vide pour utiliser la cassette «&nbsp;Best of Paris - Vol.1&nbsp;».</p>
       </div>
       <div class="field">
-        <label for="inTitle">Titre écrit sur l'étiquette</label>
+        <label for="inTitle">Titre écrit sur les étiquettes</label>
         <input id="inTitle" type="text" maxlength="40" placeholder="Best of Paris - Vol.1">
       </div>
       <div class="field">
-        <label for="inSub">Petite ligne en dessous</label>
-        <input id="inSub" type="text" maxlength="46" value="Scanne-moi, puis appuie sur lecture">
+        <label for="inSubA">Petite ligne en dessous, face A</label>
+        <input id="inSubA" type="text" maxlength="46" value="Scanne-moi, puis appuie sur lecture">
+      </div>
+      <div class="field b-only">
+        <label for="inSubB">Petite ligne en dessous, face B</label>
+        <input id="inSubB" type="text" maxlength="46" value="Scanne-moi, puis regarde">
       </div>
 
-      <p class="target">Le QR code mène à <a id="target" href="./" target="_blank" rel="noopener"></a></p>
+      <ul class="target">
+        <li>Face A, les sons : <a id="targetA" href="./" target="_blank" rel="noopener"></a></li>
+        <li class="b-only">Face B, la vidéo : <a id="targetB" href="./?b" target="_blank" rel="noopener"></a></li>
+      </ul>
 
       <div class="actions">
         <button class="btn primary" id="btnPrint" type="button">Imprimer la planche</button>
-        <button class="btn" id="btnPng" type="button">Télécharger le QR code (PNG)</button>
+        <button class="btn" id="btnPngA" type="button">QR code face A (PNG)</button>
+        <button class="btn b-only" id="btnPngB" type="button">QR code face B (PNG)</button>
       </div>
     </form>
 
     <!-- ============ LA PLANCHE À IMPRIMER ============ -->
     <section class="sheet-scroll" aria-label="Planche à imprimer">
       <div class="sheet" id="sheet">
-        <p class="sheet-note">Étiquette de cassette — 89 × 41 mm</p>
-        <div class="piece label">
-          <div class="qr" id="qrLabel"></div>
-          <div class="label-text">
-            <p class="label-top"><span class="label-side">A</span><span class="label-brand">Mixtape</span></p>
-            <p class="label-title" id="lblTitle">Best of Paris - Vol.1</p>
-            <p class="label-sub" id="lblSub"></p>
-            <div class="label-stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="sheet-note">Étiquettes de cassette — 89 × 41 mm</p>
+        <div class="labels">
+          <div class="piece label" data-face="a">
+            <div class="qr"></div>
+            <div class="label-text">
+              <p class="label-top"><span class="label-side">A</span><span class="label-brand">Mixtape</span></p>
+              <p class="label-title">Best of Paris - Vol.1</p>
+              <p class="label-sub"></p>
+              <div class="label-stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="piece label b-only" data-face="b">
+            <div class="qr"></div>
+            <div class="label-text">
+              <p class="label-top"><span class="label-side">B</span><span class="label-brand">Mixtape</span></p>
+              <p class="label-title">Best of Paris - Vol.1</p>
+              <p class="label-sub"></p>
+              <div class="label-stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
           </div>
         </div>
 
-        <p class="sheet-note">QR code seul — 30, 25 et 20 mm</p>
-        <div class="row">
-          <div class="piece qr q30"></div>
-          <div class="piece qr q25"></div>
-          <div class="piece qr q20"></div>
+        <p class="sheet-note">QR codes seuls — 30, 25 et 20 mm (la face est écrite dessous)</p>
+        <div class="row" data-face="a">
+          <div class="piece sticker q30"><div class="qr"></div><p class="sticker-cap">Face A</p></div>
+          <div class="piece sticker q25"><div class="qr"></div><p class="sticker-cap">Face A</p></div>
+          <div class="piece sticker q20"><div class="qr"></div><p class="sticker-cap">Face A</p></div>
+        </div>
+        <div class="row b-only" data-face="b">
+          <div class="piece sticker q30"><div class="qr"></div><p class="sticker-cap">Face B</p></div>
+          <div class="piece sticker q25"><div class="qr"></div><p class="sticker-cap">Face B</p></div>
+          <div class="piece sticker q20"><div class="qr"></div><p class="sticker-cap">Face B</p></div>
         </div>
 
         <div class="ruler">
@@ -74,12 +98,12 @@
     <section class="card how screen-only" aria-labelledby="howTitle">
       <h2 id="howTitle">Mode d'emploi</h2>
       <ol>
-        <li>Dans Deezer, crée une playlist avec tes sons et laisse-la <strong>publique</strong>. Un compte gratuit suffit.</li>
-        <li>Copie son lien (Partager → Copier le lien) et colle-le en haut de cette page.</li>
-        <li>Imprime la planche à 100&nbsp;%, découpe, puis <strong>teste le QR code avec ton téléphone avant de coller</strong>.</li>
+        <li><strong>Face A, les sons.</strong> Rien à faire pour la cassette «&nbsp;Best of Paris - Vol.1&nbsp;». Pour une autre sélection, crée une playlist <strong>publique</strong> dans Deezer (un compte gratuit suffit) et colle son lien en haut de cette page.</li>
+        <li><strong>Face B, la vidéo.</strong> Mets la vidéo sur YouTube en visibilité <strong>«&nbsp;Non répertoriée&nbsp;»</strong> (pas «&nbsp;Privée&nbsp;» : personne d'autre ne pourrait la lire). Son QR code ne change pas quand la vidéo est remplacée.</li>
+        <li>Imprime la planche à 100&nbsp;%, découpe, puis <strong>teste chaque QR code avec ton téléphone avant de coller</strong>.</li>
       </ol>
-      <p class="hint">La personne qui scanne n'a besoin ni de compte ni de l'appli. La page joue un extrait de 30&nbsp;secondes de chaque son, enchaînés en boucle. Tu peux modifier la playlist dans Deezer à tout moment : le QR code reste le même.</p>
-      <p class="hint">Le QR code contient directement l'adresse de la page, sans service intermédiaire : il ne peut pas expirer.</p>
+      <p class="hint">La personne qui scanne n'a besoin ni de compte ni de l'appli. La face A joue un extrait de 30&nbsp;secondes de chaque son, enchaînés en boucle. Sur la page, un bouton permet aussi de retourner la cassette.</p>
+      <p class="hint">Chaque QR code contient directement l'adresse de la page, sans service intermédiaire : il ne peut pas expirer.</p>
     </section>
 
     <footer class="foot screen-only">
