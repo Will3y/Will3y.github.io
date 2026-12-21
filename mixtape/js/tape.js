@@ -9,8 +9,13 @@ export const PUBLIC_URL = 'https://will3y.github.io/mixtape/';
 /**
  * Cassette par défaut : une balade dans Paris, entre la pluie, les bouchons et le métro.
  * `id` = identifiant du morceau sur Deezer (deezer.com/track/<id>).
+ * `yt` = à la place, identifiant d'une vidéo YouTube (youtube.com/watch?v=<yt>),
+ *        publique ou « non répertoriée » : elle est jouée en entier, à l'écran.
  * `title` = ce qui est écrit sur la jaquette.
  * Pour changer la sélection : modifier cette liste, ou passer par une playlist Deezer (?p=…).
+ *
+ * `faceB` = la vidéo à regarder quand on retourne la cassette (…/mixtape/?b).
+ *           Tant que `yt` est vide, la page affiche « en cours d'enregistrement ».
  */
 export const DEFAULT_TAPE = {
   title: 'Best of Paris - Vol.1',
@@ -33,7 +38,9 @@ export const DEFAULT_TAPE = {
     { id: 70226136, title: 'Café de Flore' },
     { id: 1684600037, title: 'Les gouttières dans la cour' },
     { id: 1960677057, title: 'Les cloches du Sacré-Cœur' },
+    { yt: 'f632thBdiKI', title: 'Le morceau caché' },
   ],
+  faceB: { yt: '', title: 'À regarder' },
 };
 
 export function playlistIdFromLocation() {
@@ -65,6 +72,11 @@ export async function loadTape() {
 function cloneDefault() {
   return {
     ...DEFAULT_TAPE,
-    tracks: DEFAULT_TAPE.tracks.map((t) => ({ artist: '', cover: '', link: `https://www.deezer.com/track/${t.id}`, ...t })),
+    tracks: DEFAULT_TAPE.tracks.map((t) => ({
+      artist: '',
+      cover: '',
+      link: t.yt ? `https://www.youtube.com/watch?v=${t.yt}` : `https://www.deezer.com/track/${t.id}`,
+      ...t,
+    })),
   };
 }

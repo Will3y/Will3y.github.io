@@ -1,12 +1,17 @@
 // Le lecteur de cassette.
 //
-// Deezer ne fournit que des extraits de 30 secondes, coupés net. Pour que ça
-// ressemble à une vraie bande, on enchaîne les extraits avec un fondu :
+// Face A. Deezer ne fournit que des extraits de 30 secondes, coupés net. Pour
+// que ça ressemble à une vraie bande, on enchaîne les extraits avec un fondu :
 // deux lecteurs audio se passent le relais, le suivant est toujours chargé
 // à l'avance (le lien d'un extrait expire au bout d'un quart d'heure environ).
+// Un morceau peut aussi être une vidéo YouTube : elle est jouée en entier, à
+// l'écran, à la place de la cassette.
+//
+// Face B. On retourne la cassette : une vidéo à regarder (…/mixtape/?b).
 
 import { getFreshPreview } from './deezer.js';
 import { loadTape } from './tape.js';
+import { createPlayer, embedFrame, isVideoId, YT_ENDED, YT_PLAYING, YT_PAUSED, YT_BUFFERING } from './youtube.js';
 
 const NOMINAL = 30;          // durée d'un extrait (secondes)
 const XFADE = 2.5;           // durée du fondu enchaîné (secondes)
@@ -19,6 +24,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const S = {
   tape: null,
+  face: 'a',        // a : les sons | b : la vidéo
   index: 0,
   wantPlay: false,
   repeatOne: false,
@@ -38,6 +44,9 @@ let failures = 0;              // échecs à la suite, pour ne pas tourner en ro
 let unlocked = false;
 const errCount = new Map();
 
+// Le lecteur YouTube du morceau en cours (un seul à la fois).
+const yt = { index: -1, player: null, ready: null, state: -1, watchdog: 0 };
+
 // Sur iPhone, le volume d'un lecteur ne se règle pas depuis la page :
 // pas de fondu possible, les extraits s'enchaînent bout à bout.
 const canFade = (() => {
@@ -51,13 +60,14 @@ const canFade = (() => {
 /* ------------------------------------------------------------------ */
 
 const tracks = () => S.tape.tracks;
+const isYt = (i) => Boolean(tracks()[i] && tracks()[i].yt);
 
 /** Prochain son disponible dans le sens `dir` (la bande tourne en boucle), ou -1. */
-function step(from, dir) {
+function step(from, dir, { audioOnly = false } = {}) {
   const n = tracks().length;
   for (let k = 1; k <= n; k++) {
     const i = (((from + dir * k) % n) + n) % n;
-    if (!tracks()[i].dead) return i;
+    if (!tracks()[i].dead && !(audioOnly && isYt(i))) return i;
   }
   return -1;
 }
@@ -78,17 +88,20 @@ function mergeInfo(index, info) {
 }
 
 function markDead(index) {
-  tracks()[index].dead = true;
+  const t = tracks()[index];
+  t.dead = true;
   const btn = $('tracks').children[index]?.querySelector('.track');
   if (btn) {
     btn.classList.add('dead');
     btn.disabled = true;
-    btn.title = "Ce son n'est plus disponible sur Deezer";
+    btn.title = t.yt
+      ? "Cette vidéo n'est pas disponible sur YouTube pour le moment"
+      : "Ce son n'est plus disponible sur Deezer";
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Lecture                                                              */
+/* Lecture des extraits                                                 */
 /* ------------------------------------------------------------------ */
 
 /**
@@ -126,6 +139,8 @@ async function playIndex(index, { resume = false } = {}) {
   S.index = index;
   S.wantPlay = true;
   S.msg = '';
+  if (isYt(index)) return playYt(index, my, resume);
+  stopYt();
 
   let slot = -1;
   if (resume ? holds(cur, index) : isFresh(cur, index)) slot = cur;
@@ -185,7 +200,7 @@ async function playIndex(index, { resume = false } = {}) {
   prepareNext();
 }
 
-/** Charge à l'avance le son suivant dans le lecteur libre. */
+/** Charge à l'avance le son suivant (dans le lecteur libre, ou le lecteur YouTube). */
 async function prepareNext() {
   const my = ++prepToken;
   const tk = token;
@@ -193,6 +208,19 @@ async function prepareNext() {
   const slot = 1 - cur;
   let ni = autoNext();
   for (let guard = tracks().length; guard > 0 && ni >= 0; guard--) {
+    if (isYt(ni)) {
+      if (document.hidden) return;
+      try {
+        await ensureYt(ni);
+        return;
+      } catch (e) {
+        markDead(ni);
+        if (yt.index === ni) disposeYt();
+        if (my !== prepToken || tk !== token) return;
+        ni = step(ni, 1);
+        continue;
+      }
+    }
     if (isFresh(slot, ni)) return;
     let fr;
     try {
@@ -218,8 +246,14 @@ function maybeCrossfade(el) {
   const d = el.duration;
   if (!Number.isFinite(d) || d < XFADE * 4) return;
   const left = d - el.currentTime;
-  if (left > XFADE || left < 0.4) return;
+  if (left > XFADE) return;
   const ni = autoNext();
+  if (ni >= 0 && isYt(ni)) {
+    // Avant une vidéo : pas de fondu enchaîné, le son s'éteint doucement.
+    if (!document.hidden) el.volume = Math.max(0, Math.min(1, left / XFADE));
+    return;
+  }
+  if (left < 0.4) return;
   const slot = 1 - cur;
   if (ni < 0 || !isFresh(slot, ni)) return;   // pas prêt : enchaînement sec à la fin
 
@@ -263,6 +297,7 @@ function pause() {
   S.wantPlay = false;
   endFade(true);
   els.forEach((el) => el.pause());
+  stopYt();
   setStatus('paused');
 }
 
@@ -279,8 +314,8 @@ function next() {
 
 function prev() {
   unlock();
-  const el = els[cur];
-  if (holds(cur, S.index) && el.currentTime > 3) playIndex(S.index);
+  const t = isYt(S.index) ? ytTime() : (holds(cur, S.index) ? els[cur].currentTime : 0);
+  if (t > 3) playIndex(S.index);
   else playIndex(step(S.index, -1));
 }
 
@@ -289,6 +324,7 @@ function fail(kind) {
   S.wantPlay = false;
   endFade(true);
   els.forEach((el) => el.pause());
+  stopYt();
   S.msg = kind === 'empty'
     ? "Aucun son de cette cassette n'est disponible pour le moment."
     : 'Deezer ne répond pas. Vérifie ta connexion, puis appuie sur ▶.';
@@ -300,7 +336,7 @@ function onMediaError(el) {
   const slot = els.indexOf(el);
   const info = loaded[slot];
   loaded[slot] = null;
-  if (slot !== cur || !info || !S.wantPlay) return;
+  if (slot !== cur || !info || !S.wantPlay || isYt(S.index)) return;
   // Le plus souvent : un lien d'extrait périmé. On redemande une fois, puis on passe au suivant.
   const n = (errCount.get(info.index) || 0) + 1;
   errCount.set(info.index, n);
@@ -322,7 +358,7 @@ els.forEach((el) => {
     drawTape();
   });
   el.addEventListener('ended', () => {
-    if (el !== els[cur] || !S.wantPlay) return;
+    if (el !== els[cur] || !S.wantPlay || isYt(S.index)) return;
     playIndex(autoNext());
   });
   el.addEventListener('error', () => {
@@ -330,12 +366,143 @@ els.forEach((el) => {
   });
   // Pause venue d'ailleurs (casque débranché, appel…) : on suit.
   el.addEventListener('pause', () => {
-    if (el === els[cur] && el.paused && !el.ended && S.status === 'playing' && !fade) {
+    if (el === els[cur] && el.paused && !el.ended && S.status === 'playing' && !fade && !isYt(S.index)) {
       S.wantPlay = false;
       setStatus('paused');
     }
   });
 });
+
+/* ------------------------------------------------------------------ */
+/* Lecture d'un morceau YouTube                                         */
+/* ------------------------------------------------------------------ */
+
+function disposeYt() {
+  clearTimeout(yt.watchdog);
+  try { if (yt.player) yt.player.destroy(); } catch (e) { /* ignore */ }
+  yt.index = -1;
+  yt.player = null;
+  yt.ready = null;
+  yt.state = -1;
+  $('screenA').textContent = '';
+}
+
+/** Prépare le lecteur YouTube du morceau `index` ; la promesse est rompue si la vidéo est refusée. */
+function ensureYt(index) {
+  if (yt.ready && yt.index === index) return yt.ready;
+  disposeYt();
+  yt.index = index;
+  const mount = document.createElement('div');
+  $('screenA').appendChild(mount);
+  const ready = createPlayer(mount, tracks()[index].yt, {
+    onState: (s) => onYtState(index, s),
+    onError: () => onYtError(index),
+  }).then((p) => {
+    if (yt.ready === ready) { yt.player = p; learnYt(index); }
+    return p;
+  });
+  yt.ready = ready;
+  ready.catch(() => {});
+  return ready;
+}
+
+/** Durée et auteur de la vidéo, connus seulement une fois le lecteur prêt. */
+function learnYt(index) {
+  const t = tracks()[index];
+  let d = 0;
+  let author = '';
+  try {
+    d = yt.player.getDuration() || 0;
+    author = (yt.player.getVideoData() || {}).author || '';
+  } catch (e) { /* ignore */ }
+  if (d > 0 && Math.abs((t.dur || 0) - d) > 0.5) { t.dur = d; renderMeta(); }
+  if (author && !t.artist) mergeInfo(index, { artist: author });
+}
+
+function ytTime() {
+  try {
+    return yt.player && yt.index === S.index ? yt.player.getCurrentTime() || 0 : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function stopYt() {
+  clearTimeout(yt.watchdog);
+  try { if (yt.player) yt.player.pauseVideo(); } catch (e) { /* ignore */ }
+}
+
+async function playYt(index, my, resume) {
+  // YouTube ne joue pas quand la page n'est pas à l'écran (téléphone verrouillé) :
+  // dans ce cas la bande saute la vidéo et continue de tourner.
+  if (document.hidden) {
+    const ni = step(index, 1, { audioOnly: true });
+    if (ni < 0) return pause();
+    return playIndex(ni);
+  }
+  els.forEach((el) => el.pause());
+  setStatus('loading');
+  renderCurrent();
+  if (!reduceMotion) $('screenA').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  let pl;
+  try {
+    pl = await ensureYt(index);
+  } catch (e) {
+    markDead(index);
+    if (yt.index === index) disposeYt();
+    if (my !== token) return;
+    renderCurrent();
+    if (++failures > tracks().length) return fail('empty');
+    return playIndex(step(index, 1));
+  }
+  if (my !== token) return;
+  if (!resume) {
+    try { pl.seekTo(0, true); } catch (e) { /* ignore */ }
+  }
+  pl.playVideo();
+  // Si la vidéo jouait déjà (retour au début), YouTube n'annonce pas forcément un nouvel état.
+  if (yt.state === YT_PLAYING) setStatus('playing');
+  clearTimeout(yt.watchdog);
+  yt.watchdog = setTimeout(() => {
+    if (my !== token || yt.state === YT_PLAYING || yt.state === YT_BUFFERING) return;
+    // Le navigateur attend un geste dans la vidéo elle-même (iPhone surtout).
+    S.wantPlay = false;
+    S.msg = 'Touche la vidéo pour lancer ce morceau.';
+    S.warn = false;
+    setStatus('paused');
+  }, 3500);
+}
+
+function onYtState(index, state) {
+  if (yt.index !== index) return;
+  yt.state = state;
+  if (S.index !== index || S.face !== 'a') {
+    if (state === YT_PLAYING) stopYt();   // la bande est déjà ailleurs
+    return;
+  }
+  if (state === YT_PLAYING) {
+    clearTimeout(yt.watchdog);
+    learnYt(index);
+    S.wantPlay = true;
+    failures = 0;
+    setStatus('playing');
+    prepareNext();
+  } else if (state === YT_PAUSED) {
+    if (S.status === 'playing') { S.wantPlay = false; setStatus('paused'); }
+  } else if (state === YT_ENDED) {
+    if (S.wantPlay) playIndex(autoNext());
+  }
+}
+
+function onYtError(index) {
+  if (yt.index !== index) return;
+  markDead(index);
+  disposeYt();
+  if (S.index !== index) return;
+  renderCurrent();
+  if (S.wantPlay) playIndex(step(index, 1));
+}
 
 /* ------------------------------------------------------------------ */
 /* Affichage                                                            */
@@ -382,18 +549,30 @@ function renderList() {
   });
 }
 
+/** Nombre de sons et durée de la bande (la durée d'une vidéo n'est connue qu'une fois chargée). */
+function renderMeta() {
+  const n = tracks().length;
+  const minutes = Math.max(1, Math.round(tapeLen() / 60));
+  const meta = `${n} son${n > 1 ? 's' : ''} · ${minutes} min`;
+  $('jMeta').textContent = meta;
+  $('k7Small').textContent = S.face === 'b' ? 'MIXTAPE · FACE B · À REGARDER' : `MIXTAPE · ${meta.toUpperCase()}`;
+}
+
 function renderCurrent() {
   const t = tracks()[S.index];
+  const video = isYt(S.index);
+  document.body.classList.toggle('video', video && !t.dead && S.face === 'a');
   $('nowIdx').textContent = label(S.index);
   $('nowTitle').textContent = t.title;
-  $('nowArtist').textContent = t.artist || ' ';
+  $('nowArtist').textContent = t.artist || '\u00a0';
   $('fullLink').href = t.link;
+  $('fullLink').textContent = video ? 'Voir cette vidéo sur YouTube\u00a0↗' : 'Écouter ce son en entier sur Deezer\u00a0↗';
   [...$('tracks').children].forEach((li, i) => {
     const btn = li.firstChild;
     if (i === S.index) btn.setAttribute('aria-current', 'true');
     else btn.removeAttribute('aria-current');
   });
-  if ('mediaSession' in navigator && 'MediaMetadata' in window) {
+  if (!video && 'mediaSession' in navigator && 'MediaMetadata' in window) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: t.title,
       artist: t.artist || 'Mixtape',
@@ -404,18 +583,22 @@ function renderCurrent() {
   drawTape();
 }
 
-/** Position sur la bande, en secondes (chaque son compte pour 30 s). */
+const tapeLen = () => tracks().reduce((sum, t) => sum + (t.dur || 0), 0) || 1;
+
+/** Position sur la bande, en secondes. */
 function tapePos() {
-  const el = els[cur];
-  const inTrack = holds(cur, S.index) ? Math.min(el.currentTime || 0, NOMINAL) : 0;
-  return S.index * NOMINAL + inTrack;
+  let pos = 0;
+  for (let i = 0; i < S.index; i++) pos += tracks()[i].dur || 0;
+  const t = tracks()[S.index];
+  const inTrack = isYt(S.index) ? ytTime() : (holds(cur, S.index) ? els[cur].currentTime || 0 : 0);
+  return pos + (t.dur ? Math.min(inTrack, t.dur) : inTrack);
 }
 
 let lastCounter = '';
 function drawTape() {
   if (!S.tape) return;
   const pos = tapePos();
-  const p = Math.min(1, pos / (tracks().length * NOMINAL));
+  const p = Math.min(1, pos / tapeLen());
   const a = R_MIN * R_MIN;
   const b = R_MAX * R_MAX;
   // La surface de bande se conserve : ce qui quitte une bobine arrive sur l'autre.
@@ -425,6 +608,9 @@ function drawTape() {
   const txt = fmt(pos);
   if (txt !== lastCounter) { lastCounter = txt; $('counter').textContent = txt; }
 }
+
+// Pendant une vidéo, aucun évènement ne donne l'heure : on regarde deux fois par seconde.
+setInterval(() => { if (S.tape && S.status === 'playing' && isYt(S.index)) drawTape(); }, 500);
 
 let raf = 0;
 let lastT = 0;
@@ -468,6 +654,50 @@ async function fitLabel() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Face B : on retourne la cassette                                     */
+/* ------------------------------------------------------------------ */
+
+function applyFace() {
+  const b = S.face === 'b';
+  const fb = S.tape.faceB;
+  document.body.classList.toggle('face-b', b);
+  document.title = `Mixtape — ${S.tape.title}${b ? ' (face B)' : ''}`;
+  $('k7Side').textContent = b ? 'B' : 'A';
+  $('flipText').textContent = b ? 'Face A' : 'Face B';
+  $('btnFlip').setAttribute('aria-label', b
+    ? 'Retourner la cassette : face A, les sons'
+    : 'Retourner la cassette : face B, la vidéo');
+  renderMeta();
+  renderCurrent();
+
+  const box = $('screenB');
+  if (!b) { box.textContent = ''; return; }   // retirer la vidéo l'arrête
+  $('bTitle').textContent = fb.title || 'Face B';
+  if (box.firstChild) return;
+  if (isVideoId(fb.yt)) {
+    box.appendChild(embedFrame(fb.yt, fb.title || 'Face B'));
+  } else {
+    box.innerHTML = '<div class="soon"><p class="soon-rec"><i></i>REC</p><p class="soon-text">La face B est en cours d\'enregistrement.</p><p class="soon-sub">Reviens bientôt.</p></div>';
+  }
+}
+
+function flip() {
+  const to = S.face === 'a' ? 'b' : 'a';
+  if (to === 'b' && (S.wantPlay || S.status === 'loading')) pause();   // la face A se tait
+  const swap = () => {
+    S.face = to;
+    applyFace();
+    history.replaceState(null, '', `${location.pathname}${to === 'b' ? '?b' : ''}`);
+  };
+  if (reduceMotion) { swap(); return; }
+  const holder = $('k7Holder');
+  holder.classList.remove('flipping');
+  void holder.offsetWidth;   // relance l'animation si on appuie deux fois de suite
+  holder.classList.add('flipping');
+  setTimeout(swap, 260);
+}
+
+/* ------------------------------------------------------------------ */
 /* Démarrage                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -475,21 +705,22 @@ async function init() {
   const { tape, notice } = await loadTape();
   S.tape = tape;
   S.index = 0;
+  tape.tracks.forEach((t) => { t.dur = t.yt ? (t.dur || 0) : NOMINAL; });
 
-  const n = tape.tracks.length;
-  const minutes = Math.max(1, Math.round((n * NOMINAL) / 60));
-  const meta = `${n} son${n > 1 ? 's' : ''} · ${minutes} min`;
-  document.title = `Mixtape — ${tape.title}`;
+  // La face B n'existe que pour la cassette par défaut, pas pour une playlist Deezer passée dans l'adresse.
+  const hasB = Boolean(tape.faceB) && !tape.playlistId;
+  if (hasB && new URLSearchParams(location.search).has('b')) S.face = 'b';
+
   document.body.classList.toggle('rainy', Boolean(tape.rain));
   $('k7Title').textContent = tape.title;
-  $('k7Small').textContent = `MIXTAPE · ${meta.toUpperCase()}`;
   $('jTitle').textContent = tape.title;
-  $('jMeta').textContent = meta;
-  $('sideInfo').textContent = tape.by ? `par ${tape.by}` : 'Face A';
+  $('sideInfo').textContent = tape.by ? `par ${tape.by}` : (hasB ? '' : 'Face A');
+  $('btnFlip').hidden = !hasB;
   if (tape.playlistId) $('makeLink').href = `etiquette.html?p=${tape.playlistId}`;
   fitLabel();
   renderList();
-  renderCurrent();
+  if (hasB) applyFace();
+  else { document.title = `Mixtape — ${tape.title}`; renderMeta(); renderCurrent(); }
 
   S.msg = notice;
   S.warn = Boolean(notice);
@@ -499,6 +730,8 @@ async function init() {
   $('btnPlay').addEventListener('click', toggle);
   $('btnNext').addEventListener('click', next);
   $('btnPrev').addEventListener('click', prev);
+  $('btnFlip').addEventListener('click', flip);
+  $('k7Holder').addEventListener('animationend', () => $('k7Holder').classList.remove('flipping'));
   $('btnLoop').addEventListener('click', () => {
     S.repeatOne = !S.repeatOne;
     $('btnLoop').setAttribute('aria-pressed', String(S.repeatOne));
@@ -507,7 +740,7 @@ async function init() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.target.closest('button, a, input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (S.face === 'b' || e.target.closest('button, a, input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === 'Space') { e.preventDefault(); toggle(); }
     else if (e.code === 'ArrowRight') next();
     else if (e.code === 'ArrowLeft') prev();
@@ -515,7 +748,7 @@ async function init() {
 
   if ('mediaSession' in navigator) {
     const set = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) { /* non géré */ } };
-    set('play', () => { if (!S.wantPlay) playIndex(S.index, { resume: true }); });
+    set('play', () => { if (!S.wantPlay && S.face === 'a') playIndex(S.index, { resume: true }); });
     set('pause', pause);
     set('nexttrack', next);
     set('previoustrack', prev);
@@ -523,6 +756,7 @@ async function init() {
 
   // On charge déjà le premier son : l'appui sur ▶ démarre sans attendre.
   const first = S.index;
+  if (S.face === 'b' || isYt(first)) return;
   try {
     const fr = await getFreshPreview(tape.tracks[first].id);
     if (token !== 0 || loaded[cur]) return;

@@ -58,10 +58,16 @@
 
 .target {
   margin: 4px 0 14px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
   font-size: 0.86rem;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+/* La face B n'existe que pour la cassette par défaut. */
+.no-b .b-only { display: none !important; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn {
@@ -119,6 +125,8 @@
 }
 
 .qr svg { display: block; width: 100%; height: 100%; }
+
+.labels { display: grid; gap: 5mm; justify-items: start; }
 
 /* Étiquette de cassette : 89 × 41 mm */
 .label {
@@ -189,15 +197,27 @@
 .label-stripes i:nth-child(2) { background: #e0532b; }
 .label-stripes i:nth-child(3) { background: #27406b; }
 
-/* QR codes seuls */
+/* QR codes seuls : la face est écrite sous le code, à l'intérieur de la découpe,
+   pour ne pas confondre deux QR codes qui se ressemblent. */
 .row {
   display: flex;
   align-items: flex-end;
   gap: 8mm;
 }
-.q30 { width: 30mm; height: 30mm; }
-.q25 { width: 25mm; height: 25mm; }
-.q20 { width: 20mm; height: 20mm; }
+.row + .row { margin-top: 5mm; }
+.sticker .qr { width: 100%; aspect-ratio: 1; }
+.sticker-cap {
+  height: 4mm;
+  margin-top: -1mm;
+  font: 700 2.2mm/3mm var(--body);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #1f2a44;
+}
+.q30 { width: 30mm; }
+.q25 { width: 25mm; }
+.q20 { width: 20mm; }
 
 .ruler {
   margin-top: 8mm;

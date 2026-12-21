@@ -1,6 +1,9 @@
-// Fabrique de l'étiquette : un QR code « statique » (il contient directement
-// l'adresse de la page, aucun service de redirection qui pourrait expirer)
-// et une planche à imprimer aux dimensions d'une cassette.
+// Fabrique des étiquettes : un QR code « statique » par face (il contient
+// directement l'adresse de la page, aucun service de redirection qui pourrait
+// expirer) et une planche à imprimer aux dimensions d'une cassette.
+//
+// Face A : les sons (…/mixtape/, ou …/mixtape/?p=<playlist Deezer>).
+// Face B : la vidéo (…/mixtape/?b), seulement pour la cassette par défaut.
 
 import qrcode from '../vendor/qrcode.mjs';
 import { getPlaylist, parsePlaylistInput, isShortLink } from './deezer.js';
@@ -18,7 +21,9 @@ const S = {
   valid: true,
 };
 
-const targetUrl = () => (S.id ? `${BASE}?p=${S.id}` : BASE);
+const hasB = () => !S.id && Boolean(DEFAULT_TAPE.faceB);
+const urlOf = (face) => (face === 'b' ? `${BASE}?b` : (S.id ? `${BASE}?p=${S.id}` : BASE));
+const pageOf = (face) => (face === 'b' ? './?b' : (S.id ? `./?p=${S.id}` : './'));
 
 /** QR code en SVG (niveau de correction M), marge comprise. */
 function qrSvg(text) {
@@ -41,8 +46,7 @@ function qrSvg(text) {
 }
 
 /** Réduit le titre manuscrit jusqu'à ce qu'il tienne dans la hauteur prévue (15,5 mm). */
-function fitTitle() {
-  const el = $('lblTitle');
+function fitTitle(el) {
   const maxPx = (15.5 * 96) / 25.4;
   let size = 7.6;
   el.style.fontSize = `${size}mm`;
@@ -53,22 +57,28 @@ function fitTitle() {
 }
 
 function render() {
-  const url = targetUrl();
-  const svg = qrSvg(url);
-  document.querySelectorAll('.sheet .qr').forEach((el) => { el.innerHTML = svg; });
+  document.body.classList.toggle('no-b', !hasB());
 
-  $('lblTitle').textContent = $('inTitle').value.trim() || S.autoTitle;
-  $('lblSub').textContent = $('inSub').value.trim();
-  fitTitle();
+  const title = $('inTitle').value.trim() || S.autoTitle;
+  const subs = { a: $('inSubA').value.trim(), b: $('inSubB').value.trim() };
+  for (const face of ['a', 'b']) {
+    const svg = qrSvg(urlOf(face));
+    document.querySelectorAll(`.sheet [data-face="${face}"] .qr`).forEach((el) => { el.innerHTML = svg; });
+    const lbl = document.querySelector(`.sheet .label[data-face="${face}"]`);
+    lbl.querySelector('.label-title').textContent = title;
+    lbl.querySelector('.label-sub').textContent = subs[face];
+    if (face === 'a' || hasB()) fitTitle(lbl.querySelector('.label-title'));
+  }
 
-  $('target').textContent = url.replace(/^https?:\/\//, '');
-  $('target').href = S.id ? `./?p=${S.id}` : './';
-  $('backLink').href = $('target').getAttribute('href');
+  for (const [face, id] of [['a', 'targetA'], ['b', 'targetB']]) {
+    $(id).textContent = urlOf(face).replace(/^https?:\/\//, '');
+    $(id).href = pageOf(face);
+  }
+  $('backLink').href = pageOf('a');
   $('inTitle').placeholder = S.autoTitle;
 
   $('sheet').classList.toggle('stale', !S.valid);
-  $('btnPrint').disabled = !S.valid;
-  $('btnPng').disabled = !S.valid;
+  for (const id of ['btnPrint', 'btnPngA', 'btnPngB']) $(id).disabled = !S.valid;
 }
 
 function setLinkStatus(text, kind = '') {
@@ -109,7 +119,7 @@ async function checkLink() {
       return render();
     }
     S.id = id; S.valid = true; S.autoTitle = pl.title || DEFAULT_TAPE.title;
-    setLinkStatus(`Playlist trouvée : « ${pl.title} », ${pl.nb} titre${pl.nb > 1 ? 's' : ''}${pl.by ? `, par ${pl.by}` : ''}.`, 'ok');
+    setLinkStatus(`Playlist trouvée : « ${pl.title} », ${pl.nb} titre${pl.nb > 1 ? 's' : ''}${pl.by ? `, par ${pl.by}` : ''}. Avec une playlist, il n'y a que la face A.`, 'ok');
   } catch (e) {
     if (my !== checkSeq) return;
     setLinkStatus(e && e.dzType
@@ -119,8 +129,8 @@ async function checkLink() {
   render();
 }
 
-function downloadPng() {
-  const svg = qrSvg(targetUrl());
+function downloadPng(face) {
+  const svg = qrSvg(urlOf(face));
   const img = new Image();
   img.onload = () => {
     const c = document.createElement('canvas');
@@ -134,7 +144,7 @@ function downloadPng() {
     c.toBlob((blob) => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = S.id ? `qr-mixtape-${S.id}.png` : 'qr-mixtape.png';
+      a.download = S.id ? `qr-mixtape-${S.id}.png` : `qr-mixtape-face-${face}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }, 'image/png');
@@ -147,11 +157,11 @@ $('inLink').addEventListener('input', () => {
   clearTimeout(debounce);
   debounce = setTimeout(checkLink, 450);
 });
-$('inTitle').addEventListener('input', render);
-$('inSub').addEventListener('input', render);
+for (const id of ['inTitle', 'inSubA', 'inSubB']) $(id).addEventListener('input', render);
 $('form').addEventListener('submit', (e) => e.preventDefault());
 $('btnPrint').addEventListener('click', () => window.print());
-$('btnPng').addEventListener('click', downloadPng);
+$('btnPngA').addEventListener('click', () => downloadPng('a'));
+$('btnPngB').addEventListener('click', () => downloadPng('b'));
 
 const initial = new URLSearchParams(location.search).get('p');
 if (initial && parsePlaylistInput(initial)) {
@@ -160,5 +170,5 @@ if (initial && parsePlaylistInput(initial)) {
 } else {
   render();
 }
-// Le titre se recale une fois la police manuscrite chargée.
+// Les titres se recalent une fois la police manuscrite chargée.
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
