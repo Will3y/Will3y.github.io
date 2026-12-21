@@ -38,7 +38,7 @@ export const DEFAULT_TAPE = {
     { id: 70226136, title: 'Café de Flore' },
     { id: 1684600037, title: 'Les gouttières dans la cour' },
     { id: 1960677057, title: 'Les cloches du Sacré-Cœur' },
-    { yt: 'f632thBdiKI', title: 'Le morceau caché' },
+    { yt: 'f632thBdiKI', title: 'À suivre…' },
   ],
   faceB: { yt: '', title: 'À regarder' },
 };
