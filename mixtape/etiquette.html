@@ -39,6 +39,13 @@
         <input id="inSubB" type="text" maxlength="46" value="Scanne-moi, puis regarde">
       </div>
 
+      <fieldset class="field choice">
+        <legend>Style des QR codes</legend>
+        <label><input type="radio" name="style" value="cassette" checked> Cassette, avec la lettre de la face</label>
+        <label><input type="radio" name="style" value="classique"> Classique, noir et blanc</label>
+        <p class="hint">Les deux se scannent. Le classique reste le plus tolérant si l'impression est très petite ou de mauvaise qualité.</p>
+      </fieldset>
+
       <ul class="target">
         <li>Face A, les sons : <a id="targetA" href="./" target="_blank" rel="noopener"></a></li>
         <li class="b-only">Face B, la vidéo : <a id="targetB" href="./?b" target="_blank" rel="noopener"></a></li>

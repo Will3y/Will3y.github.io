@@ -1,11 +1,12 @@
 // Fabrique des étiquettes : un QR code « statique » par face (il contient
 // directement l'adresse de la page, aucun service de redirection qui pourrait
 // expirer) et une planche à imprimer aux dimensions d'une cassette.
+// Le dessin des QR codes (style cassette ou classique) est dans qr.js.
 //
 // Face A : les sons (…/mixtape/, ou …/mixtape/?p=<playlist Deezer>).
 // Face B : la vidéo (…/mixtape/?b), seulement pour la cassette par défaut.
 
-import qrcode from '../vendor/qrcode.mjs';
+import { qrSvg } from './qr.js';
 import { getPlaylist, parsePlaylistInput, isShortLink } from './deezer.js';
 import { DEFAULT_TAPE, PUBLIC_URL } from './tape.js';
 
@@ -13,7 +14,6 @@ const $ = (id) => document.getElementById(id);
 
 // En ligne, on encode l'adresse du dossier courant ; en local (essais), l'adresse publique.
 const BASE = /(^|\.)github\.io$/.test(location.hostname) ? new URL('./', location.href).href : PUBLIC_URL;
-const MARGIN = 4;   // marge blanche obligatoire autour d'un QR code, en modules
 
 const S = {
   id: null,          // playlist Deezer validée
@@ -25,25 +25,8 @@ const hasB = () => !S.id && Boolean(DEFAULT_TAPE.faceB);
 const urlOf = (face) => (face === 'b' ? `${BASE}?b` : (S.id ? `${BASE}?p=${S.id}` : BASE));
 const pageOf = (face) => (face === 'b' ? './?b' : (S.id ? `./?p=${S.id}` : './'));
 
-/** QR code en SVG (niveau de correction M), marge comprise. */
-function qrSvg(text) {
-  const qr = qrcode(0, 'M');
-  qr.addData(text);
-  qr.make();
-  const n = qr.getModuleCount();
-  let d = '';
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
-      if (!qr.isDark(r, c)) continue;
-      let w = 1;
-      while (c + w < n && qr.isDark(r, c + w)) w++;
-      d += `M${c + MARGIN} ${r + MARGIN}h${w}v1h-${w}z`;
-      c += w - 1;
-    }
-  }
-  const size = n + MARGIN * 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
-}
+const style = () => (document.querySelector('input[name="style"]:checked') || {}).value || 'cassette';
+const qrOf = (face) => qrSvg(urlOf(face), { style: style(), letter: face.toUpperCase() });
 
 /** Réduit le titre manuscrit jusqu'à ce qu'il tienne dans la hauteur prévue (15,5 mm). */
 function fitTitle(el) {
@@ -62,7 +45,7 @@ function render() {
   const title = $('inTitle').value.trim() || S.autoTitle;
   const subs = { a: $('inSubA').value.trim(), b: $('inSubB').value.trim() };
   for (const face of ['a', 'b']) {
-    const svg = qrSvg(urlOf(face));
+    const svg = qrOf(face);
     document.querySelectorAll(`.sheet [data-face="${face}"] .qr`).forEach((el) => { el.innerHTML = svg; });
     const lbl = document.querySelector(`.sheet .label[data-face="${face}"]`);
     lbl.querySelector('.label-title').textContent = title;
@@ -130,14 +113,13 @@ async function checkLink() {
 }
 
 function downloadPng(face) {
-  const svg = qrSvg(urlOf(face));
+  const svg = qrOf(face);
   const img = new Image();
   img.onload = () => {
     const c = document.createElement('canvas');
     c.width = 1200;
     c.height = 1200;
     const ctx = c.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(img, 0, 0, c.width, c.height);
@@ -158,6 +140,7 @@ $('inLink').addEventListener('input', () => {
   debounce = setTimeout(checkLink, 450);
 });
 for (const id of ['inTitle', 'inSubA', 'inSubB']) $(id).addEventListener('input', render);
+document.querySelectorAll('input[name="style"]').forEach((el) => el.addEventListener('change', render));
 $('form').addEventListener('submit', (e) => e.preventDefault());
 $('btnPrint').addEventListener('click', () => window.print());
 $('btnPngA').addEventListener('click', () => downloadPng('a'));

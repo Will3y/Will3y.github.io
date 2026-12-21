@@ -48,6 +48,33 @@
   font: inherit;
 }
 .field input::placeholder { color: #66728a; }
+.choice {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.choice legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 650;
+  font-size: 0.92rem;
+}
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+}
+.choice input {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  flex: none;
+  accent-color: var(--amber);
+}
 .hint {
   margin-top: 6px;
   font-size: 0.84rem;
@@ -214,6 +241,15 @@
   text-transform: uppercase;
   text-align: center;
   color: #1f2a44;
+}
+/* Les trois bandes de la cassette, au pied de chaque QR code seul. */
+.sticker::after {
+  content: '';
+  display: block;
+  height: 1.5mm;
+  background: linear-gradient(#f2b03d 0 33.4%, #e0532b 33.4% 66.7%, #27406b 66.7%);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 .q30 { width: 30mm; }
 .q25 { width: 25mm; }
