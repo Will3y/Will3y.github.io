@@ -40,7 +40,7 @@ export const DEFAULT_TAPE = {
     { id: 1960677057, title: 'Les cloches du Sacré-Cœur' },
     { yt: 'f632thBdiKI', title: 'À suivre…' },
   ],
-  faceB: { yt: '', title: 'À regarder' },
+  faceB: { yt: '2-6y6mFGNQY', title: 'À regarder' },
 };
 
 export function playlistIdFromLocation() {
