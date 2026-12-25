@@ -1,4 +1,4 @@
-// Listes de mots des jeux « L'imposteur », « Le dessin » et « À demi-mot ».
+// Listes de mots des jeux « L'imposteur », « Le dessin », « À demi-mot », « Petit bac express » et « La balance ».
 
 export const IMPOSTOR_WORDS = {
   Nourriture: ['pizza', 'croissant', 'raclette', 'sushi', 'crêpe', 'hamburger', 'couscous', 'fondue', 'kebab', 'baguette', 'tacos', 'lasagnes'],
@@ -70,4 +70,35 @@ export const GRID_WORDS = [
   'sorcière', 'soupe', 'stade', 'sucre', 'taxi', 'temple', 'tente', 'théâtre', 'tigre', 'toit',
   'tonneau', 'tortue', 'train', 'trône', 'tunnel', 'usine', 'vache', 'valise', 'vampire', 'vent',
   'ville', 'vin', 'violon', 'volcan', 'zéro', 'zoo',
+];
+
+// « Petit bac express » : les catégories (classiques et farfelues) et les lettres jouables.
+export const BAC_CATEGORIES = [
+  'Un animal', 'Un prénom', 'Un métier', 'Un pays ou une ville', 'Un fruit ou un légume',
+  'Un objet de la maison', 'Une marque', 'Un sport ou un loisir', 'Une célébrité', 'Un film ou une série',
+  'Une partie du corps', 'Un vêtement ou un accessoire', 'Un plat ou un aliment', 'Une boisson', 'Un personnage de dessin animé',
+  'Un chanteur ou un groupe', 'Un moyen de transport', 'Un jeu ou un jouet', 'Une fleur, un arbre ou une plante', 'Un instrument de musique',
+  'Quelque chose qu\'on trouve à la plage', 'Quelque chose qu\'on trouve dans une cuisine', 'Quelque chose qu\'on emporte en vacances', 'Quelque chose de rond', 'Quelque chose de froid',
+  'Quelque chose qui coûte cher', 'Quelque chose qui fait peur', 'Quelque chose qui sent mauvais', 'Un truc qu\'on perd tout le temps', 'Un cadeau pourri',
+  'Un prénom de chien ou de chat', 'Un super-héros ou un méchant', 'Un surnom affectueux', 'Une insulte rigolote (restez polis !)', 'Une excuse pour arriver en retard',
+  'Une raison de faire la fête', 'Un mot qu\'on entend en soirée', 'Un bruit ou une onomatopée', 'Un truc qu\'on trouve dans un sac à main', 'Une chose qu\'on fait le dimanche',
+];
+export const BAC_LETTERS = 'ABCDEFGHIJLMNOPRSTV';
+
+// « La balance » : les dilemmes. La balance choisit le côté qui colle le mieux au mot secret.
+export const DILEMMAS = [
+  ['🔥 Chaud', '❄️ Froid'], ['🐘 Gros', '🐜 Petit'], ['🏋️ Lourd', '🪶 Léger'], ['☀️ Jour', '🌙 Nuit'], ['🏙️ Ville', '🌾 Campagne'],
+  ['🏖️ Été', '⛄ Hiver'], ['📢 Bruyant', '🤫 Silencieux'], ['⚡ Rapide', '🐌 Lent'], ['👴 Vieux', '✨ Neuf'], ['💎 Cher', '🪙 Pas cher'],
+  ['🪨 Dur', '🧸 Mou'], ['🌿 Naturel', '🏭 Fabriqué'], ['🏠 Dedans', '🌳 Dehors'], ['🧒 Enfant', '🧑‍💼 Adulte'], ['💼 Travail', '🌴 Vacances'],
+  ['☠️ Dangereux', '😇 Inoffensif'], ['⚪ Rond', '⬛ Carré'], ['💡 Clair', '🌑 Sombre'], ['🏜️ Sec', '💦 Mouillé'], ['⬆️ En haut', '⬇️ En bas'],
+  ['🦄 Rare', '🐦 Courant'], ['😍 Beau', '🙈 Moche'], ['🛠️ Utile', '🎈 Inutile'], ['🐷 Salissant', '🧼 Propre'], ['🤡 Drôle', '🧐 Sérieux'],
+  ['🌍 Terre', '🌊 Mer'], ['🌅 Matin', '🌃 Soir'], ['🧍 Seul', '👯 À plusieurs'], ['🧘 Calme', '🌪️ Agité'], ['🥚 Fragile', '🧱 Solide'],
+  ['🧈 Lisse', '🪵 Rugueux'], ['🚀 Moderne', '🏺 Ancien'], ['🍽️ Ça se mange', '🚫 Ça ne se mange pas'], ['📏 Long', '🤏 Court'], ['🏃 Sportif', '🛋️ Paresseux'],
+  ['💘 Romantique', '🧟 Pas romantique du tout'], ['👻 Effrayant', '🤗 Rassurant'], ['🌈 Coloré', '🩶 Terne'], ['🌸 Ça sent bon', '🧦 Ça sent mauvais'], ['😩 Lundi', '🥳 Samedi'],
+  ['☁️ Ciel', '⛏️ Sous terre'], ['🧊 Nord', '🌵 Sud'], ['🍕 Pizza', '🍣 Sushi'], ['🐱 Chat', '🐶 Chien'], ['🍵 Thé', '☕ Café'],
+  ['🏔️ Montagne', '🏝️ Plage'], ['🎸 Rock', '🎻 Classique'], ['👑 Roi', '🃏 Bouffon'], ['🎁 Cadeau', '🗑️ Poubelle'], ['🙂 Gentil', '😈 Méchant'],
+  ['🧠 Intelligent', '🥔 Pas très malin'], ['🎉 Fête', '😴 Sieste'], ['🚗 Voiture', '🚲 Vélo'], ['📱 Écran', '📖 Papier'], ['🦸 Héros', '🦹 Méchant de film'],
+  ['🤑 Riche', '🫙 Fauché'], ['🍰 Dessert', '🥗 Entrée'], ['🔔 Ça fait du bruit', '🧽 Ça absorbe'], ['🧲 Ça attire', '🙅 Ça repousse'], ['🪩 Ça brille', '🕳️ Ça disparaît'],
+  ['👶 Bébé', '🧓 Papy'], ['🚿 Douche', '🛁 Bain'], ['🎬 Cinéma', '🎭 Théâtre'], ['🏆 Gagnant', '🥄 Perdant'], ['💤 Ennuyeux', '🎢 Excitant'],
+  ['🔢 Pair', '🎲 Impair'], ['⬅️ Gauche', '➡️ Droite'], ['🟥 Rouge', '🟦 Bleu'], ['🧃 Ça se boit', '🪑 On s\'assoit dessus'], ['🐾 À poils', '🪶 À plumes'],
 ];

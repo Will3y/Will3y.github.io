@@ -436,3 +436,127 @@
 .dmp-card.blocked { opacity: 0.35; }
 .dmp-legend { font-size: 0.82rem; color: var(--muted); }
 .dmp-legend[hidden] { display: none; }
+
+/* ---------- Petit bac express : télé ---------- */
+.bac { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; text-align: center; min-height: 0; }
+.bac-head { display: flex; align-items: center; gap: 24px; min-height: 1.4em; font-family: var(--display); font-size: clamp(1rem, 1.8vw, 1.6rem); color: var(--muted); }
+.bac-clock.hurry { color: #ff4d6d; }
+.bac-ask { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.5em; font-size: clamp(1.4rem, 3.2vw, 3rem); }
+.bac-cat { max-width: 17em; font-family: var(--display); line-height: 1.1; text-shadow: 3px 3px 0 var(--pink-dark); }
+.bac-in { font-size: 0.5em; font-weight: 600; color: var(--muted); }
+.bac-letter {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 22%;
+  background: var(--yellow);
+  color: #1b0b33;
+  box-shadow: 8px 8px 0 var(--pink);
+  font-family: var(--display);
+  font-size: 2.2em;
+  line-height: 1;
+  transform: rotate(-4deg);
+  animation: bac-letter 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes bac-letter { from { transform: rotate(-25deg) scale(0.3); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+.bac[data-stage='judge'] .bac-letter, .bac[data-stage='score'] .bac-letter { font-size: 1.2em; }
+.bac-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: clamp(1rem, 1.5vw, 1.3rem); }
+.bac-chips:empty, .bac-list:empty { display: none; }
+.bac-list { list-style: none; margin: 0; padding: 0 4px 0 0; width: min(920px, 94%); max-height: 50vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.bac-list li { display: flex; align-items: center; gap: 12px; padding: 7px 18px 7px 7px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); border-left: 6px solid var(--c); font-size: clamp(1rem, 1.6vw, 1.4rem); animation: pop-in 0.3s ease-out both; }
+.bac-list li b { flex: 0 0 auto; max-width: 9em; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bac-word { flex: 1; min-width: 0; font-family: var(--display); color: var(--yellow); overflow-wrap: anywhere; }
+.bac-list li.no .bac-word { color: var(--muted); text-decoration: line-through; }
+.bac-badge { flex: 0 0 auto; padding: 0.2em 0.6em; border-radius: 999px; background: rgba(255, 255, 255, 0.12); font-size: 0.8em; font-weight: 700; white-space: nowrap; }
+.bac-badge.no { background: rgba(255, 77, 109, 0.32); }
+.bac-badge.dup { background: rgba(255, 159, 28, 0.32); }
+.bac-gain { flex: 0 0 auto; min-width: 2em; font-family: var(--display); font-size: 1.2em; color: var(--green); text-align: right; }
+.bac-gain.zero { color: var(--muted); }
+.bac-list li.empty { justify-content: center; background: none; border: 0; color: var(--muted); font-style: italic; }
+.bac-msg { margin: 0; min-height: 1.4em; font-size: clamp(1rem, 1.9vw, 1.6rem); font-weight: 600; }
+
+/* ---------- Petit bac express : manette ---------- */
+.bpad { flex: 1; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.bpad p { margin: 0; }
+.bp-ask { display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+.bp-ask b { flex: 0 0 auto; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; background: var(--yellow); color: #1b0b33; font-family: var(--display); font-weight: 400; font-size: 2rem; }
+.bp-clock { min-height: 1.2em; font-family: var(--display); }
+#bpForm { display: none; gap: 8px; }
+.bpad[data-v='write'] #bpForm { display: flex; }
+#bpInput { flex: 1; min-width: 0; font-size: 1.2rem; user-select: text; -webkit-user-select: text; }
+.bp-fb { min-height: 1.4em; font-weight: 600; font-size: 1.05rem; line-height: 1.3; }
+.bp-list { display: none; flex-direction: column; gap: 8px; }
+.bpad[data-v='judge'] .bp-list, .bpad[data-v='score'] .bp-list { display: flex; }
+.bp-item { display: flex; align-items: center; gap: 10px; padding: 0.7em 0.9em; border-radius: 14px; border: 2px solid var(--line); border-left: 6px solid var(--c); background: rgba(255, 255, 255, 0.1); color: var(--ink); font: 600 1rem var(--body); text-align: left; touch-action: manipulation; }
+.bp-item:disabled { color: var(--ink); opacity: 1; }
+.bp-item.me { opacity: 0.65; }
+.bp-who { flex: 0 0 auto; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 0.9rem; }
+.bp-word { flex: 1; min-width: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.bp-item.off { border-color: #ff4d6d; background: rgba(255, 77, 109, 0.22); }
+.bp-item.off .bp-word { text-decoration: line-through; }
+#bpDone { display: none; }
+.bpad[data-v='judge'] #bpDone { display: inline-flex; }
+
+/* ---------- La balance : télé ---------- */
+.bl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 320px); gap: 26px; min-height: 0; }
+.bl-main { display: flex; flex-direction: column; gap: 1.8vh; min-width: 0; min-height: 0; }
+.bl-dilemma { display: flex; align-items: center; justify-content: center; gap: 0.8em; min-height: 2.4em; font-size: clamp(1.2rem, 2.8vw, 2.6rem); text-align: center; }
+.bl-opt { padding: 0.25em 0.6em; border-radius: 18px; border: 3px solid var(--line); background: rgba(255, 255, 255, 0.08); font-family: var(--display); line-height: 1.1; transition: transform 0.25s, opacity 0.25s, background 0.25s; }
+.bl-opt.on { background: var(--yellow); border-color: var(--yellow); color: #1b0b33; box-shadow: 6px 6px 0 var(--pink); transform: scale(1.08) rotate(-2deg); }
+.bl-opt.off { opacity: 0.32; }
+.bl-or { font-size: 0.6em; font-weight: 600; color: var(--muted); }
+.bl-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.bl-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 18px;
+  border: 3px solid var(--line);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.25);
+  font-family: var(--display);
+  font-size: clamp(1.1rem, 2.6vw, 2.5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-align: center;
+  transition: opacity 0.3s, background 0.3s;
+}
+.bl-card span { overflow-wrap: anywhere; }
+.bl-card.marked { border-color: #ff4d6d; background: rgba(255, 77, 109, 0.24); }
+.bl-card.marked::after { content: '✂️'; position: absolute; top: 6px; right: 10px; font-size: 0.8em; }
+.bl-card.out { opacity: 0.2; box-shadow: none; border-style: dashed; text-decoration: line-through; }
+.bl-card.secret { opacity: 1; background: var(--green); border: 3px solid #fff; color: #1b0b33; text-decoration: none; animation: pop-in 0.5s ease-out; }
+.bl-msg { margin: 0; min-height: 1.4em; text-align: center; font-size: clamp(1rem, 1.9vw, 1.6rem); font-weight: 600; }
+.bl-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bl-manche { margin: 0; font-family: var(--display); font-size: clamp(0.95rem, 1.4vw, 1.2rem); color: var(--muted); }
+.bl-who { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border-radius: var(--radius); border: 2px solid var(--line); background: rgba(0, 0, 0, 0.22); text-align: center; font-size: 1.1rem; }
+.bl-who .av.big { font-size: 2.6rem; }
+.bl-panel h3 { margin-top: 6px; font-size: 1.05rem; }
+.bl-hist { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; font-size: clamp(0.95rem, 1.3vw, 1.15rem); }
+.bl-hist li b { display: block; color: var(--yellow); }
+.bl-hist li span { font-size: 0.85em; color: var(--muted); }
+.bl-hist .empty { list-style: none; margin-left: -1.4em; color: var(--muted); font-style: italic; }
+.bl-clock { margin: auto 0 0; min-height: 1.3em; text-align: center; font-family: var(--display); font-size: 1.4rem; color: var(--muted); }
+.bl-clock.hurry { color: #ff4d6d; }
+
+/* ---------- La balance : manette ---------- */
+.blpad { flex: 1; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.blpad p { margin: 0; }
+.blp-top { display: flex; justify-content: space-between; gap: 8px; padding: 0.5em 0.8em; border-radius: 14px; background: #8bd450; color: #1b0b33; font-weight: 700; font-size: 0.92rem; text-align: left; }
+.blp-top span:last-child { white-space: nowrap; }
+.blp-info { min-height: 2.7em; font-weight: 600; font-size: 1.05rem; line-height: 1.3; }
+.blp-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.blp-choice[hidden], #blpSkip[hidden], #blpCut[hidden] { display: none; }
+.blp-side { min-height: 110px; padding: 10px; border: 0; border-radius: 20px; background: var(--yellow); color: #1b0b33; box-shadow: 0 8px 0 var(--yellow-dark); font: 700 1.25rem/1.2 var(--body); touch-action: manipulation; }
+.blp-side:last-child { background: var(--cyan); box-shadow: 0 8px 0 #0e93a8; }
+.blp-side:active { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+.blp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.blp-card { min-height: 58px; padding: 2px; border-radius: 10px; border: 2px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.12); color: var(--ink); font: 700 clamp(0.66rem, 3.1vw, 0.86rem)/1.05 var(--body); overflow-wrap: anywhere; touch-action: manipulation; }
+.blp-card:disabled { color: var(--ink); opacity: 1; }
+.blpad[data-role='guess'][data-stage='cut'] .blp-card:not(:disabled) { border-color: #8bd450; background: rgba(255, 255, 255, 0.2); }
+.blp-card.marked { border-color: #ff4d6d !important; background: rgba(255, 77, 109, 0.36) !important; }
+.blp-card.marked::after { content: ' ✂️'; }
+.blp-card.out { opacity: 0.25 !important; border-style: dashed; text-decoration: line-through; }
+.blp-card.secret { background: var(--green) !important; border-color: #fff !important; color: #1b0b33 !important; opacity: 1 !important; text-decoration: none; }

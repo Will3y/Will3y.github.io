@@ -1007,7 +1007,7 @@ function renderTiles() {
       <span class="tile-emoji">${m.emoji}</span>
       <span class="tile-name">${F.esc(m.name)}</span>
       <span class="tile-tag">${F.esc(m.tagline)}</span>
-      <span class="tile-meta">${who}${ok ? '' : ' · il manque des joueurs'}</span>
+      <span class="tile-meta">${ok ? who : `il faut ${m.min} joueur${m.min > 1 ? 's' : ''}`}</span>
     </button>`;
   }).join('');
 }
