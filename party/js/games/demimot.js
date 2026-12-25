@@ -1,6 +1,6 @@
 // À demi-mot : on fait deviner plusieurs mots de la grille avec un seul mot-indice.
-//  - À 4 joueurs et plus : deux camps s'affrontent, avec un souffleur par camp.
-//  - À 2 ou 3 joueurs : mode coopératif, un seul souffleur fait deviner les autres avec le moins d'indices possible.
+//  - À 4 joueurs et plus : deux camps s'affrontent ; dans chaque camp, un joueur donne les indices.
+//  - À 2 ou 3 joueurs : mode coopératif, un seul joueur donne les indices et fait deviner les autres avec le moins d'indices possible.
 import * as F from '../fun.js';
 import { avatar, clamp, normText } from './kit.js';
 import { GRID_WORDS } from './words.js';
@@ -13,7 +13,7 @@ const CLASSIC_MIN = 4; // en dessous, on passe en mode coopératif
 const COOP_TARGETS = 9; // mots à faire deviner en mode coopératif
 const COOP_TRAPS = 3; // mots piégés en mode coopératif
 const COOP_POINTS = 10; // points de départ : chaque indice en coûte 1
-const COOP_CLUE_TIME = 120; // on laisse plus de temps au souffleur : il cherche l'indice qui vise le plus de mots
+const COOP_CLUE_TIME = 120; // on laisse plus de temps ici : on cherche l'indice qui vise le plus de mots
 const GREEN = '#3ddc97';
 
 const CAMPS = [
@@ -25,13 +25,13 @@ const CAMPS = [
 const coopStars = (points) => (points >= 6 ? 3 : points >= 4 ? 2 : points >= 1 ? 1 : 0);
 
 const coopRules = (n) => [
-  `Vous jouez ENSEMBLE : un joueur souffle 🤫, ${n > 2 ? 'les autres devinent' : 'l\'autre devine'}. Seul le souffleur voit sur son téléphone les ${COOP_TARGETS} mots à faire trouver… et les ${COOP_TRAPS} mots piégés 💣.`,
-  `Le souffleur donne UN mot-indice et un nombre : combien de mots il vise. ${n > 2 ? 'Les autres touchent' : 'L\'autre touche'} les mots sur son téléphone.`,
+  `Vous jouez ENSEMBLE : un joueur donne les indices 💡, ${n > 2 ? 'les autres devinent' : 'l\'autre devine'}. Lui seul voit sur son téléphone les ${COOP_TARGETS} mots à faire trouver… et les ${COOP_TRAPS} mots piégés 💣.`,
+  `Il donne UN mot-indice et un nombre : combien de mots il vise. ${n > 2 ? 'Les autres touchent' : 'L\'autre touche'} les mots sur son téléphone.`,
   'Tant que c\'est juste, on peut continuer. Un mot neutre, et l\'indice s\'arrête. Un mot piégé 💣, et c\'est perdu !',
   `Vous partez avec ${COOP_POINTS} points et chaque indice en coûte 1 (${COOP_POINTS - 1} indices au plus) : moins vous en donnez, plus votre score est élevé !`,
 ];
 
-// Pour alterner : sans volontaire, le souffleur de la partie précédente passe la main.
+// Pour alterner : sans volontaire, celui qui donnait les indices à la partie précédente passe la main.
 let lastCoachId = null;
 // Meilleur score coopératif depuis l'ouverture de la page.
 let coopBest = 0;
@@ -44,17 +44,17 @@ export const meta = {
   min: 2,
   tagline: 'Un indice, plusieurs mots à trouver. Gare au mot piégé !',
   rules: [
-    'Deux camps. Dans chaque camp, un souffleur voit en secret quels mots de la grille sont ceux de son équipe.',
-    'À son tour, le souffleur donne UN mot-indice et un nombre : combien de mots il vise.',
-    'Son équipe touche les mots sur ses téléphones. Un mot neutre ou adverse, et le tour passe.',
+    'Deux camps. Dans chaque camp, un joueur donne les indices 💡 : lui seul voit en secret quels mots de la grille sont ceux de son équipe.',
+    'À son tour, il donne UN mot-indice et un nombre : combien de mots il vise.',
+    'Son équipe touche les mots sur ses téléphones : autant que le nombre annoncé, plus un mot bonus si elle veut. Un mot neutre ou adverse, et le tour passe.',
     'Le premier camp qui trouve tous ses mots gagne 2 ⭐ par joueur. Mais touchez le mot piégé 💣 et c\'est perdu !',
   ],
-  /** Case à cocher proposée avant la partie : qui veut souffler les indices ? */
+  /** Case à cocher proposée avant la partie : qui veut donner les indices ? */
   optIn: {
     min: 2,
-    label: '🤫 Je veux souffler les indices',
-    title: '🤫 Qui souffle les indices ?',
-    hint: 'Cochez la case sur votre téléphone, ou cliquez sur un nom ici. Il y a un souffleur par camp : sans volontaire, c\'est le tirage au sort.',
+    label: '💡 Je veux donner les indices',
+    title: '💡 Qui donne les indices ?',
+    hint: 'Cochez la case sur votre téléphone, ou cliquez sur un nom ici. Un joueur par camp donne les indices : sans volontaire, c\'est le tirage au sort.',
   },
   /** Les règles affichées dépendent du nombre de joueurs connectés. */
   variant(n) {
@@ -62,7 +62,7 @@ export const meta = {
       ? {
         tagline: 'À 2 ou 3, on joue ensemble : trouvez tout avec le moins d\'indices possible !',
         rules: coopRules(n),
-        optHint: 'Cochez la case sur votre téléphone, ou cliquez sur un nom ici. Il n\'y a qu\'un souffleur : sans volontaire, on change à chaque partie.',
+        optHint: 'Cochez la case sur votre téléphone, ou cliquez sur un nom ici. Un seul joueur donne les indices : sans volontaire, on change à chaque partie.',
       }
       : null;
   },
@@ -90,20 +90,20 @@ export function createHost(ctx) {
 function createCampsHost(ctx) {
   const players = F.shuffle(ctx.players);
   const byId = new Map(players.map((p) => [p.id, p]));
-  // Les volontaires (case « Je veux souffler ») passent en tête : les deux premiers sont séparés et soufflent.
+  // Les volontaires (case « Je veux donner les indices ») passent en tête : les deux premiers sont séparés et donnent les indices.
   // S'il en manque, on tire au sort dans le camp. S'ils sont plus de deux, le hasard en retient deux.
   const isVol = (p) => !!ctx.volunteers?.has(p.id);
   const vol = players.filter(isVol);
   const camps = [[], []];
   [...vol, ...players.filter((p) => !isVol(p))].forEach((p, i) => camps[i % 2].push(p));
-  const coach = [vol[0] || F.pick(camps[0]), vol[1] || F.pick(camps[1])]; // les souffleurs
+  const coach = [vol[0] || F.pick(camps[0]), vol[1] || F.pick(camps[1])]; // ceux qui donnent les indices, un par camp
   if (Math.random() < 0.5) { camps.reverse(); coach.reverse(); } // pour que le premier volontaire ne soit pas toujours dans le même camp
   const side = new Map();
   camps.forEach((c, s) => c.forEach((p) => side.set(p.id, s)));
   const first = Math.random() < 0.5 ? 0 : 1;
   const words = F.shuffle([...new Set(GRID_WORDS)]).slice(0, SIZE);
-  // La carte secrète : 8 mots pour le camp qui commence, 7 pour l'autre, 9 neutres ('n') et 1 piégé ('x').
-  const types = F.shuffle([...Array(8).fill(`c${first}`), ...Array(7).fill(`c${1 - first}`), ...Array(9).fill('n'), 'x']);
+  // La carte secrète : 9 mots pour le camp qui commence, 8 pour l'autre, 7 neutres ('n') et 1 piégé ('x').
+  const types = F.shuffle([...Array(9).fill(`c${first}`), ...Array(8).fill(`c${1 - first}`), ...Array(7).fill('n'), 'x']);
   const shown = Array(SIZE).fill(false);
   const picks = new Map(); // joueur -> carte qu'il propose
   let stage = 'teams'; // teams → clue ⇄ guess (→ pause) … → end
@@ -124,7 +124,7 @@ function createCampsHost(ctx) {
     <div class="dm-camp" data-side="${s}" style="--c:${CAMPS[s].hex}">
       <h3>${CAMPS[s].name}</h3>
       <p class="dm-left"><b id="dmLeft${s}">0</b> à trouver</p>
-      <div class="dm-members">${camps[s].map((p) => `<span class="dm-m ${coach[s].id === p.id ? 'coach' : ''}">${avatar(p)}<i>${coach[s].id === p.id ? '🤫 ' : ''}${F.esc(p.name)}</i></span>`).join('')}</div>
+      <div class="dm-members">${camps[s].map((p) => `<span class="dm-m ${coach[s].id === p.id ? 'coach' : ''}">${avatar(p)}<i>${coach[s].id === p.id ? '💡 ' : ''}${F.esc(p.name)}</i></span>`).join('')}</div>
     </div>`;
 
   ctx.el.innerHTML = `
@@ -149,7 +149,7 @@ function createCampsHost(ctx) {
     const c = CAMPS[turn];
     q('#dmClue').innerHTML = stage === 'guess' && clue
       ? `<span class="dm-clue-word" style="--c:${c.hex}">${F.esc(clue.w)}</span><span class="dm-clue-n">${clue.n}</span>`
-      : stage === 'clue' ? `<span class="dm-wait" style="--c:${c.hex}">🤫 ${F.esc(coach[turn].name)} cherche un indice…</span>` : '';
+      : stage === 'clue' ? `<span class="dm-wait" style="--c:${c.hex}">💡 ${F.esc(coach[turn].name)} cherche un indice…</span>` : '';
     ctx.el.querySelectorAll('.dm-card').forEach((el) => {
       const i = Number(el.dataset.i);
       el.dataset.s = shown[i] ? types[i] : '';
@@ -203,9 +203,11 @@ function createCampsHost(ctx) {
       left -= 1;
       ctx.sfx.correct();
       if (remaining(turn) === 0) end(turn, `Le ${CAMPS[turn].name} a trouvé tous ses mots !`);
-      else if (left <= 0) pass(`✅ ${w} ! Indice bouclé, le tour passe.`);
+      else if (left < 0) pass(`✅ ${w} ! Mot bonus trouvé, le tour passe.`);
       else {
-        note = `✅ ${w} ! Encore ${left} mot${left > 1 ? 's' : ''} à trouver avec cet indice.`;
+        // Le nombre annoncé est atteint : l'équipe a encore droit à un mot bonus, si elle veut le tenter.
+        note = left > 0 ? `✅ ${w} ! Encore ${left} mot${left > 1 ? 's' : ''} à trouver avec cet indice.`
+          : `✅ ${w} ! Indice bouclé : tentez un mot bonus… ou arrêtez-vous ✋.`;
         paint();
         ctx.sync();
       }
@@ -233,7 +235,7 @@ function createCampsHost(ctx) {
       rows: players.map((p) => ({
         id: p.id,
         stars: side.get(p.id) === w ? 2 : 0,
-        note: `${CAMPS[side.get(p.id)].name} · ${isCoach(p.id) ? 'a soufflé les indices 🤫' : 'a deviné'}`,
+        note: `${CAMPS[side.get(p.id)].name} · ${isCoach(p.id) ? 'a donné les indices 💡' : 'a deviné'}`,
       })),
     }));
   }
@@ -249,7 +251,7 @@ function createCampsHost(ctx) {
 
   return {
     start() {
-      note = 'Les camps sont formés ! Les souffleurs 🤫 découvrent leurs mots en secret sur leur téléphone…';
+      note = `Les camps sont formés ! ${coach[0].name} et ${coach[1].name} donnent les indices 💡 : ils découvrent leurs mots en secret sur leur téléphone…`;
       paint();
       ctx.sync();
       ctx.every(250, tick);
@@ -270,7 +272,7 @@ function createCampsHost(ctx) {
         left = n;
         made = 0;
         deadline = Date.now() + GUESS_TIME * 1000;
-        note = `Le ${CAMPS[turn].name} cherche ${n} mot${n > 1 ? 's' : ''} : touchez une carte pour la proposer, puis encore une fois pour valider.`;
+        note = `Le ${CAMPS[turn].name} cherche ${n} mot${n > 1 ? 's' : ''} (plus 1 bonus) : touchez une carte pour la proposer, puis encore une fois pour valider.`;
         ctx.sfx.buzz();
         ctx.speak(`Indice : ${w}, ${n}`);
         paint();
@@ -307,7 +309,7 @@ function createCampsHost(ctx) {
         myTurn: turn === s,
         turnCamp: CAMPS[turn].name,
         cards: words.map((w, i) => ({ w, s: shown[i] || stage === 'end' ? types[i] : null })),
-        key: mine ? types : null, // la carte secrète ne part que chez les souffleurs
+        key: mine ? types : null, // la carte secrète ne part que chez ceux qui donnent les indices
         clue,
         left,
         made,
@@ -321,13 +323,13 @@ function createCampsHost(ctx) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Mode coopératif (2 ou 3 joueurs) : un souffleur, les autres devinent */
+/* Mode coopératif (2 ou 3 joueurs) : un joueur donne les indices, les autres devinent */
 /* ------------------------------------------------------------------ */
 
 function createCoopHost(ctx) {
   const players = F.shuffle(ctx.players);
   const byId = new Map(players.map((p) => [p.id, p]));
-  // Le souffleur : un volontaire (case « Je veux souffler ») s'il y en a, sinon on alterne d'une partie à l'autre.
+  // Qui donne les indices : un volontaire (case à cocher) s'il y en a, sinon on alterne d'une partie à l'autre.
   const vol = players.filter((p) => ctx.volunteers?.has(p.id));
   const base = vol.length ? vol : players;
   const pool = base.length > 1 ? base.filter((p) => p.id !== lastCoachId) : base;
@@ -361,7 +363,7 @@ function createCoopHost(ctx) {
         <div class="dm-camp active" style="--c:${GREEN}">
           <h3>🤝 Ensemble</h3>
           <p class="dm-left"><b id="coopFound">0</b> / ${COOP_TARGETS} trouvés</p>
-          <div class="dm-members">${players.map((p) => `<span class="dm-m ${p.id === coach.id ? 'coach' : ''}">${avatar(p)}<i>${p.id === coach.id ? '🤫 ' : ''}${F.esc(p.name)}</i></span>`).join('')}</div>
+          <div class="dm-members">${players.map((p) => `<span class="dm-m ${p.id === coach.id ? 'coach' : ''}">${avatar(p)}<i>${p.id === coach.id ? '💡 ' : ''}${F.esc(p.name)}</i></span>`).join('')}</div>
         </div>
         <div class="dm-mid"><p class="dm-clue" id="dmClue"></p><p class="dm-clock" id="dmClock"></p></div>
         <div class="dm-camp active" style="--c:#ffd23f">
@@ -383,7 +385,7 @@ function createCoopHost(ctx) {
     q('#coopSub').textContent = `−1 point par indice${coopBest ? ` · record : ${coopBest}` : ''}`;
     q('#dmClue').innerHTML = stage === 'guess' && clue
       ? `<span class="dm-clue-word" style="--c:${coach.color}">${F.esc(clue.w)}</span><span class="dm-clue-n">${clue.n}</span>`
-      : stage === 'clue' ? `<span class="dm-wait" style="--c:${coach.color}">🤫 ${F.esc(coach.name)} cherche un indice…</span>` : '';
+      : stage === 'clue' ? `<span class="dm-wait" style="--c:${coach.color}">💡 ${F.esc(coach.name)} cherche un indice…</span>` : '';
     ctx.el.querySelectorAll('.dm-card').forEach((el) => {
       const i = Number(el.dataset.i);
       el.dataset.s = shown[i] || '';
@@ -405,7 +407,7 @@ function createCoopHost(ctx) {
     lastShown = -1;
     picks.clear();
     deadline = Date.now() + COOP_CLUE_TIME * 1000;
-    note = `${coach.name} souffle : un mot-indice et un nombre. Chaque indice coûte 1 point.`;
+    note = `${coach.name} donne un mot-indice et un nombre. Chaque indice coûte 1 point.`;
     ctx.setActions([]);
     paint();
     ctx.sync();
@@ -481,7 +483,7 @@ function createCoopHost(ctx) {
       rows: players.map((p) => ({
         id: p.id,
         stars,
-        note: `${p.id === coach.id ? 'a soufflé les indices 🤫' : 'a deviné'} · ${score} point${plural(score)}`,
+        note: `${p.id === coach.id ? 'a donné les indices 💡' : 'a deviné'} · ${score} point${plural(score)}`,
       })),
     }));
   }
@@ -495,7 +497,7 @@ function createCoopHost(ctx) {
     if (s > 0) return;
     ctx.sfx.wrong();
     if (stage === 'guess') { endClue('⏱ Temps écoulé ! L\'indice s\'arrête là.'); return; }
-    // Le souffleur a trop réfléchi : cela coûte un point, comme un indice.
+    // Trop de réflexion pour trouver l'indice : cela coûte un point, comme un indice.
     points -= 1;
     if (broke()) return;
     ctx.toast('⏱ Trop long ! 1 point de perdu.');
@@ -504,7 +506,7 @@ function createCoopHost(ctx) {
 
   return {
     start() {
-      note = `${coach.name} souffle 🤫 et découvre la carte secrète sur son téléphone. ${guessNames} ${guessers.length > 1 ? 'devinent' : 'devine'} !`;
+      note = `${coach.name} donne les indices 💡 et découvre la carte secrète sur son téléphone. ${guessNames} ${guessers.length > 1 ? 'devinent' : 'devine'} !`;
       paint();
       ctx.sync();
       ctx.every(250, tick);
@@ -562,7 +564,7 @@ function createCoopHost(ctx) {
         myTurn: true,
         turnCamp: '',
         cards: words.map((w, i) => ({ w, s: shown[i] })),
-        key: mine || stage === 'end' ? types : null, // la carte secrète ne part que chez le souffleur
+        key: mine || stage === 'end' ? types : null, // la carte secrète ne part que chez celui qui donne les indices
         clue,
         left,
         made,
@@ -640,18 +642,19 @@ export function createPad(ctx) {
     if (st.stage === 'end') return st.won ? '🏆 Victoire de ton camp !' : '😵 Perdu… la revanche ?';
     if (st.stage === 'clue') {
       if (!st.myTurn) return `Le ${st.turnCamp} cherche un indice…`;
-      return st.coach ? 'À toi ! Écris UN mot-indice et choisis combien de mots il vise.' : `🤫 ${st.coachName} cherche un indice…`;
+      return st.coach ? 'À toi ! Écris UN mot-indice et choisis combien de mots il vise.' : `💡 ${st.coachName} cherche un indice…`;
     }
     if (!st.myTurn) return `Le ${st.turnCamp} devine avec ${clue}…`;
-    return st.coach ? `Ton équipe cherche avec ${clue}. Chut, pas un geste ! 🤐`
-      : `Indice ${clue} : touche un mot pour le proposer, puis encore pour valider. Reste ${st.left}.`;
+    if (st.coach) return `Ton équipe cherche avec ${clue}. Chut, pas un geste ! 🤐`;
+    return st.left > 0 ? `Indice ${clue} : touche un mot pour le proposer, puis encore pour valider. Reste ${st.left}.`
+      : `Indice ${clue} bouclé ! Tente un mot bonus… ou arrête-toi ✋.`;
   }
 
   function infoCoop(st, clue) {
-    if (st.stage === 'teams') return st.coach ? 'Tu souffles 🤫 ! Fais deviner les mots verts, et surtout pas les 💣.' : `${st.coachName} découvre la carte secrète… C'est toi qui devines !`;
+    if (st.stage === 'teams') return st.coach ? 'Tu donnes les indices 💡 ! Fais deviner les mots verts, et surtout pas les 💣.' : `${st.coachName} découvre la carte secrète… C'est toi qui devines !`;
     if (st.stage === 'pause') return 'Indice suivant…';
     if (st.stage === 'end') return st.won ? `🏆 Gagné : ${st.points} point${st.points > 1 ? 's' : ''} !` : '😵 Perdu… on retente ?';
-    if (st.stage === 'clue') return st.coach ? 'À toi ! Écris UN mot-indice et le nombre de mots visés. Chaque indice coûte 1 point.' : `🤫 ${st.coachName} cherche un indice…`;
+    if (st.stage === 'clue') return st.coach ? 'À toi ! Écris UN mot-indice et le nombre de mots visés. Chaque indice coûte 1 point.' : `💡 ${st.coachName} cherche un indice…`;
     if (st.coach) return `On cherche avec ${clue}. Chut, pas un geste ! 🤐`;
     return st.left > 0 ? `Indice ${clue} : touche un mot pour le proposer, puis encore pour valider. Reste ${st.left}.`
       : `Indice ${clue} bouclé ! Arrête-toi ✋… ou tente un mot de plus.`;
@@ -673,7 +676,7 @@ export function createPad(ctx) {
       deadline = ['clue', 'guess'].includes(st.stage) ? performance.now() + st.ms : 0;
       q('#dmpCamp').textContent = coop
         ? `🤝 ${st.found}/${st.total} trouvés · 🎯 ${st.points} point${st.points > 1 ? 's' : ''}`
-        : `${st.camp} · ${st.coach ? 'tu souffles les indices 🤫' : `${st.coachName} souffle les indices`}`;
+        : `${st.camp} · ${st.coach ? 'tu donnes les indices 💡' : `${st.coachName} donne les indices`}`;
       q('#dmpLegend').hidden = !coop || !st.coach || st.stage === 'end';
 
       if (!built) {

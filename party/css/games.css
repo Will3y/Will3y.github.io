@@ -397,7 +397,7 @@
   overflow-wrap: anywhere;
   touch-action: manipulation;
 }
-/* Le souffleur ne touche pas les cartes : elles restent basses pour laisser la place au formulaire d'indice.
+/* Celui qui donne les indices ne touche pas les cartes : elles restent basses pour laisser la place au formulaire.
    Celui qui devine n'a pas de formulaire : ses cartes sont plus hautes, donc plus faciles à toucher. */
 .dmpad[data-role='coach'] .dmp-card { min-height: 42px; }
 .dmpad[data-role='guess'] .dmp-card { min-height: 56px; }
@@ -413,7 +413,7 @@
 .dmp-card[data-s='n'] { background: transparent; border-style: dashed; color: rgba(255, 255, 255, 0.35); }
 .dmp-card[data-s='x'] { background: #0a0414; border-color: #ff4d6d; color: #ff4d6d; }
 .dmpad[data-role='coach']:not([data-stage='end']) .dmp-card:not([data-s='']) { opacity: 0.4; text-decoration: line-through; }
-/* la carte secrète du souffleur : ses mots en plein, ceux de l'adversaire en contour, le piège en noir */
+/* la carte secrète de celui qui donne les indices : ses mots en plein, ceux de l'adversaire en contour, le piège en noir */
 .dmp-card[data-k='c0'] { border-color: #ff4fa3; color: #ff9fd0; }
 .dmp-card[data-k='c1'] { border-color: #22d3ee; color: #9beefb; }
 .dmpad[data-side='0'] .dmp-card[data-k='c0'] { background: #ff4fa3; border-color: #fff; color: #1b0b33; }

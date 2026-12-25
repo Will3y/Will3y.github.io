@@ -184,7 +184,7 @@ body[data-state='mini'][data-mstage='play'] .vip-box { padding: 6px; border-widt
 body[data-state='mini'][data-mstage='play'] .vip-title { display: none; }
 body[data-state='mini'][data-mstage='play'] .vip-actions .btn { font-size: 0.85rem; padding: 0.5em 0.6em; box-shadow: none; }
 
-/* ---------- Case à cocher d'avant-partie (ex. « Je veux souffler les indices ») ---------- */
+/* ---------- Case à cocher d'avant-partie (ex. « Je veux donner les indices ») ---------- */
 .mi-opt { margin: 2px 0 12px; font-size: 0.95rem; line-height: 1.4; color: var(--muted); }
 .mi-opt[hidden] { display: none; }
 .mi-opt b { display: block; margin-bottom: 2px; font-size: 1.1rem; color: var(--yellow); }

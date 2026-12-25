@@ -860,7 +860,7 @@ function openMini(id) {
   setPhase('mini');
 }
 
-/** La case à cocher d'avant-partie d'un jeu (ex. « Je veux souffler »), si elle s'applique à ce nombre de joueurs. */
+/** La case à cocher d'avant-partie d'un jeu (ex. « Je veux donner les indices »), si elle s'applique à ce nombre de joueurs. */
 function optInOf(n) {
   const o = S.mini ? gameById(S.mini.id)?.meta.optIn : null;
   return o && n >= (o.min || 0) ? o : null;

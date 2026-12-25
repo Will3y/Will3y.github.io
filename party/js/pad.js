@@ -467,7 +467,7 @@ function renderMiniZone(mini, teams, me) {
         ${row?.note ? `<p>${F.esc(row.note)}</p>` : ''}
         <p class="mi-small">${F.esc(mini.results?.headline || '')}</p>`;
     }
-    // Case à cocher d'avant-partie (ex. « Je veux souffler les indices »), si le jeu en propose une.
+    // Case à cocher d'avant-partie (ex. « Je veux donner les indices »), si le jeu en propose une.
     const opt = mini.optOn ? meta.optIn : null;
     if (opt && mini.stage !== 'play') {
       html += `${mini.stage === 'results' ? '<p class="mi-small">Pour la prochaine partie :</p>' : ''}
