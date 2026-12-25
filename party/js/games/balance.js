@@ -19,8 +19,8 @@ export const meta = {
   ],
 };
 
-const COUNT = 12; // mots sur la grille (4 × 3)
-const QUOTAS = [3, 3, 2, 2, 1]; // mots à éliminer à chaque tour : à la fin, il n'en reste qu'un
+const COUNT = 16; // mots sur la grille (4 × 4)
+const QUOTAS = [4, 3, 3, 2, 2, 1]; // mots à éliminer à chaque dilemme : à la fin, il n'en reste qu'un
 const ANSWER_TIME = 45; // secondes pour répondre au dilemme
 const CUT_TIME = 120; // secondes pour éliminer
 
@@ -253,7 +253,7 @@ export function createPad(ctx) {
         <button type="button" class="blp-side" data-s="a"></button>
         <button type="button" class="blp-side" data-s="b"></button>
       </div>
-      <button class="btn ghost" id="blpSkip" type="button" hidden>🔀 Aucun des deux ne colle : changer (1 fois)</button>
+      <button class="btn ghost" id="blpSkip" type="button" hidden>🔀 Changer de dilemme (1 seule fois)</button>
       <div class="blp-grid" id="blpGrid"></div>
       <button class="btn pink" id="blpCut" type="button" hidden></button>
     </div>`;

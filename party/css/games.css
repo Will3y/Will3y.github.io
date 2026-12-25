@@ -509,7 +509,7 @@
 .bl-opt.on { background: var(--yellow); border-color: var(--yellow); color: #1b0b33; box-shadow: 6px 6px 0 var(--pink); transform: scale(1.08) rotate(-2deg); }
 .bl-opt.off { opacity: 0.32; }
 .bl-or { font-size: 0.6em; font-weight: 600; color: var(--muted); }
-.bl-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.bl-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .bl-card {
   position: relative;
   display: grid;
@@ -520,7 +520,7 @@
   background: rgba(255, 255, 255, 0.1);
   box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.25);
   font-family: var(--display);
-  font-size: clamp(1.1rem, 2.6vw, 2.5rem);
+  font-size: clamp(1rem, min(2.6vw, 4.2vh), 2.5rem);
   line-height: 1.05;
   text-transform: uppercase;
   text-align: center;
@@ -537,7 +537,7 @@
 .bl-who { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border-radius: var(--radius); border: 2px solid var(--line); background: rgba(0, 0, 0, 0.22); text-align: center; font-size: 1.1rem; }
 .bl-who .av.big { font-size: 2.6rem; }
 .bl-panel h3 { margin-top: 6px; font-size: 1.05rem; }
-.bl-hist { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; font-size: clamp(0.95rem, 1.3vw, 1.15rem); }
+.bl-hist { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; font-size: clamp(0.9rem, 1.25vw, 1.15rem); }
 .bl-hist li b { display: block; color: var(--yellow); }
 .bl-hist li span { font-size: 0.85em; color: var(--muted); }
 .bl-hist .empty { list-style: none; margin-left: -1.4em; color: var(--muted); font-style: italic; }
@@ -556,6 +556,8 @@
 .blp-side:last-child { background: var(--cyan); box-shadow: 0 8px 0 #0e93a8; }
 .blp-side:active { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
 .blp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* La balance ne touche pas les mots : ses cartes restent basses pour laisser la place aux deux boutons du dilemme. */
+.blpad[data-role='balance'] .blp-card { min-height: 44px; }
 .blp-card { min-height: 58px; padding: 2px; border-radius: 10px; border: 2px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.12); color: var(--ink); font: 700 clamp(0.66rem, 3.1vw, 0.86rem)/1.05 var(--body); overflow-wrap: anywhere; touch-action: manipulation; }
 .blp-card:disabled { color: var(--ink); opacity: 1; }
 .blpad[data-role='guess'][data-stage='cut'] .blp-card:not(:disabled) { border-color: #8bd450; background: rgba(255, 255, 255, 0.2); }
