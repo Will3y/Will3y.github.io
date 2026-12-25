@@ -144,6 +144,7 @@ function onConnect(conn) {
         }
         break;
       case 'act': if (c.teamId === vipId()) doAction(m.id); break;
+      case 'opt': setOpt(c.teamId, !!m.on); break;
       case 'leave': leaveClient(cid); break;
       default: break;
     }
@@ -382,7 +383,12 @@ function miniStateFor(teamId) {
   if (m.stage === 'play' && game && inGame) {
     try { g = game.stateFor(teamId); } catch (e) { console.error('[mini-jeu]', e); }
   }
-  return { id: m.id, run: m.run, stage: m.stage, count: m.count, inGame, g, results: m.stage === 'results' ? m.results : null };
+  return {
+    id: m.id, run: m.run, stage: m.stage, count: m.count, inGame, g,
+    results: m.stage === 'results' ? m.results : null,
+    optOn: m.stage !== 'play' && !!optInOf(participants().length),
+    opt: m.opt.includes(teamId),
+  };
 }
 
 function broadcast() {
@@ -850,8 +856,24 @@ function doAction(id) {
 function openMini(id) {
   const def = gameById(id);
   if (!def || !def.createHost || S.phase !== 'lobby') return;
-  S.mini = { id, stage: 'intro', count: null, results: null, run: 0 };
+  S.mini = { id, stage: 'intro', count: null, results: null, run: 0, opt: [] };
   setPhase('mini');
+}
+
+/** La case à cocher d'avant-partie d'un jeu (ex. « Je veux souffler »), si elle s'applique à ce nombre de joueurs. */
+function optInOf(n) {
+  const o = S.mini ? gameById(S.mini.id)?.meta.optIn : null;
+  return o && n >= (o.min || 0) ? o : null;
+}
+
+function setOpt(teamId, on) {
+  if (S.phase !== 'mini' || !S.mini || S.mini.stage === 'play' || !S.teams[teamId]) return;
+  if (!optInOf(participants().length)) return;
+  const has = S.mini.opt.includes(teamId);
+  if (on === has) return;
+  S.mini.opt = on ? [...S.mini.opt, teamId] : S.mini.opt.filter((id) => id !== teamId);
+  if (S.mini.stage === 'intro') renderMini();
+  broadcast();
 }
 
 function stopGame() {
@@ -918,6 +940,7 @@ function makeCtx(token, list) {
   return {
     el: $('#miniStage'),
     players: list,
+    volunteers: new Set(optInOf(list.length) ? S.mini.opt.filter((id) => list.some((p) => p.id === id)) : []),
     alive,
     send(id, m) { for (const c of clients.values()) if (c.teamId === id && c.conn && c.conn.open) c.conn.send({ t: 'g', ...m }); },
     sendAll(m) { for (const c of clients.values()) if (miniPlayers.has(c.teamId) && c.conn && c.conn.open) c.conn.send({ t: 'g', ...m }); },
@@ -1010,8 +1033,15 @@ function renderMini() {
     $('#miTag').textContent = v.tagline;
     $('#miRules').innerHTML = v.rules.map((r) => `<li>${F.esc(r)}</li>`).join('');
     $('#miCount').textContent = list.length;
-    $('#miChips').innerHTML = list.map((t) => `<span class="pchip" style="--c:${t.color}"><span class="av" style="--c:${t.color}">${F.esc(t.emoji)}</span><b>${F.esc(t.name)}</b></span>`).join('')
-      || '<span class="empty">Personne n\'est connecté pour l\'instant…</span>';
+    const opt = optInOf(list.length);
+    $('#miOpt').hidden = !opt;
+    if (opt) $('#miOpt').innerHTML = `<b>${F.esc(opt.title)}</b>${F.esc(opt.hint)}`;
+    $('#miChips').innerHTML = list.map((t) => {
+      const inner = `<span class="av" style="--c:${t.color}">${F.esc(t.emoji)}</span><b>${F.esc(t.name)}</b>`;
+      if (!opt) return `<span class="pchip" style="--c:${t.color}">${inner}</span>`;
+      const on = m.opt.includes(t.id);
+      return `<button type="button" class="pchip opt ${on ? 'on' : ''}" data-opt="${t.id}" style="--c:${t.color}" role="checkbox" aria-checked="${on}"><span class="box">${on ? '✓' : ''}</span>${inner}</button>`;
+    }).join('') || '<span class="empty">Personne n\'est connecté pour l\'instant…</span>';
     const missing = meta.min - list.length;
     $('#miHint').textContent = missing > 0
       ? `Il manque ${missing} joueur${missing > 1 ? 's' : ''} : scannez le QR code du menu (code ${S.code}).`
@@ -1527,6 +1557,10 @@ function bind() {
     audioCtx();
     if (b.dataset.do === 'mini-stop' && !confirm('Arrêter ce jeu et revenir au menu ?')) return;
     doAction(b.dataset.do);
+  });
+  $('#miChips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-opt]');
+    if (b) setOpt(b.dataset.opt, !S.mini?.opt.includes(b.dataset.opt));
   });
   $('#miniQuit').addEventListener('click', () => {
     if (S.mini?.stage !== 'play' || confirm('Arrêter ce jeu et revenir au menu ?')) closeMini();

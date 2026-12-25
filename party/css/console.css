@@ -173,3 +173,16 @@ body[data-state='mini'][data-mstage='play'] .link-btn { display: none; }
 body[data-state='mini'][data-mstage='play'] .vip-box { padding: 6px; border-width: 1px; }
 body[data-state='mini'][data-mstage='play'] .vip-title { display: none; }
 body[data-state='mini'][data-mstage='play'] .vip-actions .btn { font-size: 0.85rem; padding: 0.5em 0.6em; box-shadow: none; }
+
+/* ---------- Case à cocher d'avant-partie (ex. « Je veux souffler les indices ») ---------- */
+.mi-opt { margin: 2px 0 12px; font-size: 0.95rem; line-height: 1.4; color: var(--muted); }
+.mi-opt[hidden] { display: none; }
+.mi-opt b { display: block; margin-bottom: 2px; font-size: 1.1rem; color: var(--yellow); }
+button.pchip.opt { appearance: none; cursor: pointer; font: inherit; color: inherit; padding-left: 8px; }
+.pchip.opt .box { display: grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 6px; border: 2px solid rgba(255, 255, 255, 0.6); font-weight: 700; line-height: 1; }
+.pchip.opt:hover { border-color: var(--yellow); }
+.pchip.opt.on { border-color: var(--yellow); background: rgba(255, 210, 63, 0.2); }
+.pchip.opt.on .box { background: var(--yellow); border-color: var(--yellow); color: #1b0b33; }
+.opt-in { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 0.8em 1.1em; border-radius: 16px; border: 2px solid var(--line); background: rgba(255, 255, 255, 0.08); font-weight: 600; font-size: 1.05rem; text-align: left; cursor: pointer; }
+.opt-in input { flex: 0 0 auto; width: 26px; height: 26px; accent-color: var(--yellow); }
+.opt-in.on { border-color: var(--yellow); background: rgba(255, 210, 63, 0.16); }

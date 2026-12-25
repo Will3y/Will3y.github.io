@@ -24,6 +24,8 @@ La télé affiche les jeux, les téléphones servent de manettes. Rien à instal
 
 Les étoiles s'additionnent toute la soirée (bouton « Nouvelle soirée » pour repartir de zéro).
 
+**Choisir les souffleurs d'À demi-mot** : à 4 joueurs et plus, l'écran des règles propose une case « 🤫 Je veux souffler les indices » sur chaque téléphone (on peut aussi cliquer sur un nom sur la télé). Les volontaires sont placés dans des camps opposés ; sans volontaire, c'est le tirage au sort. La case réapparaît à l'écran des résultats pour la partie suivante.
+
 ## Déroulé
 
 1. Sur le PC, ouvre la page (Chrome ou Edge), branche la télé et clique une fois sur la page pour activer le son. `F` = plein écran.

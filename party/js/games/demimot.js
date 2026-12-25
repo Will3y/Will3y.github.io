@@ -39,6 +39,13 @@ export const meta = {
     'Son équipe touche les mots sur ses téléphones. Un mot neutre ou adverse, et le tour passe.',
     'Le premier camp qui trouve tous ses mots gagne 2 ⭐ par joueur. Mais touchez le mot piégé 💣 et c\'est perdu !',
   ],
+  /** Case à cocher proposée avant la partie à deux camps : qui veut souffler les indices ? */
+  optIn: {
+    min: CLASSIC_MIN,
+    label: '🤫 Je veux souffler les indices',
+    title: '🤫 Qui souffle les indices ?',
+    hint: 'Cochez la case sur votre téléphone, ou cliquez sur un nom ici. Il y a un souffleur par camp : sans volontaire, c\'est le tirage au sort.',
+  },
   /** Les règles affichées dépendent du nombre de joueurs connectés. */
   variant(n) {
     return n < CLASSIC_MIN
@@ -69,11 +76,16 @@ export function createHost(ctx) {
 function createCampsHost(ctx) {
   const players = F.shuffle(ctx.players);
   const byId = new Map(players.map((p) => [p.id, p]));
+  // Les volontaires (case « Je veux souffler ») passent en tête : les deux premiers sont séparés et soufflent.
+  // S'il en manque, on tire au sort dans le camp. S'ils sont plus de deux, le hasard en retient deux.
+  const isVol = (p) => !!ctx.volunteers?.has(p.id);
+  const vol = players.filter(isVol);
   const camps = [[], []];
-  players.forEach((p, i) => camps[i % 2].push(p));
+  [...vol, ...players.filter((p) => !isVol(p))].forEach((p, i) => camps[i % 2].push(p));
+  const coach = [vol[0] || F.pick(camps[0]), vol[1] || F.pick(camps[1])]; // les souffleurs
+  if (Math.random() < 0.5) { camps.reverse(); coach.reverse(); } // pour que le premier volontaire ne soit pas toujours dans le même camp
   const side = new Map();
   camps.forEach((c, s) => c.forEach((p) => side.set(p.id, s)));
-  const coach = [F.pick(camps[0]), F.pick(camps[1])]; // les souffleurs
   const first = Math.random() < 0.5 ? 0 : 1;
   const words = F.shuffle([...new Set(GRID_WORDS)]).slice(0, SIZE);
   // La carte secrète : 7 mots pour le camp qui commence, 6 pour l'autre, 6 neutres ('n') et 1 piégé ('x').

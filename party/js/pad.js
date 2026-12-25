@@ -467,6 +467,12 @@ function renderMiniZone(mini, teams, me) {
         ${row?.note ? `<p>${F.esc(row.note)}</p>` : ''}
         <p class="mi-small">${F.esc(mini.results?.headline || '')}</p>`;
     }
+    // Case à cocher d'avant-partie (ex. « Je veux souffler les indices »), si le jeu en propose une.
+    const opt = mini.optOn ? meta.optIn : null;
+    if (opt && mini.stage !== 'play') {
+      html += `${mini.stage === 'results' ? '<p class="mi-small">Pour la prochaine partie :</p>' : ''}
+        <label class="opt-in ${mini.opt ? 'on' : ''}"><input type="checkbox" id="optIn" ${mini.opt ? 'checked' : ''}><span>${F.esc(opt.label)}</span></label>`;
+    }
     const info = $('#miniInfo');
     if (info.dataset.k !== html) { info.dataset.k = html; info.innerHTML = html; }
   }
@@ -536,6 +542,11 @@ function bindBuzzer() {
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
   $('#leaveBtn').addEventListener('click', () => {
     if (confirm('Quitter la partie pour changer de pseudo ?')) leave();
+  });
+  $('#miniInfo').addEventListener('change', (e) => {
+    if (e.target.id !== 'optIn' || !conn || !conn.open) return;
+    conn.send({ t: 'opt', on: e.target.checked });
+    navigator.vibrate?.(20);
   });
   $('#vipActions').addEventListener('click', (e) => {
     const b = e.target.closest('[data-do]');
