@@ -1,17 +1,19 @@
 // À demi-mot : on fait deviner plusieurs mots de la grille avec un seul mot-indice.
 //  - À 4 joueurs et plus : deux camps s'affrontent, avec un souffleur par camp.
-//  - À 2 ou 3 joueurs : mode duo, tout le monde joue ensemble et souffle à tour de rôle.
+//  - À 2 ou 3 joueurs : mode coopératif, un seul souffleur fait deviner les autres avec le moins d'indices possible.
 import * as F from '../fun.js';
 import { avatar, clamp, normText } from './kit.js';
 import { GRID_WORDS } from './words.js';
 
-const SIZE = 20; // 5 colonnes × 4 lignes
+const SIZE = 25; // 5 colonnes × 5 lignes
 const CLUE_TIME = 90; // secondes pour trouver un indice
 const GUESS_TIME = 100; // secondes pour deviner
 const MAX_N = 4; // nombre maximal de mots visés par un indice
-const CLASSIC_MIN = 4; // en dessous, on passe en mode duo
-const DUO_TURNS = 9; // nombre d'indices autorisés en mode duo
-const DUO_TRAPS = 2; // mots piégés sur la carte de chaque joueur
+const CLASSIC_MIN = 4; // en dessous, on passe en mode coopératif
+const COOP_TARGETS = 9; // mots à faire deviner en mode coopératif
+const COOP_TRAPS = 3; // mots piégés en mode coopératif
+const COOP_POINTS = 10; // points de départ : chaque indice en coûte 1
+const COOP_CLUE_TIME = 120; // on laisse plus de temps au souffleur : il cherche l'indice qui vise le plus de mots
 const GREEN = '#3ddc97';
 
 const CAMPS = [
@@ -19,12 +21,20 @@ const CAMPS = [
   { name: 'Camp Cyan', hex: '#22d3ee' },
 ];
 
-const DUO_RULES = [
-  'Mode duo : vous jouez ENSEMBLE. Chacun voit sur son téléphone les mots qu\'il doit faire deviner aux autres… et les pièges 💣 à leur faire éviter.',
-  'À tour de rôle, un joueur donne UN mot-indice et un nombre. Les autres touchent les mots sur leur téléphone.',
-  'Un mot neutre, et le tour s\'arrête. Un mot piégé 💣, et c\'est perdu pour tout le monde !',
-  `Trouvez les 12 mots en ${DUO_TURNS} indices pour gagner 2 ⭐ chacun (3 ⭐ s'il vous reste au moins 2 indices).`,
+/** Étoiles du mode coopératif : 3 ⭐ en 4 indices ou moins, 2 ⭐ en 5 ou 6, 1 ⭐ au-delà. */
+const coopStars = (points) => (points >= 6 ? 3 : points >= 4 ? 2 : points >= 1 ? 1 : 0);
+
+const coopRules = (n) => [
+  `Vous jouez ENSEMBLE : un joueur souffle 🤫, ${n > 2 ? 'les autres devinent' : 'l\'autre devine'}. Seul le souffleur voit sur son téléphone les ${COOP_TARGETS} mots à faire trouver… et les ${COOP_TRAPS} mots piégés 💣.`,
+  `Le souffleur donne UN mot-indice et un nombre : combien de mots il vise. ${n > 2 ? 'Les autres touchent' : 'L\'autre touche'} les mots sur son téléphone.`,
+  'Tant que c\'est juste, on peut continuer. Un mot neutre, et l\'indice s\'arrête. Un mot piégé 💣, et c\'est perdu !',
+  `Vous partez avec ${COOP_POINTS} points et chaque indice en coûte 1 (${COOP_POINTS - 1} indices au plus) : moins vous en donnez, plus votre score est élevé !`,
 ];
+
+// Pour alterner : sans volontaire, le souffleur de la partie précédente passe la main.
+let lastCoachId = null;
+// Meilleur score coopératif depuis l'ouverture de la page.
+let coopBest = 0;
 
 export const meta = {
   id: 'demimot',
@@ -39,9 +49,9 @@ export const meta = {
     'Son équipe touche les mots sur ses téléphones. Un mot neutre ou adverse, et le tour passe.',
     'Le premier camp qui trouve tous ses mots gagne 2 ⭐ par joueur. Mais touchez le mot piégé 💣 et c\'est perdu !',
   ],
-  /** Case à cocher proposée avant la partie à deux camps : qui veut souffler les indices ? */
+  /** Case à cocher proposée avant la partie : qui veut souffler les indices ? */
   optIn: {
-    min: CLASSIC_MIN,
+    min: 2,
     label: '🤫 Je veux souffler les indices',
     title: '🤫 Qui souffle les indices ?',
     hint: 'Cochez la case sur votre téléphone, ou cliquez sur un nom ici. Il y a un souffleur par camp : sans volontaire, c\'est le tirage au sort.',
@@ -49,7 +59,11 @@ export const meta = {
   /** Les règles affichées dépendent du nombre de joueurs connectés. */
   variant(n) {
     return n < CLASSIC_MIN
-      ? { tagline: 'Mode duo : à 2 ou 3, on joue ensemble contre le compte à rebours !', rules: DUO_RULES }
+      ? {
+        tagline: 'À 2 ou 3, on joue ensemble : trouvez tout avec le moins d\'indices possible !',
+        rules: coopRules(n),
+        optHint: 'Cochez la case sur votre téléphone, ou cliquez sur un nom ici. Il n\'y a qu\'un souffleur : sans volontaire, on change à chaque partie.',
+      }
       : null;
   },
 };
@@ -66,7 +80,7 @@ function clueError(w, words, isHidden) {
 const gridHtml = (words) => `<div class="dm-grid" id="dmGrid">${words.map((w, i) => `<div class="dm-card" data-i="${i}"><span class="dm-w">${F.esc(w)}</span><span class="dm-picks"></span></div>`).join('')}</div>`;
 
 export function createHost(ctx) {
-  return ctx.players.length < CLASSIC_MIN ? createDuoHost(ctx) : createCampsHost(ctx);
+  return ctx.players.length < CLASSIC_MIN ? createCoopHost(ctx) : createCampsHost(ctx);
 }
 
 /* ------------------------------------------------------------------ */
@@ -88,8 +102,8 @@ function createCampsHost(ctx) {
   camps.forEach((c, s) => c.forEach((p) => side.set(p.id, s)));
   const first = Math.random() < 0.5 ? 0 : 1;
   const words = F.shuffle([...new Set(GRID_WORDS)]).slice(0, SIZE);
-  // La carte secrète : 7 mots pour le camp qui commence, 6 pour l'autre, 6 neutres ('n') et 1 piégé ('x').
-  const types = F.shuffle([...Array(7).fill(`c${first}`), ...Array(6).fill(`c${1 - first}`), ...Array(6).fill('n'), 'x']);
+  // La carte secrète : 8 mots pour le camp qui commence, 7 pour l'autre, 9 neutres ('n') et 1 piégé ('x').
+  const types = F.shuffle([...Array(8).fill(`c${first}`), ...Array(7).fill(`c${1 - first}`), ...Array(9).fill('n'), 'x']);
   const shown = Array(SIZE).fill(false);
   const picks = new Map(); // joueur -> carte qu'il propose
   let stage = 'teams'; // teams → clue ⇄ guess (→ pause) … → end
@@ -294,7 +308,6 @@ function createCampsHost(ctx) {
         turnCamp: CAMPS[turn].name,
         cards: words.map((w, i) => ({ w, s: shown[i] || stage === 'end' ? types[i] : null })),
         key: mine ? types : null, // la carte secrète ne part que chez les souffleurs
-        blocked: [],
         clue,
         left,
         made,
@@ -308,32 +321,27 @@ function createCampsHost(ctx) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Mode duo (2 ou 3 joueurs) : tout le monde joue ensemble              */
+/* Mode coopératif (2 ou 3 joueurs) : un souffleur, les autres devinent */
 /* ------------------------------------------------------------------ */
 
-function createDuoHost(ctx) {
+function createCoopHost(ctx) {
   const players = F.shuffle(ctx.players);
-  const n = players.length;
-  const idx = new Map(players.map((p, i) => [p.id, i]));
-  const PER = Math.floor(12 / n); // mots à faire deviner par joueur : 6 à deux, 4 à trois
-  const TOTAL = PER * n;
+  const byId = new Map(players.map((p) => [p.id, p]));
+  // Le souffleur : un volontaire (case « Je veux souffler ») s'il y en a, sinon on alterne d'une partie à l'autre.
+  const vol = players.filter((p) => ctx.volunteers?.has(p.id));
+  const base = vol.length ? vol : players;
+  const pool = base.length > 1 ? base.filter((p) => p.id !== lastCoachId) : base;
+  const coach = F.pick(pool.length ? pool : base);
+  lastCoachId = coach.id;
+  const guessers = players.filter((p) => p.id !== coach.id);
   const words = F.shuffle([...new Set(GRID_WORDS)]).slice(0, SIZE);
-  // Chaque carte a un seul rôle : mot que le joueur p doit faire deviner ('t'),
-  // piège quand c'est p qui souffle ('x', visible seulement sur la carte de p), ou neutre ('n').
-  const roles = F.shuffle([
-    ...players.flatMap((_, p) => [
-      ...Array.from({ length: PER }, () => ({ t: 't', p })),
-      ...Array.from({ length: DUO_TRAPS }, () => ({ t: 'x', p })),
-    ]),
-    ...Array.from({ length: SIZE - n * (PER + DUO_TRAPS) }, () => ({ t: 'n', p: -1 })),
-  ]);
+  // La carte secrète : les mots à faire deviner ('t'), les mots piégés ('x'), et les neutres ('n').
+  const types = F.shuffle([...Array(COOP_TARGETS).fill('t'), ...Array(COOP_TRAPS).fill('x'), ...Array(SIZE - COOP_TARGETS - COOP_TRAPS).fill('n')]);
   const shown = Array(SIZE).fill(null); // null | 'f' trouvé | 'n' neutre | 'x' piège touché
-  const misses = players.map(() => new Set()); // à trois : cartes déjà tentées à tort avec ce souffleur
-  const picks = new Map();
+  const picks = new Map(); // joueur -> carte qu'il propose
   let stage = 'teams'; // teams → clue ⇄ guess (→ pause) … → end
-  let sp = 0; // le joueur qui souffle
   let turnNo = 0;
-  let turnsLeft = DUO_TURNS;
+  let points = COOP_POINTS;
   let clue = null;
   let left = 0;
   let made = 0;
@@ -342,23 +350,24 @@ function createDuoHost(ctx) {
   let note = '';
   let lastShown = -1;
 
-  const remainingOf = (p) => roles.filter((r, i) => r.t === 't' && r.p === p && !shown[i]).length;
-  const found = () => shown.filter((s) => s === 'f').length;
+  const found = () => shown.filter((x) => x === 'f').length;
+  const remaining = () => COOP_TARGETS - found();
   const plural = (k) => (k > 1 ? 's' : '');
+  const guessNames = guessers.map((p) => p.name).join(' et ');
 
   ctx.el.innerHTML = `
-    <div class="dm duo">
+    <div class="dm coop">
       <div class="dm-top">
         <div class="dm-camp active" style="--c:${GREEN}">
           <h3>🤝 Ensemble</h3>
-          <p class="dm-left"><b id="duoFound">0</b> / ${TOTAL} trouvés</p>
-          <div class="dm-members" id="duoMembers"></div>
+          <p class="dm-left"><b id="coopFound">0</b> / ${COOP_TARGETS} trouvés</p>
+          <div class="dm-members">${players.map((p) => `<span class="dm-m ${p.id === coach.id ? 'coach' : ''}">${avatar(p)}<i>${p.id === coach.id ? '🤫 ' : ''}${F.esc(p.name)}</i></span>`).join('')}</div>
         </div>
         <div class="dm-mid"><p class="dm-clue" id="dmClue"></p><p class="dm-clock" id="dmClock"></p></div>
         <div class="dm-camp active" style="--c:#ffd23f">
-          <h3>⏳ Indices restants</h3>
-          <p class="dm-left"><b id="duoTurns">${DUO_TURNS}</b></p>
-          <div class="duo-tokens" id="duoTokens"></div>
+          <h3>🎯 Score</h3>
+          <p class="dm-left"><b id="coopPoints">${COOP_POINTS}</b> <span id="coopUnit">points</span></p>
+          <div class="coop-sub" id="coopSub"></div>
         </div>
       </div>
       ${gridHtml(words)}
@@ -368,22 +377,19 @@ function createDuoHost(ctx) {
 
   function paint() {
     q('.dm').dataset.stage = stage;
-    q('#duoFound').textContent = found();
-    q('#duoTurns').textContent = turnsLeft;
-    q('#duoTokens').textContent = '⏳'.repeat(turnsLeft) + '·'.repeat(DUO_TURNS - turnsLeft);
-    const live = ['clue', 'guess'].includes(stage);
-    q('#duoMembers').innerHTML = players.map((p, i) => `<span class="dm-m ${live && i === sp ? 'coach' : ''}">${avatar(p)}<i>${live && i === sp ? '🤫 ' : ''}${F.esc(p.name)} · ${remainingOf(i)}</i></span>`).join('');
-    const who = players[sp];
+    q('#coopFound').textContent = found();
+    q('#coopPoints').textContent = points;
+    q('#coopUnit').textContent = `point${plural(points)}`;
+    q('#coopSub').textContent = `−1 point par indice${coopBest ? ` · record : ${coopBest}` : ''}`;
     q('#dmClue').innerHTML = stage === 'guess' && clue
-      ? `<span class="dm-clue-word" style="--c:${who.color}">${F.esc(clue.w)}</span><span class="dm-clue-n">${clue.n}</span>`
-      : stage === 'clue' ? `<span class="dm-wait" style="--c:${who.color}">🤫 ${F.esc(who.name)} cherche un indice…</span>` : '';
+      ? `<span class="dm-clue-word" style="--c:${coach.color}">${F.esc(clue.w)}</span><span class="dm-clue-n">${clue.n}</span>`
+      : stage === 'clue' ? `<span class="dm-wait" style="--c:${coach.color}">🤫 ${F.esc(coach.name)} cherche un indice…</span>` : '';
     ctx.el.querySelectorAll('.dm-card').forEach((el) => {
       const i = Number(el.dataset.i);
       el.dataset.s = shown[i] || '';
-      el.dataset.k = stage === 'end' && !shown[i] && roles[i].t !== 'n' ? roles[i].t : ''; // fin : on dévoile ce qui restait
+      el.dataset.k = stage === 'end' && !shown[i] ? types[i] : ''; // fin de partie : on dévoile la carte secrète
       el.classList.toggle('just', i === lastShown);
-      el.classList.toggle('missed', live && misses[sp].has(i));
-      const by = [...picks].filter(([, ci]) => ci === i).map(([pid]) => players[idx.get(pid)]);
+      const by = [...picks].filter(([, ci]) => ci === i).map(([pid]) => byId.get(pid));
       el.classList.toggle('picked', by.length > 0);
       el.querySelector('.dm-picks').innerHTML = by.map((p) => avatar(p, 'small')).join('');
     });
@@ -391,9 +397,6 @@ function createDuoHost(ctx) {
   }
 
   function startClue() {
-    if (found() >= TOTAL) { end('win'); return; }
-    if (turnsLeft <= 0) { end('out'); return; }
-    for (let k = 0; k < n && remainingOf(sp) === 0; k++) sp = (sp + 1) % n; // on saute ceux qui ont tout fait deviner
     stage = 'clue';
     turnNo += 1;
     clue = null;
@@ -401,57 +404,57 @@ function createDuoHost(ctx) {
     made = 0;
     lastShown = -1;
     picks.clear();
-    deadline = Date.now() + CLUE_TIME * 1000;
-    note = `${players[sp].name} souffle : un mot-indice et un nombre.`;
-    ctx.setActions([{ id: 'next', label: '⏭ Passer le tour' }]);
+    deadline = Date.now() + COOP_CLUE_TIME * 1000;
+    note = `${coach.name} souffle : un mot-indice et un nombre. Chaque indice coûte 1 point.`;
+    ctx.setActions([]);
     paint();
     ctx.sync();
   }
 
-  /** Au joueur suivant de souffler. `burn` : le tour est perdu sans qu'un indice ait été donné. */
-  function pass(text, burn = false) {
+  /** Il faut 1 point pour payer le prochain indice, et il doit en rester au moins 1 à la fin : sinon, c'est perdu. */
+  function broke() {
+    if (points > 1) return false;
+    points = 0;
+    end('out');
+    return true;
+  }
+
+  /** L'indice en cours est terminé : on passe au suivant, s'il reste de quoi le payer. */
+  function endClue(text) {
     if (stage === 'end' || stage === 'pause') return;
-    if (burn) turnsLeft = Math.max(0, turnsLeft - 1);
-    stage = 'pause';
     picks.clear();
-    sp = (sp + 1) % n;
+    if (broke()) return;
+    stage = 'pause';
     note = text;
+    ctx.setActions([]);
     paint();
     ctx.sync();
-    ctx.after(2800, () => { if (stage === 'pause') startClue(); });
+    ctx.after(2600, () => { if (stage === 'pause') startClue(); });
   }
 
   function reveal(i) {
-    const r = roles[i];
+    const t = types[i];
     const w = words[i].toUpperCase();
     made += 1;
     picks.clear();
     lastShown = i;
-    if (r.t === 't' && r.p === sp) {
+    if (t === 't') {
       shown[i] = 'f';
       left -= 1;
       ctx.sfx.correct();
-      if (found() >= TOTAL) end('win');
-      else if (left <= 0) pass(`✅ ${w} ! Indice bouclé, on change de souffleur.`);
-      else {
-        note = `✅ ${w} ! Encore ${left} mot${plural(left)} à trouver avec cet indice.`;
-        paint();
-        ctx.sync();
-      }
-    } else if (r.t === 'x' && r.p === sp) {
+      if (remaining() === 0) { end('win'); return; }
+      note = left > 0 ? `✅ ${w} ! Encore ${left} mot${plural(left)} visé${plural(left)} par cet indice.`
+        : `✅ ${w} ! Indice bouclé : arrêtez-vous ✋… ou tentez un mot de plus.`;
+      paint();
+      ctx.sync();
+    } else if (t === 'x') {
       shown[i] = 'x';
       ctx.sfx.sadTrombone();
       end('trap', w);
-    } else if (r.t === 'n') {
+    } else {
       shown[i] = 'n';
       ctx.sfx.pop();
-      pass(`😶 ${w} est un mot neutre : le tour s'arrête.`);
-    } else {
-      // À trois : la carte est liée à un autre joueur. Elle reste en jeu, mais ce n'était pas le mot visé.
-      misses[sp].add(i);
-      lastShown = -1;
-      ctx.sfx.wrong();
-      pass(`🙅 ${w} n'était pas visé par ${players[sp].name}. Le mot reste en jeu.`);
+      endClue(`😶 ${w} est un mot neutre : l'indice s'arrête là.`);
     }
   }
 
@@ -459,21 +462,26 @@ function createDuoHost(ctx) {
     stage = 'end';
     outcome = kind === 'win' ? 'win' : 'lose';
     picks.clear();
-    const stars = kind === 'win' ? (turnsLeft >= 2 ? 3 : 2) : 0;
-    const missing = TOTAL - found();
-    note = kind === 'win' ? `🏆 Bravo ! Les ${TOTAL} mots sont trouvés${turnsLeft ? `, avec ${turnsLeft} indice${plural(turnsLeft)} d'avance` : ' au tout dernier indice'} !`
+    const used = COOP_POINTS - points;
+    if (kind !== 'win') points = 0; // perdu : le score retombe à zéro
+    const score = points;
+    const stars = coopStars(score);
+    const record = score > coopBest;
+    if (record) coopBest = score;
+    const missing = remaining();
+    note = kind === 'win' ? `🏆 Tout est trouvé en ${used} indice${plural(used)} : ${score} point${plural(score)} !${record ? ' 🏅 Nouveau record !' : ''}`
       : kind === 'trap' ? `💣 ${w} était un mot piégé… C'est perdu !`
-        : `⏳ Plus d'indices ! Il manquait ${missing} mot${plural(missing)}.`;
+        : `😵 Plus assez de points pour un nouvel indice ! Il manquait ${missing} mot${plural(missing)}.`;
     ctx.setActions([]);
     if (kind === 'win') ctx.confetti({ count: 200 });
     paint();
     ctx.sync();
     ctx.after(7000, () => ctx.finish({
       headline: kind === 'win' ? `Mission réussie à demi-mot ! ${note}` : `Raté pour cette fois… ${note}`,
-      rows: players.map((p, i) => ({
+      rows: players.map((p) => ({
         id: p.id,
         stars,
-        note: `a fait deviner ${PER - remainingOf(i)} mot${plural(PER - remainingOf(i))} sur ${PER}`,
+        note: `${p.id === coach.id ? 'a soufflé les indices 🤫' : 'a deviné'} · ${score} point${plural(score)}`,
       })),
     }));
   }
@@ -486,48 +494,48 @@ function createDuoHost(ctx) {
     el.classList.toggle('hurry', s <= 10);
     if (s > 0) return;
     ctx.sfx.wrong();
-    if (stage === 'clue') pass('⏱ Temps écoulé : un indice de perdu.', true);
-    else pass('⏱ Temps écoulé ! On change de souffleur.');
+    if (stage === 'guess') { endClue('⏱ Temps écoulé ! L\'indice s\'arrête là.'); return; }
+    // Le souffleur a trop réfléchi : cela coûte un point, comme un indice.
+    points -= 1;
+    if (broke()) return;
+    ctx.toast('⏱ Trop long ! 1 point de perdu.');
+    startClue();
   }
 
   return {
     start() {
-      note = 'Mode duo : vous jouez ensemble ! Regardez votre téléphone : vos mots à faire deviner et vos pièges 💣 y sont affichés.';
+      note = `${coach.name} souffle 🤫 et découvre la carte secrète sur son téléphone. ${guessNames} ${guessers.length > 1 ? 'devinent' : 'devine'} !`;
       paint();
       ctx.sync();
       ctx.every(250, tick);
-      ctx.after(7000, () => { if (stage === 'teams') startClue(); });
+      ctx.after(6000, () => { if (stage === 'teams') startClue(); });
     },
-    action(id) {
-      if (id !== 'next') return;
-      if (stage === 'clue') pass('⏭ Tour passé : un indice de perdu.', true);
-      else if (stage === 'guess') pass('⏭ Tour passé.');
-    },
+    action(id) { if (id === 'next' && stage === 'guess') endClue('⏭ Indice terminé.'); },
     onMsg(id, m) {
-      if (!idx.has(id)) return;
-      const me = idx.get(id);
+      if (!byId.has(id)) return;
+      const mine = id === coach.id;
       if (m.k === 'clue') {
-        if (stage !== 'clue' || me !== sp) return;
+        if (stage !== 'clue' || !mine) return;
         const w = String(m.w || '').trim().slice(0, 24);
-        const k = clamp(Math.round(Number(m.n) || 1), 1, Math.min(MAX_N, remainingOf(sp)));
+        const k = clamp(Math.round(Number(m.n) || 1), 1, Math.min(MAX_N, remaining()));
         const err = clueError(w, words, (i) => !shown[i]);
         if (err) { ctx.send(id, { k: 'cr', err }); return; }
         clue = { w: w.toUpperCase(), n: k };
-        turnsLeft -= 1; // chaque indice donné en consomme un
+        points -= 1; // chaque indice coûte un point
         stage = 'guess';
         left = k;
         made = 0;
         deadline = Date.now() + GUESS_TIME * 1000;
         note = `${k} mot${plural(k)} à trouver : touchez une carte pour la proposer, puis encore une fois pour valider.`;
+        ctx.setActions([{ id: 'next', label: '⏭ Finir cet indice' }]);
         ctx.sfx.buzz();
         ctx.speak(`Indice : ${w}, ${k}`);
         paint();
         ctx.sync();
       } else if (m.k === 'pick') {
-        if (stage !== 'guess' || me === sp) return;
+        if (stage !== 'guess' || mine) return;
         const i = Math.floor(Number(m.i));
         if (!(i >= 0 && i < SIZE) || shown[i]) return;
-        if (roles[i].p === me || misses[sp].has(i)) return; // ses propres cartes, ou un mot déjà tenté à tort
         if (picks.get(id) === i) reveal(i);
         else {
           picks.set(id, i);
@@ -536,39 +544,35 @@ function createDuoHost(ctx) {
           ctx.sync();
         }
       } else if (m.k === 'stop') {
-        if (stage !== 'guess' || me === sp || made < 1) return;
-        pass('✋ On s\'arrête là pour cet indice.');
+        if (stage !== 'guess' || mine || made < 1) return;
+        endClue('✋ On s\'arrête là pour cet indice.');
       }
     },
     stateFor(id) {
-      const me = idx.get(id);
-      const over = stage === 'end';
+      const mine = id === coach.id;
       return {
-        mode: 'duo',
+        mode: 'coop',
         stage,
         turnNo,
         side: 0,
         camp: '🤝 Ensemble',
         hex: GREEN,
-        coach: me === sp,
-        coachName: players[sp].name,
+        coach: mine,
+        coachName: coach.name,
         myTurn: true,
         turnCamp: '',
         cards: words.map((w, i) => ({ w, s: shown[i] })),
-        // Chacun ne reçoit que sa propre carte secrète (tout est dévoilé à la fin).
-        key: roles.map((r) => (r.t !== 'n' && (over || r.p === me) ? r.t : null)),
-        blocked: [...misses[sp]],
+        key: mine || stage === 'end' ? types : null, // la carte secrète ne part que chez le souffleur
         clue,
         left,
         made,
-        max: Math.min(MAX_N, remainingOf(me)),
-        picks: [...picks].map(([pid, i]) => ({ i, e: players[idx.get(pid)].emoji, me: pid === id })),
+        max: Math.min(MAX_N, remaining()),
+        picks: [...picks].map(([pid, i]) => ({ i, e: byId.get(pid).emoji, me: pid === id })),
         ms: Math.max(0, deadline - Date.now()),
         won: outcome === null ? null : outcome === 'win',
-        turnsLeft,
+        points,
         found: found(),
-        total: TOTAL,
-        mine: remainingOf(me),
+        total: COOP_TARGETS,
       };
     },
   };
@@ -584,7 +588,7 @@ export function createPad(ctx) {
       <p class="dmp-camp"><span id="dmpCamp"></span><span id="dmpClock"></span></p>
       <p class="dmp-info" id="dmpInfo"></p>
       <div class="dmp-grid" id="dmpGrid"></div>
-      <p class="dmp-legend" id="dmpLegend" hidden>■ tes mots à faire deviner · 💣 tes pièges à faire éviter</p>
+      <p class="dmp-legend" id="dmpLegend" hidden><i class="dmp-dot"></i> à faire deviner · 💣 à faire éviter</p>
       <form class="dmp-form" id="dmpForm" autocomplete="off" hidden>
         <input id="dmpInput" maxlength="24" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ton indice (un seul mot)" aria-label="Ton indice">
         <div class="dmp-nums"><span>Mots visés :</span><span id="dmpNums"></span></div>
@@ -643,13 +647,14 @@ export function createPad(ctx) {
       : `Indice ${clue} : touche un mot pour le proposer, puis encore pour valider. Reste ${st.left}.`;
   }
 
-  function infoDuo(st, clue) {
-    if (st.stage === 'teams') return 'Vous jouez ensemble ! Tes mots colorés sont à faire deviner, tes 💣 sont à faire éviter.';
-    if (st.stage === 'pause') return 'On change de souffleur…';
-    if (st.stage === 'end') return st.won ? '🏆 Gagné, bravo l\'équipe !' : '😵 Perdu… on retente ?';
-    if (st.stage === 'clue') return st.coach ? 'À toi de souffler ! Écris UN mot-indice et choisis combien de tes mots il vise.' : `🤫 ${st.coachName} cherche un indice… Prépare le tien en attendant !`;
-    return st.coach ? `On cherche tes mots avec ${clue}. Chut, pas un geste ! 🤐`
-      : `Indice ${clue} : touche un mot pour le proposer, puis encore pour valider. Reste ${st.left}.`;
+  function infoCoop(st, clue) {
+    if (st.stage === 'teams') return st.coach ? 'Tu souffles 🤫 ! Fais deviner les mots verts, et surtout pas les 💣.' : `${st.coachName} découvre la carte secrète… C'est toi qui devines !`;
+    if (st.stage === 'pause') return 'Indice suivant…';
+    if (st.stage === 'end') return st.won ? `🏆 Gagné : ${st.points} point${st.points > 1 ? 's' : ''} !` : '😵 Perdu… on retente ?';
+    if (st.stage === 'clue') return st.coach ? 'À toi ! Écris UN mot-indice et le nombre de mots visés. Chaque indice coûte 1 point.' : `🤫 ${st.coachName} cherche un indice…`;
+    if (st.coach) return `On cherche avec ${clue}. Chut, pas un geste ! 🤐`;
+    return st.left > 0 ? `Indice ${clue} : touche un mot pour le proposer, puis encore pour valider. Reste ${st.left}.`
+      : `Indice ${clue} bouclé ! Arrête-toi ✋… ou tente un mot de plus.`;
   }
 
   return {
@@ -658,7 +663,7 @@ export function createPad(ctx) {
     },
     update(st) {
       g = st;
-      const duo = st.mode === 'duo';
+      const coop = st.mode === 'coop';
       const box = q('.dmpad');
       box.style.setProperty('--camp', st.hex);
       box.dataset.mode = st.mode;
@@ -666,10 +671,10 @@ export function createPad(ctx) {
       box.dataset.role = st.coach ? 'coach' : 'guess';
       box.dataset.stage = st.stage;
       deadline = ['clue', 'guess'].includes(st.stage) ? performance.now() + st.ms : 0;
-      q('#dmpCamp').textContent = duo
-        ? `🤝 Ensemble · ${st.found}/${st.total} · ⏳ ${st.turnsLeft} indice${st.turnsLeft > 1 ? 's' : ''}`
+      q('#dmpCamp').textContent = coop
+        ? `🤝 ${st.found}/${st.total} trouvés · 🎯 ${st.points} point${st.points > 1 ? 's' : ''}`
         : `${st.camp} · ${st.coach ? 'tu souffles les indices 🤫' : `${st.coachName} souffle les indices`}`;
-      q('#dmpLegend').hidden = !duo || st.stage === 'end';
+      q('#dmpLegend').hidden = !coop || !st.coach || st.stage === 'end';
 
       if (!built) {
         built = true;
@@ -681,17 +686,15 @@ export function createPad(ctx) {
         const c = st.cards[i];
         const ps = st.picks.filter((p) => p.i === i);
         const known = !c.s && st.key ? st.key[i] : null; // ce que ma carte secrète dit de ce mot
-        const blocked = !c.s && st.blocked.includes(i);
         b.dataset.s = c.s || '';
         b.dataset.k = known || '';
         b.classList.toggle('mine', ps.some((p) => p.me));
-        b.classList.toggle('blocked', blocked);
         b.querySelector('i').textContent = ps.filter((p) => !p.me).map((p) => p.e).join('');
-        b.disabled = !canPick || !!c.s || blocked || (duo && !!known);
+        b.disabled = !canPick || !!c.s;
       });
 
       const clue = st.clue ? `« ${st.clue.w} · ${st.clue.n} »` : '';
-      q('#dmpInfo').textContent = duo ? infoDuo(st, clue) : infoCamps(st, clue);
+      q('#dmpInfo').textContent = coop ? infoCoop(st, clue) : infoCamps(st, clue);
 
       const showForm = st.coach && st.myTurn && st.stage === 'clue';
       q('#dmpForm').hidden = !showForm;

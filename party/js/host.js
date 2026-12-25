@@ -1035,7 +1035,7 @@ function renderMini() {
     $('#miCount').textContent = list.length;
     const opt = optInOf(list.length);
     $('#miOpt').hidden = !opt;
-    if (opt) $('#miOpt').innerHTML = `<b>${F.esc(opt.title)}</b>${F.esc(opt.hint)}`;
+    if (opt) $('#miOpt').innerHTML = `<b>${F.esc(opt.title)}</b>${F.esc(v.optHint || opt.hint)}`;
     $('#miChips').innerHTML = list.map((t) => {
       const inner = `<span class="av" style="--c:${t.color}">${F.esc(t.emoji)}</span><b>${F.esc(t.name)}</b>`;
       if (!opt) return `<span class="pchip" style="--c:${t.color}">${inner}</span>`;

@@ -344,7 +344,7 @@
 .dm-wait { font-size: 0.48em; font-weight: 600; color: var(--c); }
 .dm-clock { margin: 0; min-height: 1.2em; font-family: var(--display); font-size: clamp(1rem, 1.8vw, 1.6rem); color: var(--muted); }
 .dm-clock.hurry { color: #ff4d6d; }
-.dm-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.dm-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .dm-card {
   position: relative;
   display: grid;
@@ -356,7 +356,7 @@
   background: rgba(255, 255, 255, 0.1);
   box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.25);
   font-family: var(--display);
-  font-size: clamp(1rem, 2.3vw, 2.2rem);
+  font-size: clamp(0.95rem, min(2.2vw, 3.6vh), 2.1rem);
   line-height: 1.05;
   text-transform: uppercase;
   text-align: center;
@@ -387,7 +387,7 @@
 .dmp-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .dmp-card {
   position: relative;
-  min-height: 54px;
+  min-height: 46px;
   padding: 2px;
   border-radius: 10px;
   border: 2px solid rgba(255, 255, 255, 0.3);
@@ -397,6 +397,11 @@
   overflow-wrap: anywhere;
   touch-action: manipulation;
 }
+/* Le souffleur ne touche pas les cartes : elles restent basses pour laisser la place au formulaire d'indice.
+   Celui qui devine n'a pas de formulaire : ses cartes sont plus hautes, donc plus faciles à toucher. */
+.dmpad[data-role='coach'] .dmp-card { min-height: 42px; }
+.dmpad[data-role='guess'] .dmp-card { min-height: 56px; }
+@media (max-height: 700px) { .dmpad[data-role='coach'] .dmp-card { min-height: 38px; } }
 .dmp-card:disabled { color: var(--ink); opacity: 1; }
 .dmp-card i { position: absolute; top: -7px; right: -3px; font-style: normal; font-size: 0.95rem; }
 .dmpad[data-pick='1'] .dmp-card:not(:disabled) { border-color: var(--camp); background: rgba(255, 255, 255, 0.2); }
@@ -425,17 +430,15 @@
 .dmp-num.on { background: var(--yellow); border-color: #fff; color: #1b0b33; }
 .dmp-err { min-height: 1.2em; color: #ffb3c1; font-weight: 600; }
 
-/* ---------- À demi-mot, mode duo (2 ou 3 joueurs) ---------- */
+/* ---------- À demi-mot, mode coopératif (2 ou 3 joueurs) ---------- */
 .dm-card[data-s='f'] { background: #3ddc97; border-color: #3ddc97; color: #1b0b33; }
 .dm-card[data-k='t'] { border-color: #3ddc97; color: #3ddc97; }
-.dm-card.missed { opacity: 0.45; }
-.dm-card.missed::after { content: '🚫'; position: absolute; right: 8px; bottom: 4px; font-size: 0.7em; }
-.duo-tokens { grid-area: members; font-size: clamp(1rem, 1.6vw, 1.5rem); letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; }
+.coop-sub { grid-area: members; font-size: clamp(0.85rem, 1.1vw, 1.05rem); font-weight: 600; color: var(--muted); }
 .dmp-card[data-s='f'] { background: #3ddc97; border-color: #3ddc97; color: #1b0b33; }
-.dmpad[data-mode='duo'] .dmp-card[data-k='t'] { background: var(--team); border-color: #fff; color: var(--team-text, #1b0b33); }
-.dmp-card.blocked { opacity: 0.35; }
+.dmpad[data-mode='coop'] .dmp-card[data-k='t'] { background: #3ddc97; border-color: #fff; color: #1b0b33; }
 .dmp-legend { font-size: 0.82rem; color: var(--muted); }
 .dmp-legend[hidden] { display: none; }
+.dmp-dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 3px; background: #3ddc97; vertical-align: -0.05em; }
 
 /* ---------- Petit bac express : télé ---------- */
 .bac { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; text-align: center; min-height: 0; }
