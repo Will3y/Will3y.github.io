@@ -102,3 +102,130 @@ export const DILEMMAS = [
   ['👶 Bébé', '🧓 Papy'], ['🚿 Douche', '🛁 Bain'], ['🎬 Cinéma', '🎭 Théâtre'], ['🏆 Gagnant', '🥄 Perdant'], ['💤 Ennuyeux', '🎢 Excitant'],
   ['🔢 Pair', '🎲 Impair'], ['⬅️ Gauche', '➡️ Droite'], ['🟥 Rouge', '🟦 Bleu'], ['🧃 Ça se boit', '🪑 On s\'assoit dessus'], ['🐾 À poils', '🪶 À plumes'],
 ];
+
+/* ------------------------------------------------------------------ */
+/* « Sur quel ton ? »                                                   */
+/* ------------------------------------------------------------------ */
+
+/** Ce qu'il faut jouer : un mot à dire ('say'), un geste à faire ('do') ou un son à produire ('snd'). */
+export const TONE_LINES = [
+  { k: 'say', t: 'Bonjour' }, { k: 'say', t: 'Merci' }, { k: 'say', t: 'Pardon' }, { k: 'say', t: 'Ah bon ?' },
+  { k: 'say', t: 'C\'est pas grave' }, { k: 'say', t: 'J\'arrive' }, { k: 'say', t: 'Tu es sûr ?' }, { k: 'say', t: 'Encore !' },
+  { k: 'say', t: 'Non' }, { k: 'say', t: 'Oui' }, { k: 'say', t: 'Félicitations' }, { k: 'say', t: 'Bonne nuit' },
+  { k: 'say', t: 'Qui a fait ça ?' }, { k: 'say', t: 'Il est quelle heure ?' }, { k: 'say', t: 'Passe-moi le sel' }, { k: 'say', t: 'C\'est toi ?' },
+  { k: 'say', t: 'J\'ai compris' }, { k: 'say', t: 'On y va ?' }, { k: 'say', t: 'Regarde ça' }, { k: 'say', t: 'Bon appétit' },
+  { k: 'say', t: 'Allô ?' }, { k: 'say', t: 'À table !' }, { k: 'say', t: 'Ça va ?' }, { k: 'say', t: 'Super' },
+  { k: 'say', t: 'Je t\'écoute' }, { k: 'say', t: 'Au revoir' }, { k: 'say', t: 'Tiens, tiens…' }, { k: 'say', t: 'Un, deux, trois' },
+  { k: 'say', t: 'Abracadabra' }, { k: 'say', t: 'Il pleut' }, { k: 'say', t: 'C\'est lundi' }, { k: 'say', t: 'Asseyez-vous' },
+  { k: 'do', t: 'Un signe de la main' }, { k: 'do', t: 'Un pouce levé' }, { k: 'do', t: 'Un haussement d\'épaules' }, { k: 'do', t: 'Des applaudissements' },
+  { k: 'do', t: 'Un coup d\'œil à ta montre' }, { k: 'do', t: 'Un hochement de tête' }, { k: 'do', t: 'Un « non » de la tête' }, { k: 'do', t: 'Trois pas en avant' },
+  { k: 'do', t: 'Les bras croisés' }, { k: 'do', t: 'Une gorgée d\'un verre imaginaire' }, { k: 'do', t: 'Une porte imaginaire à ouvrir' }, { k: 'do', t: 'Un doigt pointé vers quelque chose' },
+  { k: 'do', t: 'Une révérence' }, { k: 'do', t: 'Une poignée de main dans le vide' }, { k: 'do', t: 'Un coup de téléphone muet' }, { k: 'do', t: 'Se lever, puis se rasseoir' },
+  { k: 'snd', t: 'Un soupir' }, { k: 'snd', t: 'Un rire' }, { k: 'snd', t: '« Hmm »' }, { k: 'snd', t: 'Une toux' },
+  { k: 'snd', t: 'Un sifflement' }, { k: 'snd', t: '« Oh ! »' }, { k: 'snd', t: '« Aïe ! »' }, { k: 'snd', t: 'Un bâillement' },
+  { k: 'snd', t: '« Pssst »' }, { k: 'snd', t: '« Chut ! »' }, { k: 'snd', t: 'Un air fredonné' }, { k: 'snd', t: '« Wouah »' },
+  { k: 'snd', t: 'Un claquement de doigts' }, { k: 'snd', t: 'Un grognement' }, { k: 'snd', t: '« Hé ! »' }, { k: 'snd', t: 'Un raclement de gorge' },
+];
+
+/**
+ * Les situations, à lire après « comme si… ». Elles sont rangées par famille (joie, colère, peur…) :
+ * une carte pioche six familles différentes, pour que les six situations ne se ressemblent pas trop.
+ */
+export const TONE_CONTEXTS = [
+  [ // la joie
+    'tu venais de gagner au loto',
+    'ton équipe venait de marquer à la dernière seconde',
+    'tu retrouvais un ami perdu de vue depuis dix ans',
+    'on t\'annonçait trois semaines de vacances en plus',
+    'tu ouvrais LE cadeau dont tu rêvais',
+    'tu venais d\'avoir ton permis au cinquième essai',
+  ],
+  [ // la colère
+    'on venait de rayer ta voiture',
+    'quelqu\'un te doublait dans la file d\'attente',
+    'tu répétais la même chose pour la dixième fois',
+    'ton voisin perçait un mur un dimanche à 7 h',
+    'ton téléphone venait de tomber dans les toilettes',
+    'on avait fini ton dessert sans te demander',
+  ],
+  [ // la peur
+    'tu entendais un bruit dans la cave en pleine nuit',
+    'une énorme araignée descendait vers toi',
+    'tu étais poursuivi par un zombie',
+    'tu étais coincé dans un ascenseur en panne',
+    'tu étais tout en haut du grand huit, juste avant la descente',
+    'tu croisais un ours en forêt',
+  ],
+  [ // le charme
+    'tu draguais au comptoir d\'un bar',
+    'tu étais à un premier rendez-vous amoureux',
+    'tu jouais la grande scène d\'un film romantique',
+    'tu faisais du charme pour obtenir un service',
+    'tu tournais une publicité pour un parfum',
+    'tu croisais ton amour de jeunesse',
+  ],
+  [ // la tristesse
+    'tu assistais à un enterrement',
+    'tu disais adieu sur un quai de gare',
+    'ton poisson rouge venait de mourir',
+    'tu regardais la fin d\'un film très triste',
+    'c\'était le dernier jour des vacances',
+    'ton équipe venait de perdre la finale',
+  ],
+  [ // la gêne
+    'tu venais d\'envoyer un message à la mauvaise personne',
+    'tu avais oublié le prénom de la personne en face',
+    'tu découvrais que ta braguette était ouverte depuis ce matin',
+    'ton ventre venait de gargouiller en pleine réunion',
+    'tu arrivais déguisé à une soirée qui n\'était pas costumée',
+    'on te surprenait à fouiller dans le frigo à 3 h du matin',
+  ],
+  [ // mal en point
+    'tu avais fait la fête toute la nuit',
+    'tu te réveillais d\'une sieste de trois heures',
+    'tu franchissais la ligne d\'arrivée d\'un marathon',
+    'tu avais une rage de dents',
+    'tu avais un énorme rhume',
+    'tu venais de marcher pieds nus sur une petite brique en plastique',
+  ],
+  [ // l'autorité
+    'tu étais un sergent face à ses recrues',
+    'tu présentais le journal télévisé',
+    'tu étais un juge rendant son verdict',
+    'tu étais un professeur très sévère',
+    'tu passais un entretien d\'embauche',
+    'tu étais un roi devant sa cour',
+  ],
+  [ // la discrétion
+    'tu ne voulais surtout pas réveiller le bébé',
+    'tu étais un agent secret en mission',
+    'tu trichais pendant un examen',
+    'tu préparais un anniversaire surprise',
+    'tu étais caché pendant une partie de cache-cache',
+    'tu étais dans une bibliothèque',
+  ],
+  [ // les personnages
+    'tu étais un robot',
+    'tu parlais à un bébé',
+    'tu étais le méchant d\'un dessin animé',
+    'tu étais une star sur le tapis rouge',
+    'tu étais un commentateur sportif survolté',
+    'tu étais un très vieux sage',
+  ],
+  [ // l'urgence
+    'tu avais très envie d\'aller aux toilettes',
+    'ton train partait dans trente secondes',
+    'tu mourais de faim',
+    'tu avais la bouche pleine',
+    'tu retenais un fou rire',
+    'tu étais gelé, sans manteau, en plein hiver',
+  ],
+  [ // la mauvaise foi
+    'tu mentais très mal',
+    'tu t\'ennuyais à mourir',
+    'tu faisais semblant d\'adorer un cadeau affreux',
+    'tu parlais à quelqu\'un que tu ne supportes pas',
+    'tu essayais de vendre une voiture d\'occasion',
+    'tu étais vexé, sans vouloir le montrer',
+  ],
+];
