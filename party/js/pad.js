@@ -163,6 +163,12 @@ function buildJoinForm() {
   $('#emojis').innerHTML = F.TEAM_EMOJIS.map((e) => `<button type="button" class="emoji-btn" role="radio" data-emoji="${e}" aria-label="${e}">${e}</button>`).join('');
   $('#emojis').setAttribute('role', 'radiogroup');
   syncChoices();
+  // L'emoji déjà choisi peut être plus loin dans le bandeau : on l'amène à l'écran.
+  requestAnimationFrame(() => {
+    const strip = $('#emojis');
+    const chosen = strip.querySelector('[aria-checked="true"]');
+    if (chosen) strip.scrollLeft = Math.max(0, chosen.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + chosen.offsetWidth / 2);
+  });
 
   $('#swatches').addEventListener('click', (e) => {
     const b = e.target.closest('[data-color]');

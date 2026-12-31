@@ -61,8 +61,13 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
 .swatch { aspect-ratio: 1; border-radius: 50%; border: 3px solid transparent; background: var(--c); cursor: pointer; padding: 0; }
 .swatch[aria-checked='true'] { border-color: #fff; box-shadow: 0 0 0 3px var(--c); transform: scale(1.08); }
-.emojis { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-.emoji-btn { aspect-ratio: 1; border-radius: 12px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.07); font-size: 1.45rem; cursor: pointer; padding: 0; }
+/* Un bandeau de deux rangées à faire glisser : beaucoup de choix, sans repousser le bouton « C'est parti » hors de l'écran.
+   Un peu plus de huit colonnes sont visibles, pour qu'on devine qu'il y en a d'autres à droite. */
+/* Un fieldset s'élargit par défaut à la taille de son contenu : sans ceci, le bandeau élargirait toute la page. */
+.join-form fieldset { min-width: 0; max-width: 100%; }
+.emojis { min-width: 0; width: 100%; display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: calc((100% - 48px) / 8.45); gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; -webkit-overflow-scrolling: touch; }
+.emoji-btn { aspect-ratio: 1; border-radius: 12px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.07); font-size: 1.45rem; cursor: pointer; padding: 0; scroll-snap-align: start; }
+.legend-hint { font-weight: 400; font-size: 0.85em; color: var(--muted); }
 .emoji-btn[aria-checked='true'] { border-color: var(--team); background: color-mix(in srgb, var(--team) 35%, transparent); }
 .join-btn { margin-top: 6px; }
 .err { color: #ffb3c1; font-weight: 600; min-height: 1.2em; margin: 0; text-align: center; }

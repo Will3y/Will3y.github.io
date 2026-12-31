@@ -24,6 +24,8 @@ La télé affiche les jeux, les téléphones servent de manettes. Rien à instal
 | ✍️ **Petit bac express** | 2+ | Une catégorie et une lettre : on écrit son mot au clavier. Ensuite, chacun touche 👎 sur les réponses à refuser. 8 manches. | 3 / 2 / 1 |
 | ⚖️ **La balance** | 2+ | En coopération. La balance voit le mot secret, caché parmi 16 mots, et choisit un côté de chaque dilemme ; les autres touchent les mots à éliminer (4, puis 3, 3, 2, 2 et 1). Chacun son tour à la balance, 3 manches au plus. | 1 par manche réussie, pour tout le monde. |
 | 🎭 **Sur quel ton ?** | 2+ | En coopération. À tour de rôle, un joueur reçoit un mot à dire, un geste ou un son à faire, et une situation secrète parmi les six affichées sur la télé. Il la joue devant tout le monde ; les autres votent pour la situation reconnue. 6 à 10 tours selon le nombre de joueurs. | Pour tout le monde : 3 avec les trois quarts de bonnes réponses, 2 avec la moitié, 1 avec 30 %. |
+| 👉 **Qui de nous ?** | 3+ | « Qui de nous est le plus susceptible de… ? » Chacun vote en secret pour un joueur (soi-même compris), puis les votes sont dévoilés. 1 point si on a voté comme la majorité, 2 si tout le monde est d'accord. 10 questions. | 3 / 2 / 1 |
+| 🥔 **La patate chaude** | 2+ | Une catégorie s'affiche. Celui qui tient la patate dit un mot à voix haute, puis touche le nom du joueur à qui il la passe. Elle explose au hasard (entre 16 et 40 secondes) : une brûlure pour celui qui la tient. 6 manches. | 3 / 2 / 1 pour ceux qui ont le moins de brûlures. |
 
 Les étoiles s'additionnent toute la soirée (bouton « Nouvelle soirée » pour repartir de zéro).
 
@@ -52,4 +54,4 @@ HTML/CSS/JavaScript sans compilation, sur la même base que `../blindtest/` (con
 - `js/host.js` : la télé (menu, déroulé des mini-jeux, blind test).
 - `js/pad.js` : le téléphone (inscription, buzzer, télécommande, manette du jeu en cours).
 - `js/games/*.js` : un fichier par mini-jeu, avec sa partie télé (`createHost`) et sa partie manette (`createPad`). `index.js` est le catalogue : pour ajouter un jeu, on crée son fichier et on l'ajoute à la liste.
-- `js/games/words.js` : les mots de l'imposteur, du dessin et d'À demi-mot, les catégories du petit bac, les dilemmes de La balance, et les mots, gestes, sons et situations de Sur quel ton ?.
+- `js/games/words.js` : les mots de l'imposteur, du dessin et d'À demi-mot, les catégories du petit bac, les dilemmes de La balance, les mots, gestes, sons et situations de Sur quel ton ?, et les questions de Qui de nous ?.

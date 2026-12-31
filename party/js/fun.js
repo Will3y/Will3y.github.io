@@ -11,7 +11,15 @@ export const TEAM_COLORS = [
   { name: 'Rose', hex: '#ff5fd2' },
 ];
 
-export const TEAM_EMOJIS = ['🎤', '🎸', '🎧', '🦄', '🐑', '🍕', '💿', '🦖', '👑', '🍾', '🐙', '🔥', '🌮', '🐸', '🎺', '🥁'];
+// Les emojis proposés à l'inscription : des têtes et des personnages, des animaux, puis des objets.
+export const TEAM_EMOJIS = [
+  '😎', '🤠', '🤓', '🥳', '😈', '👻', '🤖', '👽',
+  '🤡', '🧙', '🧛', '🦸', '👸', '🤴', '🎅', '💀',
+  '🦄', '🐑', '🦖', '🐙', '🐸', '🐱', '🐶', '🦊',
+  '🐼', '🐵', '🦁', '🐧', '🦈', '🍕', '🌮', '🍔',
+  '🍩', '🍾', '🎤', '🎸', '🎧', '💿', '🎺', '🥁',
+  '👑', '🔥', '⚽', '🚀', '🌈', '💎', '🎩', '🌵',
+];
 
 export const TEAM_NAMES = [
   'Les Fausses Notes', 'Les Walkmans', 'Les Pros du Playback', 'Les Cassettes Rembobinées',

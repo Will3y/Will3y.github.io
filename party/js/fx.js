@@ -79,6 +79,12 @@ export const sfx = {
     });
   },
   pop() { note(N.E5, 0, 0.06, { type: 'triangle', vol: 0.2 }); },
+  /** Une explosion : un gros grondement grave. */
+  boom() {
+    note(95, 0, 0.45, { type: 'sawtooth', vol: 0.4, filter: 600 });
+    note(62, 0.03, 0.8, { type: 'square', vol: 0.3, filter: 320 });
+    note(44, 0.06, 1.1, { type: 'sawtooth', vol: 0.32, filter: 220 });
+  },
   /** Bip du décompte (plus aigu sur le dernier). */
   tick(last = false) { note(last ? N.A5 : N.E5, 0, last ? 0.22 : 0.12, { type: 'square', vol: 0.2 }); },
   /** Petite fanfare de victoire en version 8-bit. */

@@ -229,3 +229,31 @@ export const TONE_CONTEXTS = [
     'tu étais vexé, sans vouloir le montrer',
   ],
 ];
+
+/* ------------------------------------------------------------------ */
+/* « Qui de nous ? »                                                    */
+/* ------------------------------------------------------------------ */
+
+/** À lire après « Qui de nous est le plus susceptible… » */
+export const WHO_QUESTIONS = [
+  'de rater son train', 'd\'oublier son propre anniversaire', 'de pleurer devant un dessin animé', 'de survivre à une invasion de zombies',
+  'de devenir célèbre', 'de s\'endormir au cinéma', 'de parler à son animal comme à un humain', 'de se perdre même avec un GPS',
+  'de manger le dernier morceau sans demander', 'de gagner un jeu télévisé', 'd\'arriver en retard à son propre mariage', 'de rire au pire moment',
+  'd\'envoyer un message à la mauvaise personne', 'de partir vivre à l\'autre bout du monde', 'de chanter sous la douche à pleins poumons', 'de se faire remarquer dans un restaurant',
+  'd\'adopter dix chats', 'de dépenser tout son argent en une journée', 'de tenir une semaine sans téléphone', 'de craquer en premier pendant un régime',
+  'de devenir président de la République', 'de se lever à 5 h pour faire du sport', 'd\'oublier où est garée la voiture', 'de pleurer de rire',
+  'de raconter la fin d\'un film sans faire exprès', 'de s\'inscrire à une émission de téléréalité', 'de quitter la soirée en dernier', 'de quitter la soirée en premier',
+  'de répondre à un message trois jours plus tard', 'de gagner à un jeu de société… et de s\'en vanter', 'de tricher à un jeu de société', 'de bouder après une défaite',
+  'de se faire peur dans le noir', 'de collectionner un truc bizarre', 'd\'apprendre une langue juste pour un voyage', 'de casser quelque chose ce soir',
+  'de danser sur la table', 'd\'acheter un truc inutile sur Internet à 2 h du matin', 'de devenir millionnaire', 'de tout plaquer pour élever des chèvres',
+  'de rester en pyjama toute la journée', 'de monopoliser la télécommande', 'de connaître par cœur les paroles d\'une chanson ringarde', 'de faire brûler des pâtes',
+  'de gagner un concours du plus gros mangeur', 'de faire une blague que personne ne comprend', 'de croire avoir toujours raison', 'de se disputer avec un GPS',
+  'de s\'excuser auprès d\'un meuble après s\'être cogné dedans', 'de parler pendant tout un film', 'de prendre 200 photos d\'un coucher de soleil', 'd\'oublier ses clés à l\'intérieur',
+  'de se tromper de jour pour un rendez-vous', 'de négocier le prix de n\'importe quoi', 'de se lancer dans un nouveau loisir tous les mois', 'de ne lire le mode d\'emploi qu\'en dernier recours',
+  'de se faire un sandwich à 3 h du matin', 'de devenir ami avec tout le monde en dix minutes', 'de garder un secret', 'de ne PAS garder un secret',
+  'de pleurer à un mariage', 'de se proposer pour un karaoké', 'de s\'endormir avant minuit un 31 décembre', 'de courir un marathon',
+  'd\'appeler quelqu\'un par le mauvais prénom', 'de dire « j\'arrive » en étant encore sous la douche', 'de faire semblant d\'avoir compris', 'de chercher ses symptômes sur Internet et de paniquer',
+  'de gagner à cache-cache', 'de survivre sur une île déserte', 'de finir dans le livre des records', 'de commander le plat le plus bizarre du menu',
+  'de piquer dans l\'assiette des autres', 'de se réveiller de mauvaise humeur', 'd\'avoir un coup de cœur pour un personnage de série', 'de faire une sieste n\'importe où',
+  'de se lancer dans la politique', 'd\'écrire un roman', 'd\'avoir encore un doudou', 'de perdre le fil en plein milieu d\'une phrase',
+];
