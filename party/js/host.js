@@ -4,7 +4,7 @@ import { searchPlaylists, getPlaylist, getPlaylistTracks, getFreshPreview, parse
 import { sfx, speak, confetti, audioCtx } from './fx.js';
 import * as F from './fun.js';
 import qrcode from '../vendor/qrcode.mjs';
-import { GAMES, gameById } from './games/index.js';
+import { CATEGORIES, GAMES, gameById } from './games/index.js';
 
 const $ = (sel) => document.querySelector(sel);
 const STORE_KEY = 'party-host-v1';
@@ -823,7 +823,7 @@ function currentActions() {
         { id: 'home', label: '↩︎ Retour aux jeux' },
       ];
     }
-    return GAMES.map((g) => ({ id: `open:${g.meta.id}`, label: `${g.meta.emoji} ${g.meta.name}`, tile: true }));
+    return CATEGORIES.flatMap((c) => c.games.map((g) => ({ id: `open:${g.meta.id}`, label: `${g.meta.emoji} ${g.meta.name}`, tile: true, group: `${c.emoji} ${c.name}` })));
   }
   if (S.phase === 'end') return [{ id: 'menu', label: '🏠 Menu des jeux', primary: true }];
   if (S.phase !== 'mini' || !S.mini) return [];
@@ -999,7 +999,7 @@ function makeCtx(token, list) {
 
 function renderTiles() {
   const np = participants().length;
-  $('#tiles').innerHTML = GAMES.map((g) => {
+  const tile = (g) => {
     const m = g.meta;
     const ok = np >= m.min;
     const who = m.id === 'blindtest' ? 'en équipes ou en solo' : `${m.min}+ joueur${m.min > 1 ? 's' : ''}`;
@@ -1009,7 +1009,9 @@ function renderTiles() {
       <span class="tile-tag">${F.esc(m.tagline)}</span>
       <span class="tile-meta">${ok ? who : `il faut ${m.min} joueur${m.min > 1 ? 's' : ''}`}</span>
     </button>`;
-  }).join('');
+  };
+  // Les jeux sont rangés par famille : un petit titre, puis les tuiles de la famille.
+  $('#tiles').innerHTML = CATEGORIES.map((c) => `<h3 class="tiles-cat">${c.emoji} ${F.esc(c.name)}</h3>${c.games.map(tile).join('')}`).join('');
 }
 
 function renderMini() {

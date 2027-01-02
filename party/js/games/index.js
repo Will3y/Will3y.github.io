@@ -10,6 +10,7 @@ import * as balance from './balance.js';
 import * as ton from './ton.js';
 import * as qui from './qui.js';
 import * as patate from './patate.js';
+import * as nuit from './nuit.js';
 
 // Le blind test a son propre déroulé (playlists, animateur…) : ici, seulement sa fiche.
 const blindtest = {
@@ -24,5 +25,12 @@ const blindtest = {
   },
 };
 
-export const GAMES = [blindtest, tug, green, marble, impostor, draw, demimot, bac, balance, ton, qui, patate];
+/** Les familles de jeux : c'est dans cet ordre que le menu les présente, sur la télé comme sur la télécommande. */
+export const CATEGORIES = [
+  { id: 'ambiance', name: 'Ambiance', emoji: '🎉', games: [blindtest, draw, ton, qui] },
+  { id: 'reflexes', name: 'Réflexes', emoji: '⚡', games: [tug, green, marble, patate] },
+  { id: 'mots', name: 'Jeux de mots', emoji: '💬', games: [demimot, bac, balance] },
+  { id: 'bluff', name: 'Bluff et rôles secrets', emoji: '🎭', games: [impostor, nuit] },
+];
+export const GAMES = CATEGORIES.flatMap((c) => c.games);
 export const gameById = (id) => GAMES.find((g) => g.meta.id === id);

@@ -507,7 +507,8 @@ function renderVip(s, st) {
     : s.phase === 'lobby' && s.view === 'bt' ? (s.hasPlaylists ? '👑 Les playlists sont prêtes ?' : '👑 Choisis d\'abord les playlists sur la télé')
       : '👑 Télécommande';
   $('#vipActions').className = `vip-actions ${tiles ? 'tiles' : ''}`;
-  $('#vipActions').innerHTML = acts.map((a) => `<button type="button" class="btn ${a.primary ? 'pink' : 'ghost'} ${a.danger ? 'danger' : ''}" data-do="${F.esc(a.id)}" ${a.off ? 'disabled' : ''}>${F.esc(a.label)}</button>`).join('');
+  // Dans le menu des jeux, un petit titre s'intercale à chaque changement de famille.
+  $('#vipActions').innerHTML = acts.map((a, i) => `${a.group && a.group !== acts[i - 1]?.group ? `<p class="vip-group">${F.esc(a.group)}</p>` : ''}<button type="button" class="btn ${a.primary ? 'pink' : 'ghost'} ${a.danger ? 'danger' : ''}" data-do="${F.esc(a.id)}" ${a.off ? 'disabled' : ''}>${F.esc(a.label)}</button>`).join('');
 }
 
 function applyTheme(color) {

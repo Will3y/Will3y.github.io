@@ -26,10 +26,38 @@ La télé affiche les jeux, les téléphones servent de manettes. Rien à instal
 | 🎭 **Sur quel ton ?** | 2+ | En coopération. À tour de rôle, un joueur reçoit un mot à dire, un geste ou un son à faire, et une situation secrète parmi les six affichées sur la télé. Il la joue devant tout le monde ; les autres votent pour la situation reconnue. 6 à 10 tours selon le nombre de joueurs. | Pour tout le monde : 3 avec les trois quarts de bonnes réponses, 2 avec la moitié, 1 avec 30 %. |
 | 👉 **Qui de nous ?** | 3+ | « Qui de nous est le plus susceptible de… ? » Chacun vote en secret pour un joueur (soi-même compris), puis les votes sont dévoilés. 1 point si on a voté comme la majorité, 2 si tout le monde est d'accord. 10 questions. | 3 / 2 / 1 |
 | 🥔 **La patate chaude** | 2+ | Une catégorie s'affiche. Celui qui tient la patate dit un mot à voix haute, puis touche le nom du joueur à qui il la passe. Elle explose au hasard (entre 16 et 40 secondes) : une brûlure pour celui qui la tient. 6 manches. | 3 / 2 / 1 pour ceux qui ont le moins de brûlures. |
+| 🌙 **Nuit blanche** | 3+ | Rôles secrets en une seule nuit. Chacun reçoit une carte ; deux autres restent au grenier. La nuit, chacun utilise son pouvoir sur son téléphone, et des cartes s'échangent. Au matin, chacun lit son souvenir, puis on discute (3 ou 4 minutes) et on vote. Si un Fantôme est expulsé, les Invités gagnent ; sinon, les Fantômes. C'est la carte du matin qui compte. 16 rôles, tirés au hasard à chaque partie. | 2 pour les gagnants, 3 pour le Trouble-fête s'il gagne. |
 
 Les étoiles s'additionnent toute la soirée (bouton « Nouvelle soirée » pour repartir de zéro).
 
 **Choisir qui donne les indices dans À demi-mot** : l'écran des règles propose une case « 💡 Je veux donner les indices » sur chaque téléphone (on peut aussi cliquer sur un nom sur la télé). À 4 joueurs et plus, les volontaires sont placés dans des camps opposés ; sans volontaire, c'est le tirage au sort. À 2 ou 3, le volontaire donne les indices ; sans volontaire, on change à chaque partie. La case réapparaît à l'écran des résultats pour la partie suivante.
+
+### Les rôles de Nuit blanche
+
+La télé et les téléphones affichent les cartes tirées pour la partie (celles du grenier comprises). Les pouvoirs s'appliquent dans cet ordre :
+
+| Rôle | Camp | Pouvoir |
+|---|---|---|
+| 👻 Fantôme (×2) | Fantômes | Voit les autres Fantômes. S'il est seul, il regarde une carte du grenier. |
+| 🕯️ Complice | Fantômes | Sait qui sont les Fantômes et gagne avec eux, même s'il est expulsé. |
+| 🔒 Gardien | Invités | Protège la carte d'un joueur : personne ne peut la regarder ni l'échanger cette nuit. |
+| 🔦 Curieux | Invités | Regarde la carte d'un joueur en début de nuit, ou les deux cartes du grenier. |
+| 🧤 Pickpocket | Invités | Vole la carte d'un de ses deux voisins, lui laisse la sienne, et regarde ce qu'il a pris. |
+| 🤕 Maladroit | Invités | Inverse sans le vouloir les cartes de ses deux voisins. |
+| 😵 Somnambule | Invités | Échange sa carte avec une carte du grenier, sans la regarder. |
+| 🕵️ Détective | Invités | Désigne un joueur : au matin, il sait si c'est un Fantôme ou non. |
+| 🧮 Comptable | Invités | Au matin, il sait combien de Fantômes se trouvent parmi les joueurs. |
+| 👂 Voisin attentif | Invités | Au matin, il sait s'il y a un Fantôme parmi ses deux voisins. |
+| 🛏️ Sommeil léger | Invités | Au matin, il sait si sa carte a été échangée pendant la nuit. |
+| 👯 Jumeau (×2) | Invités | Les deux Jumeaux se reconnaissent. |
+| 📢 Maire | Invités | Son vote compte double. |
+| 🏹 Rancunier | Invités | S'il est expulsé, le joueur pour qui il a voté l'est aussi. |
+| 🙂 Simple invité | Invités | Aucun pouvoir. |
+| 🃏 Trouble-fête | Seul | Veut se faire expulser : s'il y arrive, il gagne seul. |
+
+Les « voisins » sont les joueurs placés à gauche et à droite sur la télé. Il y a toujours deux cartes Fantôme, au moins un rôle qui échange des cartes et deux qui renseignent ; le Complice et le Trouble-fête apparaissent à partir de 5 joueurs, les Jumeaux à partir de 6.
+
+Le vote : le joueur qui reçoit le plus de voix est expulsé (tous, en cas d'égalité), à condition d'avoir au moins deux voix et plus de voix que « Personne ». S'il n'y a aucun Fantôme parmi les joueurs, les Invités gagnent en n'expulsant personne (ou en expulsant le Complice, s'il y en a un).
 
 ## Déroulé
 
