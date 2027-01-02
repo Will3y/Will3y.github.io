@@ -11,6 +11,7 @@ import * as ton from './ton.js';
 import * as qui from './qui.js';
 import * as patate from './patate.js';
 import * as nuit from './nuit.js';
+import * as bluff from './bluff.js';
 
 // Le blind test a son propre déroulé (playlists, animateur…) : ici, seulement sa fiche.
 const blindtest = {
@@ -30,7 +31,7 @@ export const CATEGORIES = [
   { id: 'ambiance', name: 'Ambiance', emoji: '🎉', games: [blindtest, draw, ton, qui] },
   { id: 'reflexes', name: 'Réflexes', emoji: '⚡', games: [tug, green, marble, patate] },
   { id: 'mots', name: 'Jeux de mots', emoji: '💬', games: [demimot, bac, balance] },
-  { id: 'bluff', name: 'Bluff et rôles secrets', emoji: '🎭', games: [impostor, nuit] },
+  { id: 'bluff', name: 'Bluff et rôles secrets', emoji: '🎭', games: [impostor, bluff, nuit] },
 ];
 export const GAMES = CATEGORIES.flatMap((c) => c.games);
 export const gameById = (id) => GAMES.find((g) => g.meta.id === id);

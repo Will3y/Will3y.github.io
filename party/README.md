@@ -27,6 +27,7 @@ La télé affiche les jeux, les téléphones servent de manettes. Rien à instal
 | 👉 **Qui de nous ?** | 3+ | « Qui de nous est le plus susceptible de… ? » Chacun vote en secret pour un joueur (soi-même compris), puis les votes sont dévoilés. 1 point si on a voté comme la majorité, 2 si tout le monde est d'accord. 10 questions. | 3 / 2 / 1 |
 | 🥔 **La patate chaude** | 2+ | Une catégorie s'affiche. Celui qui tient la patate dit un mot à voix haute, puis touche le nom du joueur à qui il la passe. Elle explose au hasard (entre 16 et 40 secondes) : une brûlure pour celui qui la tient. 6 manches. | 3 / 2 / 1 pour ceux qui ont le moins de brûlures. |
 | 🌙 **Nuit blanche** | 3+ | Rôles secrets en une seule nuit. Chacun reçoit une carte ; deux autres restent au grenier. La nuit, chacun utilise son pouvoir sur son téléphone, et des cartes s'échangent. Au matin, chacun lit son souvenir, puis on discute (3 ou 4 minutes) et on vote. Si un Fantôme est expulsé, les Invités gagnent ; sinon, les Fantômes. C'est la carte du matin qui compte. 16 rôles, tirés au hasard à chaque partie. | 2 pour les gagnants, 3 pour le Trouble-fête s'il gagne. |
+| 🤥 **Le bluff** | 3+ | Une question dont presque personne ne connaît la réponse. Chacun écrit une fausse réponse crédible, puis tout le monde vote parmi les mensonges et la vérité. 2 points pour la vérité, 1 point par joueur piégé par son mensonge. 6 questions tirées parmi 76. | 3 / 2 / 1 |
 
 Les étoiles s'additionnent toute la soirée (bouton « Nouvelle soirée » pour repartir de zéro).
 
@@ -82,4 +83,4 @@ HTML/CSS/JavaScript sans compilation, sur la même base que `../blindtest/` (con
 - `js/host.js` : la télé (menu, déroulé des mini-jeux, blind test).
 - `js/pad.js` : le téléphone (inscription, buzzer, télécommande, manette du jeu en cours).
 - `js/games/*.js` : un fichier par mini-jeu, avec sa partie télé (`createHost`) et sa partie manette (`createPad`). `index.js` est le catalogue : pour ajouter un jeu, on crée son fichier et on l'ajoute à la liste.
-- `js/games/words.js` : les mots de l'imposteur, du dessin et d'À demi-mot, les catégories du petit bac, les dilemmes de La balance, les mots, gestes, sons et situations de Sur quel ton ?, et les questions de Qui de nous ?.
+- `js/games/words.js` : les mots de l'imposteur, du dessin et d'À demi-mot, les catégories du petit bac, les dilemmes de La balance, les mots, gestes, sons et situations de Sur quel ton ?, les questions de Qui de nous ? et celles du bluff (avec leur vraie réponse).
